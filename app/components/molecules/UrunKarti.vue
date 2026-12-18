@@ -14,6 +14,7 @@ const emit = defineEmits(['sepete-ekle'])
 const gorselHatali = ref(false)
 
 const seriRenkleri = {
+  'BOTANİK SAÇ BAKIMI': '#106031',
   'YILBAŞI ÖZEL KOLEKSİYONU': '#60472e',
   'BOIS DE SAUGE': '#db6f71',
   'COULEURS NATURE': '#05965a',
@@ -88,7 +89,10 @@ const puanBicimi = new Intl.NumberFormat('tr-TR', {
             {{ puanBicimi.format(Number(urun.puan)) }} ({{ urun.yorumAdedi }})
           </span>
         </p>
-        <strong class="urun-fiyati">{{ fiyatBicimi.format(urun.fiyat) }} TL</strong>
+        <strong v-if="urun.fiyat != null" class="urun-fiyati">
+          {{ fiyatBicimi.format(urun.fiyat) }} TL
+        </strong>
+        <p v-else class="urun-ek-bilgi">Fiyat bilgisi yok</p>
         <template v-if="koleksiyonOzel && urun.koleksiyonKampanyasi">
           <p v-if="urun.koleksiyonKampanyasi.birimFiyat != null" class="koleksiyon-kampanya-fiyati">
             2 adet ve üzeri: {{ koleksiyonFiyatBicimi.format(urun.koleksiyonKampanyasi.birimFiyat) }} TL

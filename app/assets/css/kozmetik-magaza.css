@@ -531,6 +531,7 @@ body {
   align-items: center;
   justify-content: flex-start;
   border-top: 1px solid #e3e3e3;
+  border-bottom: 2px solid #014e2e;
   background-color: white;
 }
 
@@ -3661,6 +3662,77 @@ h1 {
   }
 }
 
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 20px;
+  margin-top: 24px;
+}
+
+.product-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background-color: #fff;
+}
+
+.product-card img {
+  display: block;
+  width: 100%;
+  height: 220px;
+  object-fit: contain;
+}
+
+.product-card h3 {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.product-card p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.yeni-urunler-sayfasi {
+  padding-block: 24px 56px;
+  background: #fff;
+}
+
+.yeni-urunler-ic {
+  box-sizing: border-box;
+  width: min(100% - 48px, 1280px);
+  margin-inline: auto;
+}
+
+.yeni-urunler-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 28px 20px;
+  margin-top: 20px;
+}
+
+@media (max-width: 1100px) {
+  .yeni-urunler-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .yeni-urunler-ic {
+    width: min(100% - 32px, 1280px);
+  }
+
+  .yeni-urunler-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 12px;
+  }
+}
+
 @media (min-width: 641px) and (max-width: 1100px) {
   .yilbasi-kesfet-kartlari {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3692,100 +3764,4 @@ h1 {
     padding-right: 32px;
   }
 
-  .yeni-urunler-sayfasi {
-    max-width: 1280px;
-    margin: 0 auto;
-    padding: 24px 16px 48px;
-  }
-
-  .product-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 20px;
-    margin-top: 24px;
-  }
-
-  .product-card {
-    border: 1px solid #e5e7eb;
-    border-radius: 8px;
-    padding: 12px;
-    background-color: #ffffff;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .product-card img {
-    width: 100%;
-    height: 220px;
-    object-fit: contain;
-    display: block;
-  }
-
-  .product-card h3 {
-    font-size: 14px;
-    line-height: 1.4;
-    margin: 0;
-  }
-
-  .product-card p {
-    margin: 0;
-    font-size: 13px;
-  }
-
-  .yeni-urunler-sayfasi {
-    max-width: 1280px;
-    margin: 0 auto;
-    padding: 24px 16px 48px;
-  }
-
-  .yeni-urunler-sayfasi .product-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 20px;
-    margin-top: 24px;
-    width: 100%;
-  }
-
-  @media (max-width: 1100px) {
-    .yeni-urunler-sayfasi .product-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  @media (max-width: 640px) {
-    .yeni-urunler-sayfasi .product-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  .yeni-urunler-sayfasi .product-card {
-    min-width: 0;
-    width: 100%;
-    border: 1px solid #e5e7eb;
-    border-radius: 8px;
-    padding: 12px;
-    background-color: #ffffff;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .yeni-urunler-sayfasi .product-card img {
-    width: 100%;
-    height: 220px;
-    object-fit: contain;
-    display: block;
-  }
-
-  .yeni-urunler-sayfasi .product-card h3 {
-    font-size: 14px;
-    line-height: 1.4;
-    margin: 0;
-  }
-
-  .yeni-urunler-sayfasi .product-card p {
-    margin: 0;
-    font-size: 13px;
-  }
 }

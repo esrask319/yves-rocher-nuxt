@@ -99,20 +99,6 @@ export const products: ProductItem[] = [
     imageUrl: 'https://medias.yvesrocher.com.tr/medias/75587-01-28092026.jpg?context=bWFzdGVyfGltYWdlc3wzNzgyMjJ8aW1hZ2UvanBlZ3xzeXNfbWFzdGVyL2ltYWdlcy9oMWMvaDQwLzEwMzg4MjUzNzA0MjIyLzc1NTg3XzAxXzI4MDkyMDI2LmpwZ3w2MGFmNWM4OGJjZTZiNDMyZmQ4ZjdlZTdiNzJmYWQyMTNkOWFhYWEwZGE3YzM5MDUzMTI1ZGM2ZTFjMjM4YTQ1&twic=v1/resize=468/background=white'
   },
   {
-    id: 'product_9999278',
-    code: '9999278',
-    name: 'Işıltı Veren Renkli Makyaj Seti - Serum Fondöten 30ml & Serum 30 ml - Pembe 50',
-    category: 'setler',
-    lineName: 'COULEURS NATURE',
-    volume: null,
-    price: 2650.0,
-    currency: 'TRY',
-    rating: null,
-    reviewCount: 0,
-    promotion: null,
-    imageUrl: 'https://medias.yvesrocher.com.tr/medias/9999278-01-21072026.jpg?context=bWFzdGVyfGltYWdlc3wxNzA1MjF8aW1hZ2UvanBlZ3xzeXNfbWFzdGVyL2ltYWdlcy9oMzkvaDE4LzEwMzQxNDAzMDY2Mzk4Lzk5OTkyNzhfMDFfMjEwNzIwMjYuanBnfGZlYzBmZTFkMmIxN2UxNTNhYzJmMjQ1OGRmY2Y2YWJmNmI3NWM2ZDNlNzE0YTA3ZDAxMDdiZGYyNDlkMWIxOGE&twic=v1/resize=468/background=white'
-  },
-  {
     id: 'product_39435',
     code: '39435',
     name: 'Krem Allık - Lip & Cheek 2’si 1 Arada - E Vitamini - Vegan',
