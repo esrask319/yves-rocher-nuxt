@@ -1,0 +1,31 @@
+{
+  "ust": [
+    {
+      "id": "banyo-vucut",
+      "src": "/images/slider/banyo-vucut.jpeg",
+      "alt": "Seçili banyo ve vücut ürünlerinde iki adet ve üzeri yüzde 30 indirim",
+      "hedef": "/kampanyalar/banyo-vucut"
+    },
+    {
+      "id": "parfum-makyaj",
+      "src": "/images/slider/parfum-makyaj.jpeg",
+      "alt": "Seçili parfüm ve makyaj ürünlerinde iki adet ve üzeri yüzde 30 indirim",
+      "hedef": "/kampanyalar/parfum-makyaj"
+    },
+    {
+      "id": "yilbasi",
+      "src": "/images/slider/yilbasi-koleksiyonu.jpeg",
+      "alt": "Seçili yılbaşı ürünlerinde iki adet ve üzeri yüzde 30 indirim",
+      "hedef": "/kampanyalar/yilbasi"
+    }
+  ],
+  "alt": [
+    { "id": "cilt-analizi", "src": "/images/alt-slider/banner-01.jpeg", "alt": "Cilt analizi adımları" },
+    { "id": "sanal-makyaj", "src": "/images/alt-slider/banner-02.jpeg", "alt": "Sanal makyaj tanıtımı" },
+    { "id": "yr-kulup", "src": "/images/alt-slider/banner-03.jpeg", "alt": "YR Kulüp ve kart ayrıcalıkları" },
+    { "id": "mobil-uygulama", "src": "/images/alt-slider/banner-04.jpeg", "alt": "Mobil uygulama tanıtımı" },
+    { "id": "dermadiyalog", "src": "/images/alt-slider/banner-05.jpeg", "alt": "Dermadiyalog cilt ve saç bakımı içerikleri" },
+    { "id": "green-impact", "src": "/images/alt-slider/banner-06.jpeg", "alt": "Green Impact Index hakkında bilgi" },
+    { "id": "cevre", "src": "/images/alt-slider/banner-07.jpeg", "alt": "Ambalaj, kâğıt ve plastik kullanımıyla ilgili çevre çalışmaları" }
+  ]
+}

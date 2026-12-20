@@ -1,0 +1,65 @@
+[
+  {
+    "slug": "yalova-merkez",
+    "ad": "Yalova Merkez Örnek Mağaza",
+    "sehir": "Yalova",
+    "ilce": "Merkez",
+    "adres": "Örnek Mahalle, Bakım Sokağı No. 1",
+    "calismaSaatleri": "Pazartesi–Cumartesi 10.00–19.00",
+    "hizmetler": ["Ürün inceleme", "Örnek teslim noktası"]
+  },
+  {
+    "slug": "yalova-cinarcik",
+    "ad": "Çınarcık Örnek Mağaza",
+    "sehir": "Yalova",
+    "ilce": "Çınarcık",
+    "adres": "Örnek Mahalle, Kıyı Sokağı No. 2",
+    "calismaSaatleri": "Salı–Cumartesi 10.00–18.00",
+    "hizmetler": ["Bakım seti seçkisi", "Ürün inceleme"]
+  },
+  {
+    "slug": "istanbul-kadikoy",
+    "ad": "Kadıköy Örnek Mağaza",
+    "sehir": "İstanbul",
+    "ilce": "Kadıköy",
+    "adres": "Örnek Mahalle, Katalog Caddesi No. 3",
+    "calismaSaatleri": "Pazartesi–Cumartesi 10.00–20.00",
+    "hizmetler": ["Koku seçkisi", "Ürün inceleme"]
+  },
+  {
+    "slug": "istanbul-besiktas",
+    "ad": "Beşiktaş Örnek Mağaza",
+    "sehir": "İstanbul",
+    "ilce": "Beşiktaş",
+    "adres": "Örnek Mahalle, Seçki Sokağı No. 4",
+    "calismaSaatleri": "Pazartesi–Cumartesi 11.00–20.00",
+    "hizmetler": ["Bakım seti seçkisi", "Örnek teslim noktası"]
+  },
+  {
+    "slug": "ankara-cankaya",
+    "ad": "Çankaya Örnek Mağaza",
+    "sehir": "Ankara",
+    "ilce": "Çankaya",
+    "adres": "Örnek Mahalle, Rehber Sokağı No. 5",
+    "calismaSaatleri": "Pazartesi–Cumartesi 10.00–19.00",
+    "hizmetler": ["Ürün inceleme", "Koku seçkisi"]
+  },
+  {
+    "slug": "izmir-konak",
+    "ad": "Konak Örnek Mağaza",
+    "sehir": "İzmir",
+    "ilce": "Konak",
+    "adres": "Örnek Mahalle, Deneme Caddesi No. 6",
+    "calismaSaatleri": "Salı–Pazar 10.00–19.00",
+    "hizmetler": ["Ürün inceleme", "Örnek teslim noktası"]
+  },
+  {
+    "slug": "manisa-sehzadeler",
+    "ad": "Şehzadeler Örnek Mağaza",
+    "sehir": "Manisa",
+    "ilce": "Şehzadeler",
+    "adres": "Örnek Mahalle, Bakım Caddesi No. 7",
+    "calismaSaatleri": "Pazartesi–Cumartesi 10.00–18.00",
+    "hizmetler": ["Ürün inceleme", "Bakım seti seçkisi"]
+  }
+]

@@ -1,0 +1,47 @@
+[
+  {
+    "slug": "banyo-vucut",
+    "ad": "Banyo ve vücut kampanyası",
+    "aciklama": "Seçili duş jelleri, vücut losyonları ve bakım setleri.",
+    "gorsel": { "src": "/images/slider/banyo-vucut.jpeg", "alt": "Banyo ve vücut kampanyasının ürünleri" },
+    "kaynak": "adet-indirimi",
+    "kategoriSluglari": ["vucut-banyo"],
+    "kosullar": ["Sepette aynı üründen iki veya daha fazla olduğunda o ürünün kampanyalı birim fiyatı uygulanır."]
+  },
+  {
+    "slug": "parfum-makyaj",
+    "ad": "Parfüm ve makyaj kampanyası",
+    "aciklama": "Seçili parfüm setleri ve makyaj ürünleri.",
+    "gorsel": { "src": "/images/slider/parfum-makyaj.jpeg", "alt": "Parfüm ve makyaj kampanyasının ürünleri" },
+    "kaynak": "adet-indirimi",
+    "kategoriSluglari": ["parfum", "makyaj"],
+    "kosullar": ["Sepette aynı üründen iki veya daha fazla olduğunda o ürünün kampanyalı birim fiyatı uygulanır."]
+  },
+  {
+    "slug": "yilbasi",
+    "ad": "Yılbaşı kampanyası",
+    "aciklama": "Yılbaşı koleksiyonunda adet indirimi bulunan ürünler.",
+    "gorsel": { "src": "/images/slider/yilbasi-koleksiyonu.jpeg", "alt": "Yılbaşı kampanyasının ürünleri" },
+    "kaynak": "adet-indirimi",
+    "kosullar": ["Sepette aynı üründen iki veya daha fazla olduğunda o ürünün kampanyalı birim fiyatı uygulanır."]
+  },
+  {
+    "slug": "favorini-kesfet",
+    "ad": "Favorini keşfet",
+    "aciklama": "Dört farklı koku ve bakım setinden oluşan ürün seçkisi.",
+    "gorsel": { "src": "/images/kampanyalar/senin-favorin-hangisi.png", "alt": "Favorini keşfet parfüm ve bakım seçkisi" },
+    "kaynak": "secki",
+    "urunKodlari": ["02577", "02538", "9917217", "9917218"],
+    "anaSayfada": true,
+    "kosullar": ["Ürün kartlarında gösterilen fiyat ve adet koşulları geçerlidir."]
+  },
+  {
+    "slug": "avantajli-setler",
+    "ad": "Avantajlı setler",
+    "aciklama": "Hediye ve bakım setleri için katalogdaki set fiyatlarını incele.",
+    "gorsel": { "src": "/images/kampanyalar/avantajli-setler.png", "alt": "Avantajlı bakım ve hediye setleri" },
+    "kaynak": "hediye-setleri",
+    "anaSayfada": true,
+    "kosullar": ["Karttaki fiyat setin tamamı için geçerlidir."]
+  }
+]

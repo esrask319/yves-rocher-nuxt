@@ -1,0 +1,387 @@
+[
+  {
+    "id": "demo-duru-yulaf-yuz-maskesi",
+    "markaSlug": "duru-yaprak",
+    "ad": "Yulaflı Yüz Maskesi",
+    "miktar": "75 ml",
+    "fiyat": 279.9,
+    "kategoriSluglari": ["cilt-bakimi", "yuz-maskeleri"]
+  },
+  {
+    "id": "demo-kuzey-yulaf-sac-maskesi",
+    "markaSlug": "kuzey-botanik",
+    "ad": "Yulaflı Saç Maskesi",
+    "miktar": "200 ml",
+    "fiyat": 329.9,
+    "kategoriSluglari": ["sac", "sac-maskeleri"]
+  },
+  {
+    "id": "demo-renk-bordo-oje",
+    "markaSlug": "renk-harmani",
+    "ad": "Bordo Parlak Oje",
+    "miktar": "8 ml",
+    "fiyat": 159.9,
+    "kategoriSluglari": ["makyaj", "tirnak-makyaji"]
+  },
+  {
+    "id": "demo-ada-yesil-cay-jel",
+    "markaSlug": "ada-ormani",
+    "ad": "Yeşil Çay Yüz Temizleme Jeli",
+    "miktar": "150 ml",
+    "fiyat": 289.9,
+    "kategoriSluglari": [
+      "cilt-bakimi"
+    ]
+  },
+  {
+    "id": "demo-ada-narenciye-dus",
+    "markaSlug": "ada-ormani",
+    "ad": "Narenciye Duş Jeli",
+    "miktar": "250 ml",
+    "fiyat": 199.9,
+    "kategoriSluglari": [
+      "vucut-banyo"
+    ]
+  },
+  {
+    "id": "demo-ada-adacayi-sampuan",
+    "markaSlug": "ada-ormani",
+    "ad": "Adaçayı Günlük Şampuan",
+    "miktar": "300 ml",
+    "fiyat": 349.9,
+    "kategoriSluglari": [
+      "sac"
+    ]
+  },
+  {
+    "id": "demo-ada-el-kremi",
+    "markaSlug": "ada-ormani",
+    "ad": "Bergamot El Kremi",
+    "miktar": "50 ml",
+    "fiyat": 169.9,
+    "kategoriSluglari": [
+      "el-bakimi"
+    ]
+  },
+  {
+    "id": "demo-ada-banyo-seti",
+    "markaSlug": "ada-ormani",
+    "ad": "Narenciye Banyo Seti",
+    "miktar": "3 parça",
+    "fiyat": 649.9,
+    "kategoriSluglari": [
+      "vucut-banyo",
+      "setler"
+    ]
+  },
+  {
+    "id": "demo-duru-yuz-kopugu",
+    "markaSlug": "duru-yaprak",
+    "ad": "Yulaf Yüz Temizleme Köpüğü",
+    "miktar": "150 ml",
+    "fiyat": 259.9,
+    "kategoriSluglari": [
+      "cilt-bakimi"
+    ]
+  },
+  {
+    "id": "demo-duru-yuz-kremi",
+    "markaSlug": "duru-yaprak",
+    "ad": "Günlük Nemlendirici Yüz Kremi",
+    "miktar": "50 ml",
+    "fiyat": 429.9,
+    "kategoriSluglari": [
+      "cilt-bakimi"
+    ]
+  },
+  {
+    "id": "demo-duru-su-serumu",
+    "markaSlug": "duru-yaprak",
+    "ad": "Su Bazlı Yüz Serumu",
+    "miktar": "30 ml",
+    "fiyat": 489.9,
+    "kategoriSluglari": [
+      "cilt-bakimi"
+    ]
+  },
+  {
+    "id": "demo-duru-el-balsami",
+    "markaSlug": "duru-yaprak",
+    "ad": "Yulaf El Balsamı",
+    "miktar": "50 ml",
+    "fiyat": 189.9,
+    "kategoriSluglari": [
+      "el-bakimi"
+    ]
+  },
+  {
+    "id": "demo-duru-yuz-seti",
+    "markaSlug": "duru-yaprak",
+    "ad": "Temizleme ve Nemlendirme Seti",
+    "miktar": "2 parça",
+    "fiyat": 599.9,
+    "kategoriSluglari": [
+      "cilt-bakimi",
+      "setler"
+    ]
+  },
+  {
+    "id": "demo-kiyi-tuz-peeling",
+    "markaSlug": "kiyi-atolyesi",
+    "ad": "Deniz Tuzu Vücut Peelingi",
+    "miktar": "200 g",
+    "fiyat": 319.9,
+    "kategoriSluglari": [
+      "vucut-banyo"
+    ]
+  },
+  {
+    "id": "demo-kiyi-monoi-yag",
+    "markaSlug": "kiyi-atolyesi",
+    "ad": "Monoi Kokulu Vücut Yağı",
+    "miktar": "100 ml",
+    "fiyat": 459.9,
+    "kategoriSluglari": [
+      "vucut-banyo",
+      "gunes-monoi"
+    ]
+  },
+  {
+    "id": "demo-kiyi-aloe-jel",
+    "markaSlug": "kiyi-atolyesi",
+    "ad": "Aloe Güneş Sonrası Vücut Jeli",
+    "miktar": "150 ml",
+    "fiyat": 359.9,
+    "kategoriSluglari": [
+      "gunes-monoi",
+      "vucut-banyo"
+    ]
+  },
+  {
+    "id": "demo-kiyi-vucut-losyonu",
+    "markaSlug": "kiyi-atolyesi",
+    "ad": "Hindistan Cevizi Vücut Losyonu",
+    "miktar": "200 ml",
+    "fiyat": 299.9,
+    "kategoriSluglari": [
+      "vucut-banyo"
+    ]
+  },
+  {
+    "id": "demo-kiyi-oda-kokusu",
+    "markaSlug": "kiyi-atolyesi",
+    "ad": "Kıyı Esintisi Çubuklu Oda Kokusu",
+    "miktar": "100 ml",
+    "fiyat": 549.9,
+    "kategoriSluglari": [
+      "oda-kokusu"
+    ]
+  },
+  {
+    "id": "demo-kuzey-erkek-jel",
+    "markaSlug": "kuzey-botanik",
+    "ad": "Sedir Saç ve Vücut Jeli",
+    "miktar": "250 ml",
+    "fiyat": 279.9,
+    "kategoriSluglari": [
+      "erkek",
+      "sac",
+      "vucut-banyo"
+    ]
+  },
+  {
+    "id": "demo-kuzey-sampuan",
+    "markaSlug": "kuzey-botanik",
+    "ad": "Isırgan Saç Bakım Şampuanı",
+    "miktar": "300 ml",
+    "fiyat": 329.9,
+    "kategoriSluglari": [
+      "sac"
+    ]
+  },
+  {
+    "id": "demo-kuzey-sac-kremi",
+    "markaSlug": "kuzey-botanik",
+    "ad": "Biberiye Saç Kremi",
+    "miktar": "200 ml",
+    "fiyat": 369.9,
+    "kategoriSluglari": [
+      "sac"
+    ]
+  },
+  {
+    "id": "demo-kuzey-tiras-balsami",
+    "markaSlug": "kuzey-botanik",
+    "ad": "Ardıç Tıraş Sonrası Balsam",
+    "miktar": "75 ml",
+    "fiyat": 349.9,
+    "kategoriSluglari": [
+      "erkek"
+    ]
+  },
+  {
+    "id": "demo-kuzey-odunsu-edt",
+    "markaSlug": "kuzey-botanik",
+    "ad": "Sedir ve Ardıç Eau de Toilette",
+    "miktar": "50 ml",
+    "fiyat": 879.9,
+    "kategoriSluglari": [
+      "erkek",
+      "parfum"
+    ]
+  },
+  {
+    "id": "demo-lavanta-el-kremi",
+    "markaSlug": "lavanta-evi",
+    "ad": "Lavanta ve Yulaf El Kremi",
+    "miktar": "50 ml",
+    "fiyat": 179.9,
+    "kategoriSluglari": [
+      "el-bakimi"
+    ]
+  },
+  {
+    "id": "demo-lavanta-sivi-sabun",
+    "markaSlug": "lavanta-evi",
+    "ad": "Lavanta Sıvı El Sabunu",
+    "miktar": "250 ml",
+    "fiyat": 229.9,
+    "kategoriSluglari": [
+      "el-bakimi"
+    ]
+  },
+  {
+    "id": "demo-lavanta-banyo-jeli",
+    "markaSlug": "lavanta-evi",
+    "ad": "Lavanta Duş Jeli",
+    "miktar": "250 ml",
+    "fiyat": 239.9,
+    "kategoriSluglari": [
+      "vucut-banyo"
+    ]
+  },
+  {
+    "id": "demo-lavanta-mum",
+    "markaSlug": "lavanta-evi",
+    "ad": "Akşam Lavantası Kokulu Mum",
+    "miktar": "130 g",
+    "fiyat": 389.9,
+    "kategoriSluglari": [
+      "oda-kokusu"
+    ]
+  },
+  {
+    "id": "demo-lavanta-ev-seti",
+    "markaSlug": "lavanta-evi",
+    "ad": "Lavanta Kokulu Ev Seti",
+    "miktar": "2 parça",
+    "fiyat": 689.9,
+    "kategoriSluglari": [
+      "oda-kokusu",
+      "setler"
+    ]
+  },
+  {
+    "id": "demo-renk-kiremit-ruj",
+    "markaSlug": "renk-harmani",
+    "ad": "Kiremit Tonlu Saten Ruj",
+    "miktar": "4 g",
+    "fiyat": 349.9,
+    "kategoriSluglari": [
+      "makyaj"
+    ]
+  },
+  {
+    "id": "demo-renk-seftali-allik",
+    "markaSlug": "renk-harmani",
+    "ad": "Şeftali Tonlu Krem Allık",
+    "miktar": "6 g",
+    "fiyat": 379.9,
+    "kategoriSluglari": [
+      "makyaj"
+    ]
+  },
+  {
+    "id": "demo-renk-kahve-far",
+    "markaSlug": "renk-harmani",
+    "ad": "Toprak Tonları Mini Far Paleti",
+    "miktar": "8 g",
+    "fiyat": 479.9,
+    "kategoriSluglari": [
+      "makyaj"
+    ]
+  },
+  {
+    "id": "demo-renk-kahve-maskara",
+    "markaSlug": "renk-harmani",
+    "ad": "Kahverengi Maskara",
+    "miktar": "8 ml",
+    "fiyat": 329.9,
+    "kategoriSluglari": [
+      "makyaj"
+    ]
+  },
+  {
+    "id": "demo-renk-dudak-seti",
+    "markaSlug": "renk-harmani",
+    "ad": "Gül Kurusu Ruj ve Dudak Kalemi Seti",
+    "miktar": "2 parça",
+    "fiyat": 529.9,
+    "kategoriSluglari": [
+      "makyaj",
+      "setler"
+    ]
+  },
+  {
+    "id": "demo-yalin-mandalina-edt",
+    "markaSlug": "yalin-koku",
+    "ad": "Mandalina Yaprağı Eau de Toilette",
+    "miktar": "50 ml",
+    "fiyat": 799.9,
+    "kategoriSluglari": [
+      "parfum"
+    ]
+  },
+  {
+    "id": "demo-yalin-incir-edp",
+    "markaSlug": "yalin-koku",
+    "ad": "İncir ve Sedir Eau de Parfum",
+    "miktar": "50 ml",
+    "fiyat": 1099.9,
+    "kategoriSluglari": [
+      "parfum"
+    ]
+  },
+  {
+    "id": "demo-yalin-mese-edp",
+    "markaSlug": "yalin-koku",
+    "ad": "Meşe ve Vetiver Eau de Parfum",
+    "miktar": "50 ml",
+    "fiyat": 1249.9,
+    "kategoriSluglari": [
+      "parfum",
+      "erkek"
+    ]
+  },
+  {
+    "id": "demo-yalin-keten-sprey",
+    "markaSlug": "yalin-koku",
+    "ad": "Temiz Keten Oda Spreyi",
+    "miktar": "100 ml",
+    "fiyat": 459.9,
+    "kategoriSluglari": [
+      "oda-kokusu"
+    ]
+  },
+  {
+    "id": "demo-yalin-koku-seti",
+    "markaSlug": "yalin-koku",
+    "ad": "Seyahat Boyu Koku Seti",
+    "miktar": "3 × 10 ml",
+    "fiyat": 699.9,
+    "kategoriSluglari": [
+      "parfum",
+      "setler"
+    ]
+  }
+]

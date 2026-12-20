@@ -1,0 +1,433 @@
+[
+  {
+    "slug": "cilt-bakimi",
+    "ad": "Cilt Bakımı",
+    "aciklama": "Yüz temizleyicileri, nemlendiriciler, serumlar ve yüz bakım setleri.",
+    "etiketler": ["Cilt Bakımı", "Cilt Bakım Setleri"]
+  },
+  {
+    "slug": "sac",
+    "ad": "Saç",
+    "aciklama": "Şampuan, saç kremi ve saç bakım ürünleri.",
+    "etiketler": ["Saç"],
+    "urunKodlari": ["35114", "49080", "02155"]
+  },
+  {
+    "slug": "makyaj",
+    "ad": "Makyaj",
+    "aciklama": "Dudak, göz ve ten makyajı ürünleri.",
+    "etiketler": ["Makyaj", "Makyaj Setleri"]
+  },
+  {
+    "slug": "parfum",
+    "ad": "Parfüm",
+    "aciklama": "Eau de parfum, eau de toilette ve koku setleri.",
+    "etiketler": ["Parfüm", "Erkek Parfüm"]
+  },
+  {
+    "slug": "vucut-banyo",
+    "ad": "Vücut & Banyo",
+    "aciklama": "Duş jelleri, vücut losyonları, peelingler ve bakım yağları.",
+    "etiketler": ["Vücut & Banyo", "Vücut Bakım Setleri", "Vücut Peelingleri ve Yağları", "Erkek Vücut Bakımı"]
+  },
+  {
+    "slug": "gunes-monoi",
+    "ad": "Güneş & Monoi",
+    "aciklama": "Güneş sonrası bakım ürünleri ve Monoi kokulu vücut bakımı.",
+    "etiketler": ["Monoi", "Güneş & Monoi"],
+    "urunKodlari": ["9917150"]
+  },
+  {
+    "slug": "erkek",
+    "ad": "Erkek",
+    "aciklama": "Erkek bakım ürünleri, koku ve bakım setleri.",
+    "etiketler": ["Erkek", "Erkek Parfüm", "Erkek Parfümler", "Erkek Vücut Bakımı"]
+  },
+  {
+    "slug": "setler",
+    "ad": "Setler",
+    "aciklama": "Hediye ve bakım setleri, seyahat boyu seçkiler.",
+    "etiketler": ["Setler", "Yılbaşı Hediye Setleri", "Vücut Bakım Setleri", "Cilt Bakım Setleri", "Makyaj Setleri", "Kadın Parfüm Setleri", "Erkek Parfüm Seti"],
+    "urunKodlari": ["18722"]
+  },
+  {
+    "slug": "el-bakimi",
+    "ad": "El Bakımı",
+    "aciklama": "El kremleri, el balsamları ve sıvı sabunlar.",
+    "ustSlug": "vucut-banyo",
+    "etiketler": ["El Bakımı"],
+    "urunKodlari": ["30226", "45979", "01943", "29131", "44436"]
+  },
+  {
+    "slug": "oda-kokusu",
+    "ad": "Oda Kokusu",
+    "aciklama": "Kokulu mumlar, çubuklu oda kokuları ve ev setleri.",
+    "etiketler": ["Oda Kokusu"],
+    "urunKodlari": ["61592", "61652", "37508", "51614", "9917229", "9917230", "9917238"]
+  },
+  {
+    "slug": "yuz-temizleyiciler",
+    "ad": "Yüz Temizleyicileri",
+    "aciklama": "Günlük yüz temizliği için jel ve köpük seçenekleri.",
+    "ustSlug": "cilt-bakimi",
+    "etiketler": [],
+    "urunKodlari": [
+      "demo-ada-yesil-cay-jel",
+      "demo-duru-yuz-kopugu"
+    ]
+  },
+  {
+    "slug": "yuz-nemlendiricileri",
+    "ad": "Yüz Nemlendiricileri",
+    "aciklama": "Günlük bakım kremlerini karşılaştır.",
+    "ustSlug": "cilt-bakimi",
+    "etiketler": [],
+    "urunKodlari": [
+      "product_64310",
+      "demo-duru-yuz-kremi"
+    ]
+  },
+  {
+    "slug": "yuz-serumlari",
+    "ad": "Yüz Serumları",
+    "aciklama": "Bakım rutinine ekleyebileceğin serumlar.",
+    "ustSlug": "cilt-bakimi",
+    "etiketler": [],
+    "urunKodlari": [
+      "demo-duru-su-serumu"
+    ]
+  },
+  {
+    "slug": "yuz-maskeleri",
+    "ad": "Yüz Maskeleri",
+    "aciklama": "Durulanan yüz maskelerini incele.",
+    "ustSlug": "cilt-bakimi",
+    "etiketler": [],
+    "urunKodlari": [
+      "demo-duru-yulaf-yuz-maskesi"
+    ]
+  },
+  {
+    "slug": "sampuanlar",
+    "ad": "Şampuanlar",
+    "aciklama": "Günlük şampuan ve yedek ambalaj seçenekleri.",
+    "ustSlug": "sac",
+    "etiketler": [],
+    "urunKodlari": [
+      "product_63005",
+      "product_44242",
+      "product_75587",
+      "demo-ada-adacayi-sampuan",
+      "demo-kuzey-sampuan"
+    ]
+  },
+  {
+    "slug": "sac-kremleri",
+    "ad": "Saç Kremleri",
+    "aciklama": "Şampuan sonrası durulanan bakım ürünleri.",
+    "ustSlug": "sac",
+    "etiketler": [],
+    "urunKodlari": [
+      "product_63098",
+      "demo-kuzey-sac-kremi"
+    ]
+  },
+  {
+    "slug": "sac-maskeleri",
+    "ad": "Saç Maskeleri",
+    "aciklama": "Durulanan saç bakım maskeleri.",
+    "ustSlug": "sac",
+    "etiketler": [],
+    "urunKodlari": [
+      "demo-kuzey-yulaf-sac-maskesi"
+    ]
+  },
+  {
+    "slug": "sac-serumlari",
+    "ad": "Saç Serumları ve Kürler",
+    "aciklama": "Serum ve yoğun bakım seçenekleri.",
+    "ustSlug": "sac",
+    "etiketler": [],
+    "urunKodlari": [
+      "product_63158",
+      "product_63218"
+    ]
+  },
+  {
+    "slug": "ten-makyaji",
+    "ad": "Ten Makyajı",
+    "aciklama": "Allık ve çok amaçlı ten ürünleri.",
+    "ustSlug": "makyaj",
+    "etiketler": [],
+    "urunKodlari": [
+      "product_39435",
+      "demo-renk-seftali-allik"
+    ]
+  },
+  {
+    "slug": "goz-makyaji",
+    "ad": "Göz Makyajı",
+    "aciklama": "Far paletleri ve maskaralar.",
+    "ustSlug": "makyaj",
+    "etiketler": [],
+    "urunKodlari": [
+      "00797",
+      "demo-renk-kahve-far",
+      "demo-renk-kahve-maskara"
+    ]
+  },
+  {
+    "slug": "dudak-makyaji",
+    "ad": "Dudak Makyajı",
+    "aciklama": "Rujlar, dudak kalemleri ve renkli bakım ürünleri.",
+    "ustSlug": "makyaj",
+    "etiketler": [],
+    "urunKodlari": [
+      "30692",
+      "46576",
+      "58559",
+      "9999295",
+      "demo-renk-kiremit-ruj",
+      "demo-renk-dudak-seti"
+    ]
+  },
+  {
+    "slug": "tirnak-makyaji",
+    "ad": "Tırnak Makyajı",
+    "aciklama": "Renkli oje ve tırnak ürünleri.",
+    "ustSlug": "makyaj",
+    "etiketler": [],
+    "urunKodlari": [
+      "demo-renk-bordo-oje"
+    ]
+  },
+  {
+    "slug": "edp-parfumler",
+    "ad": "Eau de Parfum",
+    "aciklama": "Eau de parfum seçeneklerini incele.",
+    "ustSlug": "parfum",
+    "etiketler": [],
+    "urunKodlari": [
+      "product_91777",
+      "product_91989",
+      "demo-yalin-incir-edp",
+      "demo-yalin-mese-edp"
+    ]
+  },
+  {
+    "slug": "edt-parfumler",
+    "ad": "Eau de Toilette",
+    "aciklama": "Eau de toilette seçeneklerini incele.",
+    "ustSlug": "parfum",
+    "etiketler": [],
+    "urunKodlari": [
+      "demo-yalin-mandalina-edt",
+      "demo-kuzey-odunsu-edt"
+    ]
+  },
+  {
+    "slug": "parfum-setleri",
+    "ad": "Koku Setleri",
+    "aciklama": "Birlikte sunulan koku ve tamamlayıcı bakım ürünleri.",
+    "ustSlug": "parfum",
+    "etiketler": [],
+    "urunKodlari": [
+      "02577",
+      "02538",
+      "02765",
+      "30855",
+      "9917217",
+      "9917220",
+      "9917219",
+      "9916865",
+      "demo-yalin-koku-seti"
+    ]
+  },
+  {
+    "slug": "dus-jelleri",
+    "ad": "Duş Jelleri",
+    "aciklama": "Günlük kullanım için duş temizleyicileri.",
+    "ustSlug": "vucut-banyo",
+    "etiketler": [],
+    "urunKodlari": [
+      "21816",
+      "20710",
+      "42678",
+      "41728",
+      "demo-ada-narenciye-dus",
+      "demo-lavanta-banyo-jeli"
+    ]
+  },
+  {
+    "slug": "vucut-nemlendiricileri",
+    "ad": "Vücut Nemlendiricileri",
+    "aciklama": "Duş sonrası bakım için losyonlar.",
+    "ustSlug": "vucut-banyo",
+    "etiketler": [],
+    "urunKodlari": [
+      "35672",
+      "49727",
+      "demo-kiyi-vucut-losyonu"
+    ]
+  },
+  {
+    "slug": "vucut-peelingleri",
+    "ad": "Vücut Peelingleri",
+    "aciklama": "Durulanan vücut peelingleri.",
+    "ustSlug": "vucut-banyo",
+    "etiketler": [],
+    "urunKodlari": [
+      "demo-kiyi-tuz-peeling"
+    ]
+  },
+  {
+    "slug": "gunes-sonrasi",
+    "ad": "Güneş Sonrası Bakım",
+    "aciklama": "Güneş sonrası kullanım için örnek bakım ürünleri.",
+    "ustSlug": "gunes-monoi",
+    "etiketler": [],
+    "urunKodlari": [
+      "demo-kiyi-aloe-jel"
+    ]
+  },
+  {
+    "slug": "monoi-bakimi",
+    "ad": "Monoï Kokulu Bakım",
+    "aciklama": "Monoï kokulu yağlar ve bakım setleri.",
+    "ustSlug": "gunes-monoi",
+    "etiketler": [],
+    "urunKodlari": [
+      "9917150",
+      "demo-kiyi-monoi-yag"
+    ]
+  },
+  {
+    "slug": "erkek-parfumleri",
+    "ad": "Erkek Kokuları",
+    "aciklama": "Odunsu ve aromatik koku seçenekleri.",
+    "ustSlug": "erkek",
+    "etiketler": [],
+    "urunKodlari": [
+      "demo-kuzey-odunsu-edt",
+      "demo-yalin-mese-edp",
+      "9916865"
+    ]
+  },
+  {
+    "slug": "tiras-bakimi",
+    "ad": "Tıraş Bakımı",
+    "aciklama": "Tıraş sonrası günlük bakım.",
+    "ustSlug": "erkek",
+    "etiketler": [],
+    "urunKodlari": [
+      "demo-kuzey-tiras-balsami"
+    ]
+  },
+  {
+    "slug": "cilt-bakim-setleri",
+    "ad": "Cilt Bakım Setleri",
+    "aciklama": "Bir arada sunulan yüz bakım ürünleri.",
+    "ustSlug": "setler",
+    "etiketler": [],
+    "urunKodlari": [
+      "9917224",
+      "9917225",
+      "9917227",
+      "demo-duru-yuz-seti"
+    ]
+  },
+  {
+    "slug": "vucut-bakim-setleri",
+    "ad": "Vücut Bakım Setleri",
+    "aciklama": "Duş, nemlendirme ve el bakımı setleri.",
+    "ustSlug": "setler",
+    "etiketler": [],
+    "urunKodlari": [
+      "05523",
+      "04456",
+      "9917234",
+      "9917237",
+      "9917236",
+      "demo-ada-banyo-seti"
+    ]
+  },
+  {
+    "slug": "makyaj-setleri",
+    "ad": "Makyaj Setleri",
+    "aciklama": "Bir arada sunulan renkli makyaj ürünleri.",
+    "ustSlug": "setler",
+    "etiketler": [],
+    "urunKodlari": [
+      "9917223",
+      "9917221",
+      "9917222",
+      "9917125",
+      "9999295",
+      "demo-renk-dudak-seti"
+    ]
+  },
+  {
+    "slug": "yilbasi-koleksiyonu",
+    "ad": "Yılbaşı Koleksiyonu",
+    "aciklama": "Mevsimlik koku ve bakım seçkilerini karşılaştır.",
+    "etiketler": []
+  },
+  {
+    "slug": "balli-armut",
+    "ad": "Ballı Armut",
+    "aciklama": "Armut kokulu bakım ve ev ürünleri.",
+    "ustSlug": "yilbasi-koleksiyonu",
+    "etiketler": [],
+    "urunKodlari": [
+      "05523",
+      "61592",
+      "37508",
+      "21816",
+      "20710",
+      "35672",
+      "35114",
+      "30226",
+      "29131",
+      "30692",
+      "9917234",
+      "9917229",
+      "9917236",
+      "9917238"
+    ]
+  },
+  {
+    "slug": "yaban-mersini-ormani",
+    "ad": "Yaban Mersini Ormanı",
+    "aciklama": "Yaban mersini kokulu bakım ve ev ürünleri.",
+    "ustSlug": "yilbasi-koleksiyonu",
+    "etiketler": [],
+    "urunKodlari": [
+      "04456",
+      "61652",
+      "51614",
+      "42678",
+      "41728",
+      "49727",
+      "49080",
+      "45979",
+      "44436",
+      "46576",
+      "9917230",
+      "9917237",
+      "9917239"
+    ]
+  },
+  {
+    "slug": "shea-kestane",
+    "ad": "Shea ve Kestane",
+    "aciklama": "Shea ve kestane temalı bakım ürünleri.",
+    "ustSlug": "yilbasi-koleksiyonu",
+    "etiketler": [],
+    "urunKodlari": [
+      "02155",
+      "01943",
+      "58559",
+      "9917228"
+    ]
+  }
+]

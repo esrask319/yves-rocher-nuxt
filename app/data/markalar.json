@@ -1,0 +1,49 @@
+[
+  {
+    "slug": "yves-rocher",
+    "ad": "Yves Rocher",
+    "aciklama": "Ders projesinin mevcut kataloğundaki bakım, makyaj ve koku ürünleri."
+  },
+  {
+    "slug": "ada-ormani",
+    "ad": "Ada Ormanı",
+    "aciklama": "Çay, narenciye ve adaçayı temalı günlük bakım ürünleri.",
+    "ornek": true
+  },
+  {
+    "slug": "duru-yaprak",
+    "ad": "Duru Yaprak",
+    "aciklama": "Yüz ve el bakımı için günlük kullanım ürünleri.",
+    "ornek": true
+  },
+  {
+    "slug": "kiyi-atolyesi",
+    "ad": "Kıyı Atölyesi",
+    "aciklama": "Deniz ve sahil temalı banyo ürünleri, vücut bakımı ve oda kokuları.",
+    "ornek": true
+  },
+  {
+    "slug": "kuzey-botanik",
+    "ad": "Kuzey Botanik",
+    "aciklama": "Saç bakımı, tıraş sonrası bakım ve odunsu kokular.",
+    "ornek": true
+  },
+  {
+    "slug": "lavanta-evi",
+    "ad": "Lavanta Evi",
+    "aciklama": "Lavanta temalı el bakımı, banyo ve ev kokuları.",
+    "ornek": true
+  },
+  {
+    "slug": "renk-harmani",
+    "ad": "Renk Harmanı",
+    "aciklama": "Günlük dudak, göz ve ten makyajı ürünleri.",
+    "ornek": true
+  },
+  {
+    "slug": "yalin-koku",
+    "ad": "Yalın Koku",
+    "aciklama": "Narenciye ve odunsu notalardan esinlenen parfümler ve seyahat setleri.",
+    "ornek": true
+  }
+]
