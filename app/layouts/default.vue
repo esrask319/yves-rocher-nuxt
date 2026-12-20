@@ -1,36 +1,28 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
-import { useMagazaStore } from '../stores/magaza'
+import AdetRozeti from '~/components/atoms/AdetRozeti.vue'
+import UrunAramaFormu from '~/components/molecules/UrunAramaFormu.vue'
+import GirisPenceresi from '~/components/organisms/GirisPenceresi.vue'
+import HizliUrunPenceresi from '~/components/organisms/HizliUrunPenceresi.vue'
+import MiniSepet from '~/components/organisms/MiniSepet.vue'
+import { useKimlikFormu } from '~/composables/useKimlikFormu'
+import { aramaMetniniAl } from '~/utils/katalog-yollari'
+import { useArayuzStore } from '~/stores/arayuz'
+import { useFavorilerStore } from '~/stores/favoriler'
+import { useSepetStore } from '~/stores/sepet'
 import type { Urun } from '../types/urun'
-import { adventCalendarUrun } from '../data/advent-calendar.js'
-import hamHediyeSetleri from '../data/hediye-setleri.js'
-import {
-  balliArmutUrunleri,
-  sheaKestaneUrunleri,
-  yabanMersiniUrunleri,
-} from '../data/yilbasi-koleksiyonu.js'
-import {
-  urunBirimFiyati,
-  yuzTemizlemeUrunleri,
-} from '../data/yuz-temizleme-urunleri.js'
+import { urunBirimFiyati, yuzTemizlemeUrunleri } from '../data/yuz-temizleme-urunleri'
 
 const route = useRoute()
-const magazaStore = useMagazaStore()
-
-const urunler = yuzTemizlemeUrunleri as unknown as Urun[]
-const hediyeSetleri = (Array.isArray(hamHediyeSetleri) ? hamHediyeSetleri : []).map((set: any) => ({
-  ...set,
-  hacim: set.fiyatEtiketi ?? 'Hediye Seti',
-  seri: set.seri ?? set.kategori,
-  cilt: 'Tüm cilt tipleri',
-  ciltTipleri: [],
-  gorseller: [set.gorsel],
-  aciklama: `${set.ad} (${set.kategori})`,
-  icerik: set.ad,
-  kullanim: 'Set içerisindeki ürünlerin kullanım talimatlarına uyun.',
-  stok: set.stokta ? 99 : 0,
-})) as Urun[]
+const sepetStore = useSepetStore()
+const favoriler = useFavorilerStore()
+const arayuz = useArayuzStore()
+const { kimlikStore, gonderiliyor: girisSuruyor, hata: girisHatasi, gonder: girisYap } = useKimlikFormu('giris', () => {
+  arayuz.pencereyiKapat()
+  arayuz.bildir('Hesabına giriş yapıldı.')
+})
+const hizliUrunEkleniyor = ref(false)
+const urunler = yuzTemizlemeUrunleri
 
 const onerilenUrunler = [
   {
@@ -134,7 +126,7 @@ const onerilenUrunler = [
     kampanyaliFiyat: 911.92,
   },
 ].map((bilgi) => {
-  const katalogUrunu: any = urunler.find((urun: any) => urun.id === bilgi.id)
+  const katalogUrunu = urunler.find(urun => urun.id === bilgi.id)
   const gorsel = `/images/urun-onerileri/${bilgi.dosya}`
 
   return {
@@ -158,20 +150,7 @@ const onerilenUrunler = [
     icerik: katalogUrunu?.icerik ?? 'Ürün içeriği ambalajında belirtilmiştir.',
     kullanim: katalogUrunu?.kullanim ?? 'Ürün ambalajındaki kullanım talimatlarına uyun.',
   }
-}) as unknown as Urun[]
-
-const yilbasiTumUrunler = [
-  ...(yabanMersiniUrunleri as unknown as Urun[]),
-  ...(balliArmutUrunleri as unknown as Urun[]),
-  ...(sheaKestaneUrunleri as unknown as Urun[]),
-]
-
-magazaStore.koleksiyonlariAyarla(hediyeSetleri, yilbasiTumUrunler, [
-  ...urunler,
-  ...onerilenUrunler,
-  ...yilbasiTumUrunler,
-  adventCalendarUrun as unknown as Urun,
-])
+})
 
 const modalGorselleri = [
   { src: '/images/slider/banyo-vucut.jpeg', alt: 'Banyo ve vücut ürünleri' },
@@ -179,7 +158,12 @@ const modalGorselleri = [
   { src: '/images/slider/yilbasi-koleksiyonu.jpeg', alt: 'Yılbaşı koleksiyonu' },
 ]
 
-const urunAramaMetni = ref('')
+const aktifArama = computed(() => route.path === '/arama' ? aramaMetniniAl(route.query.q) : '')
+
+function urunAra(metin: string) {
+  menuKapat()
+  return navigateTo({ path: '/arama', query: { q: metin } })
+}
 const hediyeAsistaniAcik = ref(false)
 const hediyeModalAcik = ref(false)
 const hediyeAdimlari = ref<string[]>(['kisi'])
@@ -204,20 +188,22 @@ let menuOncekiBodyOverflow = ''
 
 const menuKategorileri = [
   { ad: 'Yılbaşı Özel Koleksiyonu', hedef: '/yilbasi-ozel-koleksiyonu', altMenu: true },
-  { ad: 'Cilt Bakımı', altMenu: true },
-  { ad: 'Saç', altMenu: true },
-  { ad: 'Makyaj', altMenu: true },
-  { ad: 'Parfüm', altMenu: true },
-  { ad: 'Vücut & Banyo', altMenu: true },
-  { ad: 'Güneş & Monoi', altMenu: true },
-  { ad: 'Erkek', altMenu: true },
-  { ad: 'Setler', altMenu: true },
-  { ad: 'Kampanyalar', hedef: '#kampanyalar-basligi' },
+  { ad: 'Cilt Bakımı', hedef: '/kategori/cilt-bakimi', altMenu: true },
+  { ad: 'Saç', hedef: '/kategori/sac', altMenu: true },
+  { ad: 'Makyaj', hedef: '/kategori/makyaj', altMenu: true },
+  { ad: 'Parfüm', hedef: '/kategori/parfum', altMenu: true },
+  { ad: 'Vücut & Banyo', hedef: '/kategori/vucut-banyo', altMenu: true },
+  { ad: 'Güneş & Monoi', hedef: '/kategori/gunes-monoi', altMenu: true },
+  { ad: 'Erkek', hedef: '/kategori/erkek', altMenu: true },
+  { ad: 'Setler', hedef: '/kategori/setler', altMenu: true },
+  { ad: 'Tüm kategoriler', hedef: '/kategori', altMenu: true },
+  { ad: 'Markalar', hedef: '/marka', altMenu: true },
+  { ad: 'Kampanyalar', hedef: '/kampanyalar' },
   {
     ad: 'Green Impact Index',
     hedef: 'https://www.yves-rocher.com.tr/green-impact-index',
   },
-  { ad: 'Markamız', hedef: '#markamiz-basligi', altMenu: true },
+  { ad: 'Markamız', hedef: '/#markamiz-basligi', altMenu: true },
 ]
 
 const altFooterUlkeMenusuAcik = ref(false)
@@ -261,20 +247,7 @@ const altFooterUlkeleri = [
   'Saudi Arabia / المملكة العربية السعودية',
 ]
 
-const hazirlaniyorMesaji = ref(false)
 const okunmamisBildirimSayisi = ref(4)
-const sepetGorunuyor = ref(false)
-const secilenUrun = ref<any>(null)
-const secilenGorselIndexi = ref(0)
-
-const sepet = computed(() => magazaStore.sepet)
-const sepetAdetToplami = computed(() => magazaStore.sepetAdetToplami)
-const sepetAraToplami = computed(() =>
-  sepet.value.reduce((toplam, kalem) => {
-    const urunVerisi = urunBul(kalem.urun.id) ?? kalem.urun
-    return toplam + urunBirimFiyati(urunVerisi, kalem.adet) * kalem.adet
-  }, 0),
-)
 
 const aktifHediyeAdimi = computed<string>(
   () => hediyeAdimlari.value[hediyeAdimlari.value.length - 1] ?? 'kisi',
@@ -314,7 +287,7 @@ const hediyeIlerleme = computed(() =>
     : Math.min(Math.round((hediyeAdimlari.value.length / 5) * 100), 100),
 )
 const hediyeOneriUrunleri = computed(() => {
-  const stoktaOlanlar = urunler.filter((urun: any) => urun.stok > 0)
+  const stoktaOlanlar = urunler.filter(urun => (urun.stok ?? 0) > 0)
   const { kategori, altKategori, ilgi } = hediyeCevaplari.value
 
   if (kategori === 'Kararsızım') {
@@ -325,7 +298,7 @@ const hediyeOneriUrunleri = computed(() => {
     return []
   }
 
-  const ilgiyleEslesir: Record<string, (u: any) => boolean> = {
+  const ilgiyleEslesir: Record<string, (urun: Urun) => boolean> = {
     'Akne ve sivilce': (urun) => (urun.ciltTipleri ?? []).includes('Akneye eğilimli'),
     Yağlanma: (urun) => (urun.ciltTipleri ?? []).includes('Yağlı'),
     Kuruluk: (urun) => (urun.ciltTipleri ?? []).includes('Kuru'),
@@ -341,105 +314,60 @@ const hediyeOneriUrunleri = computed(() => {
   return kosul ? stoktaOlanlar.filter(kosul) : []
 })
 const rehberCiltTipleri = computed(() => [
-  ...new Set(urunler.flatMap((urun: any) => urun.ciltTipleri ?? [])),
+  ...new Set(urunler.flatMap(urun => urun.ciltTipleri ?? [])),
 ])
 const rehberOneriUrunleri = computed(() =>
   urunler.filter(
-    (urun: any) =>
-      urun.stok > 0 && (urun.ciltTipleri ?? []).includes(rehberCiltTipi.value),
+    urun =>
+      (urun.stok ?? 0) > 0 && (urun.ciltTipleri ?? []).includes(rehberCiltTipi.value),
   ),
 )
-
-function urunBul(urunId: string | number): any {
-  return (
-    urunler.find((urun: any) => urun.id === urunId) ??
-    onerilenUrunler.find((urun: any) => urun.id === urunId) ??
-    ((adventCalendarUrun as any).id === urunId ? adventCalendarUrun : undefined) ??
-    (yabanMersiniUrunleri as any[]).find((urun) => urun.id === urunId) ??
-    (balliArmutUrunleri as any[]).find((urun) => urun.id === urunId) ??
-    (sheaKestaneUrunleri as any[]).find((urun) => urun.id === urunId) ??
-    hediyeSetleri.find((urun: any) => urun.id === urunId)
-  )
-}
 
 function fiyatGoster(fiyat: number) {
   return fiyat.toFixed(2)
 }
 
-function stokBul(urunId: string | number): number {
-  const urun = urunBul(urunId)
-  return urun?.stok ?? (urun?.stokta ? Number.POSITIVE_INFINITY : 0)
-}
-
-function sepeteEkle(urun: any, adet = 1) {
-  const sepetUrunu = sepet.value.find((item) => item.urun.id === urun.id)
-  if ((sepetUrunu ? sepetUrunu.adet : 0) + adet > stokBul(urun.id)) {
-    return
-  }
-  magazaStore.sepeteEkle(urun as Urun, adet)
-}
-
-function sepettenKaldir(urunId: string | number) {
-  magazaStore.sepettenKaldir(urunId)
-}
-
-function sepetAdetArtir(urunId: string | number) {
-  const sepetUrunu = sepet.value.find((item) => item.urun.id === urunId)
-  if (sepetUrunu && sepetUrunu.adet < stokBul(urunId)) {
-    magazaStore.sepetAdetDegistir(urunId, 1)
-  }
-}
-
-function sepetAdetAzalt(urunId: string | number) {
-  magazaStore.sepetAdetDegistir(urunId, -1)
-}
-
-function urunIncele(urun: any) {
-  secilenUrun.value = urun
-  secilenGorselIndexi.value = 0
-  sepetGorunuyor.value = false
-}
-
-function oncekiGorsel() {
-  const gorseller = secilenUrun.value?.gorseller ?? []
-  if (!gorseller.length) return
-  secilenGorselIndexi.value =
-    (secilenGorselIndexi.value - 1 + gorseller.length) % gorseller.length
-}
-
-function sonrakiGorsel() {
-  const gorseller = secilenUrun.value?.gorseller ?? []
-  if (!gorseller.length) return
-  secilenGorselIndexi.value =
-    (secilenGorselIndexi.value + 1) % gorseller.length
-}
-
-function urunlereDon() {
-  secilenUrun.value = null
+function hesabiGoster() {
+  menuKapat()
+  if (kimlikStore.oturumAcik) return navigateTo('/hesabim')
+  girisHatasi.value = ''
+  arayuz.pencereyiAc({ tur: 'giris' })
 }
 
 function sepetiGoster() {
-  secilenUrun.value = null
-  sepetGorunuyor.value = true
-  hazirlaniyorMesaji.value = false
+  arayuz.pencereyiAc({ tur: 'sepet' })
+}
+
+async function hizliUrunuSepeteEkle() {
+  const pencere = arayuz.pencere
+  if (pencere?.tur !== 'urun' || hizliUrunEkleniyor.value || !sepetStore.eklenebilir(pencere.urun)) return
+  hizliUrunEkleniyor.value = true
+  try {
+    if (await sepetStore.sepeteEkle(pencere.urun)) {
+      arayuz.bildir('Ürün sepete eklendi.')
+      if (arayuz.pencere === pencere) sepetiGoster()
+    }
+  } finally {
+    hizliUrunEkleniyor.value = false
+  }
+}
+
+function favorileriGoster() {
+  menuKapat()
+  return navigateTo('/favorilerim')
 }
 
 async function kategoriGoster() {
-  secilenUrun.value = null
-  sepetGorunuyor.value = false
+  arayuz.pencereyiKapat()
   menuKapat()
-  hazirlaniyorMesaji.value = false
+  arayuz.temizle()
   if (route.path !== '/') {
     await navigateTo('/')
   }
 }
 
-function hediyeSetiniSepeteEkle(urun: any) {
-  sepeteEkle(urun, 1)
-}
-
 function bolumHazirlaniyor() {
-  hazirlaniyorMesaji.value = true
+  arayuz.bildir('Bu bölüm hazırlanıyor')
 }
 
 async function menuAc() {
@@ -469,12 +397,6 @@ function menuKapat() {
 }
 
 function menuKlavyeKisayolu(event: KeyboardEvent) {
-  if (event.key === 'Escape' && secilenUrun.value) {
-    event.preventDefault()
-    urunlereDon()
-    return
-  }
-
   if (menuAcik.value && event.key === 'Escape') {
     event.preventDefault()
     menuKapat()
@@ -483,23 +405,6 @@ function menuKlavyeKisayolu(event: KeyboardEvent) {
 
 function menuKisayoluSec() {
   menuKapat()
-  bolumHazirlaniyor()
-}
-
-async function menuKategorisiSec(kategori: any) {
-  menuKapat()
-
-  if (kategori.ad === 'Yılbaşı Özel Koleksiyonu') {
-    sepetGorunuyor.value = false
-    await navigateTo('/yilbasi-ozel-koleksiyonu')
-    return
-  }
-
-  if (kategori.hedef?.startsWith('#')) {
-    document.querySelector(kategori.hedef)?.scrollIntoView({ behavior: 'smooth' })
-    return
-  }
-
   bolumHazirlaniyor()
 }
 
@@ -661,22 +566,22 @@ function rehberGeri() {
   }
 }
 
-function onerilenUrunuIncele(urun: any) {
+function onerilenUrunuIncele(urun: Urun) {
   hediyeModalAcik.value = false
   alisverisYardimPaneliAcik.value = false
-  urunIncele(urun)
+  arayuz.urunuIncele(urun)
 }
 
-function onerilenUrunuSepeteEkle(urun: any) {
-  sepeteEkle(urun, 1)
+async function onerilenUrunuSepeteEkle(urun: Urun) {
+  if (!sepetStore.eklenebilir(urun)) return
+  if (!await sepetStore.sepeteEkle(urun)) return
   hediyeModalAcik.value = false
   alisverisYardimPaneliAcik.value = false
-  sepetiGoster()
+  return sepetiGoster()
 }
 
-function onerilenUrunSepetteStoktaMi(urun: any) {
-  const sepetUrunu = sepet.value.find((item) => item.urun.id === urun.id)
-  return (sepetUrunu ? sepetUrunu.adet : 0) >= urun.stok
+function onerilenUrunSepetteStoktaMi(urun: Urun) {
+  return !sepetStore.eklenebilir(urun)
 }
 
 function altFooterUlkeDisinaTiklandi(event: PointerEvent) {
@@ -694,11 +599,18 @@ function altFooterUlkeKlavyeKisayolu(event: KeyboardEvent) {
 watch(
   () => route.fullPath,
   () => {
-    sepetGorunuyor.value = false
-    secilenUrun.value = null
-    hazirlaniyorMesaji.value = false
+    arayuz.pencereyiKapat()
+    arayuz.temizle()
   },
 )
+
+watch(() => sepetStore.hata, mesaj => {
+  if (mesaj && route.path !== '/sepet') arayuz.bildir(mesaj)
+})
+
+watch(() => favoriler.hata, mesaj => {
+  if (mesaj && route.path !== '/favorilerim') arayuz.bildir(mesaj)
+})
 
 onMounted(() => {
   window.addEventListener('pointerdown', altFooterUlkeDisinaTiklandi)
@@ -727,14 +639,7 @@ onUnmounted(() => {
           <span>YVES ROCHER</span>
           <span class="marka-france">FRANCE</span>
         </a>
-        <label class="urun-arama">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="10.8" cy="10.8" r="6.3" />
-            <path d="m15.5 15.5 4.2 4.2" />
-          </svg>
-          <span class="sr-only">Ara</span>
-          <input v-model="urunAramaMetni" type="search" placeholder="Ara" />
-        </label>
+        <UrunAramaFormu :arama="aktifArama" @ara="urunAra" />
         <nav class="hizli-baglantilar" aria-label="Hesap ve mağaza bağlantıları">
           <button
             type="button"
@@ -756,12 +661,12 @@ onUnmounted(() => {
             type="button"
             class="aciklamali-simge"
             aria-label="Favoriler"
-            @click="bolumHazirlaniyor"
+            @click="favorileriGoster"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.8 4.8 0 0 1 12 6.5a4.8 4.8 0 0 1 8.8 2.3Z" />
             </svg>
-            <span class="navbar-tooltip" aria-hidden="true">My wishlist</span>
+            <span class="navbar-tooltip" aria-hidden="true">Favorilerim</span>
           </button>
           <button
             type="button"
@@ -779,18 +684,20 @@ onUnmounted(() => {
             type="button"
             class="aciklamali-simge"
             aria-label="Hesabım"
-            @click="bolumHazirlaniyor"
+            :aria-haspopup="kimlikStore.oturumAcik ? undefined : 'dialog'"
+            @click="hesabiGoster"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="8" r="4" />
               <path d="M4 21a8 8 0 0 1 16 0" />
             </svg>
-            <span class="navbar-tooltip" aria-hidden="true">GİRİŞ YAP / ÜYE OL</span>
+            <span class="navbar-tooltip" aria-hidden="true">Hesabım</span>
           </button>
           <button
             type="button"
             class="sepet-sayaci aciklamali-simge"
-            :aria-label="`Sepet, ${sepetAdetToplami} ürün`"
+            :aria-label="`Sepet, ${sepetStore.sepetAdetToplami} ürün`"
+            aria-haspopup="dialog"
             @click="sepetiGoster"
           >
             <span class="simge-ile-rozet">
@@ -799,7 +706,7 @@ onUnmounted(() => {
                 <circle cx="10" cy="21" r="1" />
                 <circle cx="18" cy="21" r="1" />
               </svg>
-              <span v-if="sepetAdetToplami > 0" class="sepet-adet">{{ sepetAdetToplami }}</span>
+              <AdetRozeti :adet="sepetStore.sepetAdetToplami" class="sepet-adet" />
             </span>
             <span class="navbar-tooltip" aria-hidden="true">Sepetim</span>
           </button>
@@ -835,16 +742,15 @@ onUnmounted(() => {
           <NuxtLink class="yeni-urunler-link" to="/yeni-urunler">
             Yeni Ürünler
           </NuxtLink>
-          <button
-            type="button"
+          <NuxtLink
             class="yr-club-link"
-            @click="bolumHazirlaniyor"
+            to="/yr-club"
           >
             YR Club
-          </button>
-          <button type="button" class="kampanyalar-link" @click="bolumHazirlaniyor">
+          </NuxtLink>
+          <NuxtLink class="kampanyalar-link" to="/kampanyalar">
             Kampanyalar
-          </button>
+          </NuxtLink>
         </div>
       </nav>
     </header>
@@ -890,9 +796,8 @@ onUnmounted(() => {
                       kategori.ad === 'Green Impact Index',
                   }"
                 >
-                  <a
-                    v-if="kategori.ad === 'Kampanyalar' || kategori.ad === 'Green Impact Index'"
-                    :href="kategori.hedef"
+                  <NuxtLink
+                    :to="kategori.hedef"
                     class="menu-kategori-satiri"
                     :target="kategori.ad === 'Green Impact Index' ? '_blank' : undefined"
                     :rel="kategori.ad === 'Green Impact Index' ? 'noopener noreferrer' : undefined"
@@ -907,23 +812,7 @@ onUnmounted(() => {
                     >
                       <path d="m9 5 7 7-7 7" />
                     </svg>
-                  </a>
-                  <button
-                    v-else
-                    type="button"
-                    class="menu-kategori-satiri"
-                    @click="menuKategorisiSec(kategori)"
-                  >
-                    <span>{{ kategori.ad }}</span>
-                    <svg
-                      v-if="kategori.altMenu"
-                      class="menu-satir-oku"
-                      viewBox="0 0 24 24"
-                      aria-hidden="true"
-                    >
-                      <path d="m9 5 7 7-7 7" />
-                    </svg>
-                  </button>
+                  </NuxtLink>
                 </li>
               </ul>
             </nav>
@@ -939,8 +828,8 @@ onUnmounted(() => {
                 </span>
                 <div>
                   <p>Daha iyi bir alışveriş deneyimi için</p>
-                  <button type="button" @click="menuKisayoluSec">
-                    Giriş Yap / Üye Ol
+                  <button type="button" @click="hesabiGoster">
+                    {{ kimlikStore.oturumAcik ? 'Hesabım' : 'Giriş Yap / Üye Ol' }}
                   </button>
                 </div>
               </div>
@@ -972,7 +861,7 @@ onUnmounted(() => {
                   </button>
                 </li>
                 <li>
-                  <button type="button" @click="menuKisayoluSec">
+                  <button type="button" @click="favorileriGoster">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                       <path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.8 4.8 0 0 1 12 6.5a4.8 4.8 0 0 1 8.8 2.3Z" />
                     </svg>
@@ -1006,16 +895,13 @@ onUnmounted(() => {
       </div>
     </Transition>
 
-    <p v-if="hazirlaniyorMesaji" class="bolum-mesaji" role="status">
-      Bu bölüm hazırlanıyor
+    <p v-if="arayuz.bildirim" class="bolum-mesaji" role="status">
+      {{ arayuz.bildirim }}
     </p>
 
-    <NuxtPage
-      v-if="!sepetGorunuyor"
-      @sepete-ekle="hediyeSetiniSepeteEkle"
-    />
+    <slot />
 
-    <footer v-if="!sepetGorunuyor" class="site-footer">
+    <footer v-if="route.path !== '/sepet'" class="site-footer">
       <div class="site-footer-ana">
         <div class="site-footer-icerik">
           <nav class="site-footer-menuler" aria-label="Alt menü">
@@ -1024,12 +910,15 @@ onUnmounted(() => {
                 <h2>SERVİSLER</h2>
                 <ul>
                   <li><span>Mağazalarımız</span></li>
+                  <li><NuxtLink to="/urunler">Tüm ürünler</NuxtLink></li>
+                  <li><NuxtLink to="/kategori">Kategoriler</NuxtLink></li>
+                  <li><NuxtLink to="/marka">Markalar</NuxtLink></li>
                 </ul>
               </section>
               <section class="site-footer-menu-grubu">
                 <h2>YVES ROCHER HAKKINDA</h2>
                 <ul>
-                  <li><span>Biz Kimiz?</span></li>
+                  <li><NuxtLink to="/hakkimizda">Biz Kimiz?</NuxtLink></li>
                   <li><span>Yves Rocher Vakfı</span></li>
                   <li><span>Yves Rocher İnsan Kaynakları</span></li>
                 </ul>
@@ -1038,8 +927,9 @@ onUnmounted(() => {
             <section class="site-footer-menu-grubu">
               <h2>YARDIM &amp; İLETİŞİM</h2>
               <ul>
-                <li><span>Sıkça Sorulan Sorular</span></li>
-                <li><span>Bize Ulaşın</span></li>
+                <li><NuxtLink to="/sss">Sıkça Sorulan Sorular</NuxtLink></li>
+                <li><NuxtLink to="/iletisim">Bize Ulaşın</NuxtLink></li>
+                <li><NuxtLink to="/iade-ve-degisim">İade ve Değişim</NuxtLink></li>
                 <li><span>Firma Bilgileri</span></li>
                 <li><span>İşlem Rehberi</span></li>
               </ul>
@@ -1186,7 +1076,8 @@ onUnmounted(() => {
       <div class="site-footer-alt">
         <div class="site-footer-alt-icerik">
           <div class="site-footer-yasal-metinler">
-            <span>Yasal Metinler</span>
+            <NuxtLink to="/gizlilik-politikasi">Gizlilik Politikası</NuxtLink>
+            <NuxtLink to="/kullanim-kosullari">Kullanım Koşulları</NuxtLink>
             <span>Şirket Bilgileri</span>
             <span>ÇEREZ AYARLARINI YAPILANDIR</span>
           </div>
@@ -1200,109 +1091,25 @@ onUnmounted(() => {
       </div>
     </footer>
 
-    <main v-if="secilenUrun || sepetGorunuyor" class="icerik">
-      <div
-        v-if="secilenUrun"
-        class="urun-inceleme-arkaplan"
-        @click.self="urunlereDon"
-      >
-        <section
-          class="urun-inceleme-modali"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="urun-inceleme-basligi"
-        >
-          <button
-            type="button"
-            class="urun-inceleme-kapat"
-            aria-label="Ürün inceleme penceresini kapat"
-            @click="urunlereDon"
-          >
-            <span aria-hidden="true">×</span>
-          </button>
-          <h1 id="urun-inceleme-basligi">Ürünü İncele</h1>
-          <article class="urun-karti">
-            <img
-              class="urun-detay-gorseli"
-              :src="secilenUrun.gorseller?.[secilenGorselIndexi] ?? secilenUrun.gorsel"
-              :alt="secilenUrun.ad"
-            />
-            <div class="gorsel-gecisleri">
-              <button type="button" @click="oncekiGorsel">Önceki</button>
-              <button type="button" @click="sonrakiGorsel">Sonraki</button>
-            </div>
-            <h2>{{ secilenUrun.ad }}</h2>
-            <p>Seri: {{ secilenUrun.seri }}</p>
-            <p>Hacim: {{ secilenUrun.hacim }}</p>
-            <p>Cilt tipi: {{ secilenUrun.cilt }}</p>
-            <p class="urun-fiyati">Birim fiyat: {{ fiyatGoster(secilenUrun.fiyat) }} TL</p>
-            <p v-if="stokBul(secilenUrun.id) > 0">Stokta</p>
-            <p v-else>Tükendi</p>
-            <p>Açıklama: {{ secilenUrun.aciklama }}</p>
-            <p>İçerik: {{ secilenUrun.icerik }}</p>
-            <p>Kullanım: {{ secilenUrun.kullanim }}</p>
-          </article>
-        </section>
-      </div>
+    <MiniSepet v-if="arayuz.pencere?.tur === 'sepet'"
+      :kalemler="sepetStore.sepet" :ara-toplam="sepetStore.araToplam"
+      :yukleniyor="sepetStore.durum === 'yukleniyor'" :kaydediliyor="sepetStore.kaydediliyor"
+      :yukleme-hatasi="sepetStore.durum === 'hata'" :hata="sepetStore.hata"
+      @kapat="arayuz.pencereyiKapat" @yenile="sepetStore.yenidenYukle"
+      @adet-degistir="sepetStore.sepetAdetDegistir" @kaldir="sepetStore.sepettenKaldir" />
 
-      <section v-else-if="sepetGorunuyor">
-        <h1>Sepetim</h1>
+    <GirisPenceresi v-else-if="arayuz.pencere?.tur === 'giris'"
+      :devre-disi="kimlikStore.durum !== 'hazir'" :baglanti-yok="kimlikStore.durum === 'baglanti-yok'"
+      :gonderiliyor="girisSuruyor" :hata="girisHatasi" @kapat="arayuz.pencereyiKapat" @gonder="girisYap" />
 
-        <p v-if="sepet.length === 0">Sepetiniz boş</p>
-        <template v-else>
-          <div class="sepet-listesi">
-            <article v-for="kalem in sepet" :key="kalem.urun.id" class="sepet-satiri">
-              <h2>{{ kalem.urun.ad }}</h2>
-              <div
-                class="sepet-adet-secici"
-                :aria-label="`${kalem.urun.ad} sepet adedi`"
-              >
-                <span>Adet:</span>
-                <button
-                  type="button"
-                  :aria-label="`${kalem.urun.ad} adedini azalt`"
-                  :disabled="kalem.adet === 1"
-                  @click="sepetAdetAzalt(kalem.urun.id)"
-                >
-                  −
-                </button>
-                <span>{{ kalem.adet }}</span>
-                <button
-                  type="button"
-                  :aria-label="`${kalem.urun.ad} adedini artır`"
-                  :disabled="kalem.adet >= stokBul(kalem.urun.id)"
-                  @click="sepetAdetArtir(kalem.urun.id)"
-                >
-                  +
-                </button>
-              </div>
-              <p>Birim fiyat: {{ fiyatGoster(urunBirimFiyati(kalem.urun, kalem.adet)) }} TL</p>
-              <p>Satır tutarı: {{ fiyatGoster(urunBirimFiyati(kalem.urun, kalem.adet) * kalem.adet) }} TL</p>
-              <button
-                type="button"
-                class="sepete-ekle"
-                @click="sepettenKaldir(kalem.urun.id)"
-              >
-                Kaldır
-              </button>
-            </article>
-          </div>
-          <p class="sepet-ara-toplam">Ara toplam: {{ fiyatGoster(sepetAraToplami) }} TL</p>
-        </template>
-
-        <button
-          type="button"
-          class="sepete-ekle"
-          @click="sepetGorunuyor = false"
-        >
-          Alışverişe Devam Et
-        </button>
-      </section>
-    </main>
+    <HizliUrunPenceresi v-else-if="arayuz.pencere?.tur === 'urun'" :urun="arayuz.pencere.urun"
+      :detay-yolu="arayuz.pencere.detayYolu" :eklenebilir="sepetStore.eklenebilir(arayuz.pencere.urun)"
+      :ekleniyor="hizliUrunEkleniyor" @kapat="arayuz.pencereyiKapat"
+      @sepete-ekle="hizliUrunuSepeteEkle" />
 
     <aside
       class="hediye-asistani-sabit"
-      :class="{ 'is-open': hediyeAsistaniAcik }"
+      :class="{ 'is-open': hediyeAsistaniAcik, 'hediye-asistani-sayfa-ici': route.path === '/yilbasi-ozel-koleksiyonu' }"
       @mouseenter="hediyeAsistaniHoverAc"
       @mouseleave="hediyeAsistaniHoverKapat"
     >
@@ -1457,7 +1264,8 @@ onUnmounted(() => {
       </section>
     </div>
 
-    <div class="alisveris-yardimcisi">
+    <div class="alisveris-yardimcisi"
+      :class="{ 'alisveris-yardimcisi-sayfa-ici': route.path === '/yilbasi-ozel-koleksiyonu' }">
       <section
         v-if="alisverisYardimPaneliAcik"
         class="alisveris-yardim-paneli"

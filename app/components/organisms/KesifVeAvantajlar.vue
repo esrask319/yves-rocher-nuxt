@@ -1,15 +1,16 @@
-<script setup>
+<script setup lang="ts">
 import { useId } from 'vue'
+import type { KesifBaglantisi } from '~/types/urun'
 
-defineProps({
-  baglantilar: { type: Array, required: true },
+withDefaults(defineProps<{
+  baglantilar: KesifBaglantisi[]
+  kesifGoster?: boolean
+}>(), {
+  kesifGoster: true,
 })
 
 const baslikId = useId()
 const markaAdresi = 'https://www.yvesrocher.com.tr'
-function baglantiAdresi(yol) {
-  return /^https?:\/\//i.test(yol) ? yol : markaAdresi + yol
-}
 const avantajlar = [
   {
     ad: 'Güvenli Ödeme',
@@ -37,13 +38,13 @@ const avantajlar = [
 
 <template>
   <div class="magaza-alt-bolum">
-    <section class="magaza-kesif" :aria-labelledby="baslikId">
+    <section v-if="kesifGoster" class="magaza-kesif" :aria-labelledby="baslikId">
       <h2 :id="baslikId">Daha Fazlasını Keşfedin!</h2>
       <ul class="kesif-baglantilari">
         <li v-for="baglanti in baglantilar" :key="baglanti.yol">
-        <a :href="baglantiAdresi(baglanti.yol)" target="_blank" rel="noopener">
+          <NuxtLink :to="baglanti.yol" :target="baglanti.yol.startsWith('https://') ? '_blank' : undefined">
             {{ baglanti.ad }}
-          </a>
+          </NuxtLink>
         </li>
       </ul>
     </section>
