@@ -5,8 +5,9 @@ import UrunAramaFormu from '~/components/molecules/UrunAramaFormu.vue'
 import GirisPenceresi from '~/components/organisms/GirisPenceresi.vue'
 import HizliUrunPenceresi from '~/components/organisms/HizliUrunPenceresi.vue'
 import MiniSepet from '~/components/organisms/MiniSepet.vue'
+import { magazaDuyurulari } from '~/data/magaza-duyurulari'
 import { useKimlikFormu } from '~/composables/useKimlikFormu'
-import { aramaMetniniAl } from '~/utils/katalog-yollari'
+import { altKategoriBaglantilari, aramaMetniniAl } from '~/utils/katalog-yollari'
 import { useArayuzStore } from '~/stores/arayuz'
 import { useFavorilerStore } from '~/stores/favoriler'
 import { useSepetStore } from '~/stores/sepet'
@@ -184,70 +185,72 @@ const menuAcik = ref(false)
 const menuDugmesi = ref<HTMLElement | null>(null)
 const menuKapatDugmesi = ref<HTMLElement | null>(null)
 const menuPanelGovde = ref<HTMLElement | null>(null)
+const acikAltMenu = ref('')
 let menuOncekiBodyOverflow = ''
 
-const menuKategorileri = [
-  { ad: 'Yılbaşı Özel Koleksiyonu', hedef: '/yilbasi-ozel-koleksiyonu', altMenu: true },
-  { ad: 'Cilt Bakımı', hedef: '/kategori/cilt-bakimi', altMenu: true },
-  { ad: 'Saç', hedef: '/kategori/sac', altMenu: true },
-  { ad: 'Makyaj', hedef: '/kategori/makyaj', altMenu: true },
-  { ad: 'Parfüm', hedef: '/kategori/parfum', altMenu: true },
-  { ad: 'Vücut & Banyo', hedef: '/kategori/vucut-banyo', altMenu: true },
-  { ad: 'Güneş & Monoi', hedef: '/kategori/gunes-monoi', altMenu: true },
-  { ad: 'Erkek', hedef: '/kategori/erkek', altMenu: true },
-  { ad: 'Setler', hedef: '/kategori/setler', altMenu: true },
-  { ad: 'Tüm kategoriler', hedef: '/kategori', altMenu: true },
-  { ad: 'Markalar', hedef: '/marka', altMenu: true },
-  { ad: 'Kampanyalar', hedef: '/kampanyalar' },
+interface MenuBaglantisi {
+  ad: string
+  hedef: string
+  altBaglantilar?: ReturnType<typeof altKategoriBaglantilari>
+}
+
+function kategoriMenuBaglantisi(ad: string, slug: string): MenuBaglantisi {
+  return { ad, hedef: '/kategori/' + slug, altBaglantilar: altKategoriBaglantilari(slug) }
+}
+
+const menuKategorileri: MenuBaglantisi[] = [
   {
-    ad: 'Green Impact Index',
-    hedef: 'https://www.yves-rocher.com.tr/green-impact-index',
+    ad: 'Yılbaşı Özel Koleksiyonu',
+    hedef: '/yilbasi-ozel-koleksiyonu',
+    altBaglantilar: [
+      ...altKategoriBaglantilari('yilbasi-koleksiyonu'),
+      { ad: 'Advent Calendar', yol: '/AdventCalendar' },
+      { ad: 'Hediye Önerileri', yol: '/HediyeOnerileri' },
+    ],
   },
-  { ad: 'Markamız', hedef: '/#markamiz-basligi', altMenu: true },
+  kategoriMenuBaglantisi('Cilt Bakımı', 'cilt-bakimi'),
+  kategoriMenuBaglantisi('Saç', 'sac'),
+  kategoriMenuBaglantisi('Makyaj', 'makyaj'),
+  kategoriMenuBaglantisi('Parfüm', 'parfum'),
+  kategoriMenuBaglantisi('Vücut & Banyo', 'vucut-banyo'),
+  kategoriMenuBaglantisi('Güneş & Monoï', 'gunes-monoi'),
+  kategoriMenuBaglantisi('Erkek', 'erkek'),
+  kategoriMenuBaglantisi('Setler', 'setler'),
+  { ad: 'Tüm kategoriler', hedef: '/kategori' },
+  { ad: 'Markalar', hedef: '/marka' },
+  { ad: 'Kampanyalar', hedef: '/kampanyalar' },
+  { ad: 'Green Impact Index', hedef: '/yesil-etki' },
+  {
+    ad: 'Markamız',
+    hedef: '/#markamiz-basligi',
+    altBaglantilar: [
+      { ad: 'Hakkımızda', yol: '/hakkimizda' },
+      { ad: 'Bitkisel Bakım Rehberi', yol: '/markamiz/dermo-botanik' },
+      { ad: 'Ambalaj ve Yeniden Kullanım', yol: '/markamiz/dogayi-koruma' },
+      { ad: 'Cilt Bakımı Rehberi', yol: '/cilt-analizi' },
+    ],
+  },
 ]
 
 const altFooterUlkeMenusuAcik = ref(false)
-const altFooterSeciliUlke = ref('')
 const altFooterUlkeSecici = ref<HTMLElement | null>(null)
 const altFooterUlkeleri = [
-  'Morocco / المغرب',
-  'Canada',
-  'Mexico / México',
-  'U.S.A',
-  'Hong Kong / 香港',
-  'Israel / ישראל',
-  'Kazakhstan / Қазақстан',
-  'Thailand / ประเทศไทย',
-  'Turkey / Türkiye',
-  'Austria / Österreich',
-  'Belarus / Беларусь',
-  'Belgium / België',
-  'Croatia / Hrvatska',
-  'Czech Republic / česká republika',
-  'Deutschland / Germany',
-  'France',
-  'Greece / Ελλάδα',
-  'Hongria / Magyarország',
-  'Italy / Italia',
-  'Jordan / الأردن',
-  'Luxembourg',
-  'Macedonia / Македонија',
-  'Nederland',
-  'Polska',
-  'Portugal',
-  'Romania / România',
-  'Russia / Россия',
-  'Schweiz / Svizzera',
-  'Slovakia / Slovaška',
-  'Slovenia / Slovenija',
-  'Spain / España',
-  'Srbija / Serbia',
-  'Sweden / Sverige',
-  'Ukraine / Україна',
-  'Saudi Arabia / المملكة العربية السعودية',
+  { ad: 'Türkiye', yol: '/', harici: false },
+  { ad: 'Fransa', yol: 'https://www.yves-rocher.fr/', harici: true },
+  { ad: 'Almanya', yol: 'https://www.yves-rocher.de/', harici: true },
+  { ad: 'İspanya', yol: 'https://www.yves-rocher.es/', harici: true },
+  { ad: 'İtalya', yol: 'https://www.yves-rocher.it/', harici: true },
 ]
 
-const okunmamisBildirimSayisi = ref(4)
+const bildirimlerOkundu = useState('magaza-duyurulari-okundu', () => false)
+const okunmamisBildirimSayisi = computed(() => bildirimlerOkundu.value ? 0 : magazaDuyurulari.length)
+const bultenEposta = ref('')
+const bultenOnaylandi = ref(false)
+
+function bulteniOnizle() {
+  bultenEposta.value = ''
+  bultenOnaylandi.value = true
+}
 
 const aktifHediyeAdimi = computed<string>(
   () => hediyeAdimlari.value[hediyeAdimlari.value.length - 1] ?? 'kisi',
@@ -366,10 +369,6 @@ async function kategoriGoster() {
   }
 }
 
-function bolumHazirlaniyor() {
-  arayuz.bildir('Bu bölüm hazırlanıyor')
-}
-
 async function menuAc() {
   if (menuAcik.value) {
     menuKapat()
@@ -392,6 +391,7 @@ function menuKapat() {
   }
 
   menuAcik.value = false
+  acikAltMenu.value = ''
   document.body.style.overflow = menuOncekiBodyOverflow
   nextTick(() => menuDugmesi.value?.focus())
 }
@@ -403,9 +403,13 @@ function menuKlavyeKisayolu(event: KeyboardEvent) {
   }
 }
 
-function menuKisayoluSec() {
+function menuKisayoluSec(yol: '/bildirimler' | '/magazalar' | '/siparislerim') {
   menuKapat()
-  bolumHazirlaniyor()
+  return navigateTo(yol)
+}
+
+function altMenuyuDegistir(hedef: string) {
+  acikAltMenu.value = acikAltMenu.value === hedef ? '' : hedef
 }
 
 function hediyeCevaplariniSifirla() {
@@ -635,7 +639,7 @@ onUnmounted(() => {
         1.500 TL VE ÜZERİ ALIŞVERİŞLERDE <strong>ÜCRETSİZ KARGO!</strong>
       </div>
       <div class="ust-icerik">
-        <a class="magaza-adi" href="#" @click.prevent="kategoriGoster">
+        <a class="magaza-adi" href="/" @click.prevent="kategoriGoster">
           <span>YVES ROCHER</span>
           <span class="marka-france">FRANCE</span>
         </a>
@@ -645,7 +649,7 @@ onUnmounted(() => {
             type="button"
             class="bildirim-dugmesi"
             aria-label="Bildirimler"
-            @click="bolumHazirlaniyor"
+            @click="menuKisayoluSec('/bildirimler')"
           >
             <span class="simge-ile-rozet">
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -672,7 +676,7 @@ onUnmounted(() => {
             type="button"
             class="aciklamali-simge"
             aria-label="Mağazalar"
-            @click="bolumHazirlaniyor"
+            @click="menuKisayoluSec('/magazalar')"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12 22s8-7.3 8-13a8 8 0 1 0-16 0c0 5.7 8 13 8 13Z" />
@@ -796,23 +800,38 @@ onUnmounted(() => {
                       kategori.ad === 'Green Impact Index',
                   }"
                 >
-                  <NuxtLink
-                    :to="kategori.hedef"
-                    class="menu-kategori-satiri"
-                    :target="kategori.ad === 'Green Impact Index' ? '_blank' : undefined"
-                    :rel="kategori.ad === 'Green Impact Index' ? 'noopener noreferrer' : undefined"
-                    @click="menuKapat"
-                  >
-                    <span>{{ kategori.ad }}</span>
-                    <svg
-                      v-if="kategori.altMenu"
-                      class="menu-satir-oku"
-                      viewBox="0 0 24 24"
-                      aria-hidden="true"
+                  <div class="menu-kategori-basligi">
+                    <NuxtLink
+                      :to="kategori.hedef"
+                      class="menu-kategori-satiri"
+                      @click="menuKapat"
                     >
-                      <path d="m9 5 7 7-7 7" />
-                    </svg>
-                  </NuxtLink>
+                      <span>{{ kategori.ad }}</span>
+                    </NuxtLink>
+                    <button
+                      v-if="kategori.altBaglantilar?.length"
+                      type="button"
+                      class="menu-alt-dugmesi"
+                      :aria-label="kategori.ad + ' alt kategorileri'"
+                      :aria-expanded="acikAltMenu === kategori.hedef"
+                      :aria-controls="'menu-alt-' + index"
+                      @click="altMenuyuDegistir(kategori.hedef)"
+                    >
+                      <svg class="menu-satir-oku" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6" />
+                      </svg>
+                    </button>
+                  </div>
+                  <ul
+                    v-if="kategori.altBaglantilar?.length"
+                    v-show="acikAltMenu === kategori.hedef"
+                    :id="'menu-alt-' + index"
+                    class="menu-alt-baglantilar"
+                  >
+                    <li v-for="baglanti in kategori.altBaglantilar" :key="baglanti.yol">
+                      <NuxtLink :to="baglanti.yol" @click="menuKapat">{{ baglanti.ad }}</NuxtLink>
+                    </li>
+                  </ul>
                 </li>
               </ul>
             </nav>
@@ -835,7 +854,7 @@ onUnmounted(() => {
               </div>
               <ul class="menu-kisayol-listesi">
                 <li>
-                  <button type="button" @click="menuKisayoluSec">
+                  <button type="button" @click="menuKisayoluSec('/bildirimler')">
                     <svg
                       class="menu-bildirim-zili"
                       viewBox="0 0 24 24"
@@ -869,7 +888,7 @@ onUnmounted(() => {
                   </button>
                 </li>
                 <li>
-                  <button type="button" @click="menuKisayoluSec">
+                  <button type="button" @click="menuKisayoluSec('/siparislerim')">
                     <svg class="menu-kamyon-simgesi" viewBox="0 0 24 24" aria-hidden="true">
                       <path d="M2.5 6.5h11v10h-11z" />
                       <path d="M13.5 10h4l4 4v2.5h-8z" />
@@ -880,7 +899,7 @@ onUnmounted(() => {
                   </button>
                 </li>
                 <li>
-                  <button type="button" @click="menuKisayoluSec">
+                  <button type="button" @click="menuKisayoluSec('/magazalar')">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                       <path d="M12 22s8-7.3 8-13a8 8 0 1 0-16 0c0 5.7 8 13 8 13Z" />
                       <circle cx="12" cy="9" r="2.5" />
@@ -909,7 +928,7 @@ onUnmounted(() => {
               <section class="site-footer-menu-grubu">
                 <h2>SERVİSLER</h2>
                 <ul>
-                  <li><span>Mağazalarımız</span></li>
+                  <li><NuxtLink to="/magazalar">Mağazalarımız</NuxtLink></li>
                   <li><NuxtLink to="/urunler">Tüm ürünler</NuxtLink></li>
                   <li><NuxtLink to="/kategori">Kategoriler</NuxtLink></li>
                   <li><NuxtLink to="/marka">Markalar</NuxtLink></li>
@@ -919,8 +938,9 @@ onUnmounted(() => {
                 <h2>YVES ROCHER HAKKINDA</h2>
                 <ul>
                   <li><NuxtLink to="/hakkimizda">Biz Kimiz?</NuxtLink></li>
-                  <li><span>Yves Rocher Vakfı</span></li>
-                  <li><span>Yves Rocher İnsan Kaynakları</span></li>
+                  <li><NuxtLink to="/markamiz/dogayi-koruma">Ambalaj ve Yeniden Kullanım</NuxtLink></li>
+                  <li><NuxtLink to="/markamiz/kariyer">Mağaza Ekibi</NuxtLink></li>
+                  <li><NuxtLink to="/yesil-etki">Yeşil Etki Rehberi</NuxtLink></li>
                 </ul>
               </section>
             </div>
@@ -930,8 +950,8 @@ onUnmounted(() => {
                 <li><NuxtLink to="/sss">Sıkça Sorulan Sorular</NuxtLink></li>
                 <li><NuxtLink to="/iletisim">Bize Ulaşın</NuxtLink></li>
                 <li><NuxtLink to="/iade-ve-degisim">İade ve Değişim</NuxtLink></li>
-                <li><span>Firma Bilgileri</span></li>
-                <li><span>İşlem Rehberi</span></li>
+                <li><NuxtLink to="/firma-bilgileri">Firma Bilgileri</NuxtLink></li>
+                <li><NuxtLink to="/islem-rehberi">İşlem Rehberi</NuxtLink></li>
               </ul>
             </section>
           </nav>
@@ -939,16 +959,20 @@ onUnmounted(() => {
           <div class="site-footer-paneller">
             <section class="site-footer-panel site-footer-bulten">
               <h2>E-Bülten ve Üyelik</h2>
-              <div class="site-footer-bulten-formu">
+              <form class="site-footer-bulten-formu" @submit.prevent="bulteniOnizle">
                 <input
+                  v-model="bultenEposta"
                   type="email"
                   aria-label="E-Posta Adresiniz"
                   placeholder="E-Posta Adresiniz"
+                  autocomplete="email"
+                  required
                 />
-                <button type="button" aria-label="E-bültene kaydol">
+                <button type="submit" aria-label="E-bülten deneme formunu gönder">
                   <span aria-hidden="true">&gt;</span>
                 </button>
-              </div>
+              </form>
+              <p v-if="bultenOnaylandi" class="bulten-onayi" role="status">Deneme formu tamamlandı.</p>
             </section>
 
             <section class="site-footer-panel site-footer-iletisim">
@@ -1008,8 +1032,12 @@ onUnmounted(() => {
                 <div class="site-footer-uygulamalar">
                   <h3>Uygulamamıza Buradan Ulaşabilirsiniz</h3>
                   <div class="site-footer-uygulama-logolari">
-                    <img src="/images/footer/app-store.png" alt="App Store'dan indirin" />
-                    <img src="/images/footer/google-play.png" alt="Google Play'den indirin" />
+                    <a href="https://apps.apple.com/tr/app/yves-rocher-beaut%C3%A9-makeup/id485296924">
+                      <img src="/images/footer/app-store.png" alt="App Store’da uygulamayı aç" />
+                    </a>
+                    <a href="https://play.google.com/store/apps/details?id=com.yvesrocher">
+                      <img src="/images/footer/google-play.png" alt="Google Play’de uygulamayı aç" />
+                    </a>
                   </div>
                 </div>
               </div>
@@ -1023,11 +1051,10 @@ onUnmounted(() => {
           <div class="site-footer-sosyal">
             <span>TAKİPTE KALIN</span>
             <div class="site-footer-sosyal-ikonlar">
-              <img src="/images/footer/facebook.png" alt="Facebook" />
-              <img src="/images/footer/instagram.png" alt="Instagram" />
-              <img src="/images/footer/tiktok.png" alt="TikTok" />
-              <img src="/images/footer/youtube.png" alt="YouTube" />
-              <img src="/images/footer/linkedin.png" alt="LinkedIn" />
+              <a href="https://www.facebook.com/YvesRocherTurkey"><img src="/images/footer/facebook.png" alt="Facebook" /></a>
+              <a href="https://www.instagram.com/yvesrocherturkiye/"><img src="/images/footer/instagram.png" alt="Instagram" /></a>
+              <a href="https://www.tiktok.com/@yvesrocher"><img src="/images/footer/tiktok.png" alt="TikTok" /></a>
+              <a href="https://www.youtube.com/@YvesRocherTurkiye"><img src="/images/footer/youtube.png" alt="YouTube" /></a>
             </div>
           </div>
           <div ref="altFooterUlkeSecici" class="site-footer-ulke">
@@ -1038,34 +1065,28 @@ onUnmounted(() => {
               <button
                 type="button"
                 class="site-footer-ulke-dugmesi"
-                aria-haspopup="listbox"
                 aria-controls="site-footer-country-options"
                 :aria-expanded="altFooterUlkeMenusuAcik"
-                :aria-label="altFooterSeciliUlke || 'Ülke Seçin'"
                 @click="altFooterUlkeMenusuAcik = !altFooterUlkeMenusuAcik"
               >
-                <span>{{ altFooterSeciliUlke || 'Ülke Seçin' }}</span>
+                <span>Ülke seçin</span>
                 <span class="site-footer-ulke-ok" aria-hidden="true"></span>
               </button>
               <ul
-                v-if="altFooterUlkeMenusuAcik"
+                v-show="altFooterUlkeMenusuAcik"
                 id="site-footer-country-options"
                 class="site-footer-ulke-listesi"
-                role="listbox"
-                aria-label="Ülke seçin"
+                aria-label="Ülke siteleri"
               >
-                <li v-for="ulke in altFooterUlkeleri" :key="ulke" role="presentation">
-                  <button
-                    type="button"
-                    role="option"
-                    :aria-selected="altFooterSeciliUlke === ulke"
-                    @click="
-                      altFooterSeciliUlke = ulke;
-                      altFooterUlkeMenusuAcik = false
-                    "
+                <li v-for="ulke in altFooterUlkeleri" :key="ulke.yol">
+                  <NuxtLink
+                    :to="ulke.yol"
+                    :external="ulke.harici"
+                    :target="ulke.harici ? '_blank' : undefined"
+                    @click="altFooterUlkeMenusuAcik = false"
                   >
-                    {{ ulke }}
-                  </button>
+                    {{ ulke.ad }}
+                  </NuxtLink>
                 </li>
               </ul>
             </div>
@@ -1078,8 +1099,8 @@ onUnmounted(() => {
           <div class="site-footer-yasal-metinler">
             <NuxtLink to="/gizlilik-politikasi">Gizlilik Politikası</NuxtLink>
             <NuxtLink to="/kullanim-kosullari">Kullanım Koşulları</NuxtLink>
-            <span>Şirket Bilgileri</span>
-            <span>ÇEREZ AYARLARINI YAPILANDIR</span>
+            <NuxtLink to="/firma-bilgileri">Şirket Bilgileri</NuxtLink>
+            <NuxtLink to="/gizlilik-politikasi#tarayici-verileri">Tarayıcı Verileri</NuxtLink>
           </div>
         </div>
         <div class="site-footer-alt-ayirici" aria-hidden="true"></div>
@@ -1446,3 +1467,34 @@ onUnmounted(() => {
     </div>
   </div>
 </template>
+
+<style scoped>
+.menu-kategori-basligi { display: flex; align-items: stretch; }
+.menu-kategori-basligi .menu-kategori-satiri { flex: 1; min-width: 0; }
+.menu-kategori-basligi .menu-kategori-satiri > span { white-space: normal; }
+
+.menu-alt-dugmesi {
+  display: grid;
+  flex: 0 0 44px;
+  place-items: center;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: #014e2e;
+  cursor: pointer;
+}
+
+.menu-alt-dugmesi:hover, .menu-alt-dugmesi:focus-visible { background: #e8f1e7; }
+.menu-alt-dugmesi[aria-expanded='true'] svg { transform: rotate(180deg); }
+.menu-alt-baglantilar { margin: 0; padding: 0 12px 8px 24px; list-style: none; }
+
+.menu-alt-baglantilar a, .site-footer-ulke-listesi a {
+  display: block;
+  padding: 9px 12px;
+  color: #014e2e;
+  text-underline-offset: 3px;
+}
+
+.menu-alt-baglantilar a:hover, .site-footer-ulke-listesi a:hover { background: #e8f1e7; }
+.bulten-onayi { grid-column: 1 / -1; margin: 8px 0 0; }
+</style>
