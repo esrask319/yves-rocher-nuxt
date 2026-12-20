@@ -1,0 +1,115 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function kendiVerisi(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    function tamAlanlar(veri, alanlar) {
+      return veri.keys().hasAll(alanlar) && veri.keys().hasOnly(alanlar);
+    }
+
+    function metin(deger, min, max) {
+      return deger is string && deger.size() >= min && deger.size() <= max;
+    }
+
+    function gecerliAdres(adres) {
+      return tamAlanlar(adres, ['baslik', 'alici', 'il', 'ilce', 'acikAdres', 'telefon'])
+        && metin(adres.baslik, 2, 50)
+        && metin(adres.alici, 2, 80)
+        && metin(adres.il, 2, 60)
+        && metin(adres.ilce, 2, 60)
+        && metin(adres.acikAdres, 5, 250)
+        && adres.telefon is string
+        && adres.telefon.matches('^[+]?[0-9]{10,15}$');
+    }
+
+    function gecerliHesapListesi() {
+      let liste = request.resource.data;
+      return tamAlanlar(liste, ['items', 'updatedAt'])
+        && liste.items is list
+        && liste.updatedAt == request.time;
+    }
+
+    function gecerliDegerlendirme(urunId) {
+      let yorum = request.resource.data;
+      return urunId.matches('^[A-Za-z0-9_-]{1,64}$')
+        && tamAlanlar(yorum, ['urunId', 'urunAdi', 'puan', 'metin', 'guncellenme'])
+        && yorum.urunId == urunId
+        && metin(yorum.urunAdi, 1, 400)
+        && yorum.puan is int
+        && yorum.puan >= 1 && yorum.puan <= 5
+        && metin(yorum.metin, 1, 500)
+        && yorum.guncellenme == request.time;
+    }
+
+    function kayitliAdresleAyni(userId, siparis) {
+      let kayitliAdres = /databases/$(database)/documents/users/$(userId)/addresses/$(siparis.adresId);
+      return exists(kayitliAdres) && siparis.adres == get(kayitliAdres).data;
+    }
+
+    function gecerliSiparis(userId, siparisId) {
+      let siparis = request.resource.data;
+      return siparisId.matches('^[A-Za-z0-9]{20}$')
+        && tamAlanlar(siparis, [
+          'adres', 'adresId', 'kargoKodu', 'kalemler', 'araToplamKurus', 'kargoKurus',
+          'toplamKurus', 'odemeTuru', 'durum', 'olusturulma'
+        ])
+        && siparis.adresId is string
+        && siparis.adresId.matches('^[A-Za-z0-9]{20}$')
+        && gecerliAdres(siparis.adres)
+        && kayitliAdresleAyni(userId, siparis)
+        && siparis.kalemler is list
+        && siparis.kalemler.size() >= 1
+        && siparis.araToplamKurus is int
+        && siparis.araToplamKurus >= 0
+        && siparis.kargoKurus is int
+        && ((siparis.kargoKodu == 'standart'
+          && siparis.kargoKurus == (siparis.araToplamKurus >= 150000 ? 0 : 5900))
+          || (siparis.kargoKodu == 'hizli' && siparis.kargoKurus == 9900))
+        && siparis.toplamKurus is int
+        && siparis.toplamKurus == siparis.araToplamKurus + siparis.kargoKurus
+        && siparis.odemeTuru == 'demo'
+        && siparis.durum == 'alindi'
+        && siparis.olusturulma == request.time;
+    }
+
+    match /users/{userId} {
+      function gecerliProfil() {
+        let profil = request.resource.data;
+        return tamAlanlar(profil, ['displayName', 'updatedAt'])
+          && metin(profil.displayName, 2, 80)
+          && profil.updatedAt == request.time;
+      }
+
+      allow get: if kendiVerisi(userId);
+      allow create, update: if kendiVerisi(userId) && gecerliProfil();
+
+      match /addresses/{adresId} {
+        allow read, delete: if kendiVerisi(userId);
+        allow create, update: if kendiVerisi(userId) && gecerliAdres(request.resource.data);
+      }
+
+      match /orders/{siparisId} {
+        allow read: if kendiVerisi(userId);
+        allow create: if kendiVerisi(userId) && gecerliSiparis(userId, siparisId);
+      }
+
+      match /carts/active {
+        allow get: if kendiVerisi(userId);
+        allow create, update: if kendiVerisi(userId) && gecerliHesapListesi();
+      }
+
+      match /favorites/active {
+        allow get: if kendiVerisi(userId);
+        allow create, update: if kendiVerisi(userId) && gecerliHesapListesi();
+      }
+
+      match /reviews/{urunId} {
+        allow read, delete: if kendiVerisi(userId);
+        allow create, update: if kendiVerisi(userId) && gecerliDegerlendirme(urunId);
+      }
+    }
+  }
+}
