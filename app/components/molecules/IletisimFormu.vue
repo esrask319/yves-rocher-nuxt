@@ -1,0 +1,56 @@
+<script setup lang="ts">
+import { onMounted, ref } from 'vue'
+
+const konular = ['Sipariş ve teslimat', 'Hesap ve giriş', 'İade ve değişim', 'Teknik geri bildirim']
+const hazir = ref(false)
+const konu = ref('')
+const mesaj = ref('')
+const onizleme = ref<{ konu: string, mesaj: string }>()
+const hata = ref('')
+
+onMounted(() => { hazir.value = true })
+
+function onizle() {
+  const metin = mesaj.value.trim()
+  if (metin.length < 10) {
+    hata.value = 'Örnek mesaj en az 10 karakter olmalı.'
+    onizleme.value = undefined
+    return
+  }
+  hata.value = ''
+  onizleme.value = { konu: konu.value, mesaj: metin }
+}
+</script>
+
+<template>
+  <form class="iletisim-formu" aria-label="Deneme mesajı önizlemesi" @submit.prevent="onizle">
+    <label>
+      Konu
+      <select v-model="konu" name="konu" required>
+        <option value="" disabled>Konu seç</option>
+        <option v-for="secenek in konular" :key="secenek">{{ secenek }}</option>
+      </select>
+    </label>
+    <label>
+      Örnek mesaj
+      <textarea v-model="mesaj" name="mesaj" rows="4" minlength="10" maxlength="600" required />
+    </label>
+    <button type="submit" :disabled="!hazir">Mesajı önizle</button>
+  </form>
+
+  <p v-if="hata" role="alert">{{ hata }}</p>
+  <div v-if="onizleme" class="mesaj-onizlemesi" role="status">
+    <strong>{{ onizleme.konu }}</strong>
+    <p>{{ onizleme.mesaj }}</p>
+  </div>
+</template>
+
+<style scoped>
+.iletisim-formu, label { display: grid; gap: 6px; }
+.iletisim-formu { max-width: 520px; gap: 12px; }
+select, textarea, button { padding: 7px 9px; font: inherit; }
+select, textarea { width: 100%; }
+button { justify-self: start; cursor: pointer; }
+.mesaj-onizlemesi { margin-top: 16px; padding: 12px; background: #e3eee5; overflow-wrap: anywhere; }
+.mesaj-onizlemesi p { margin: 6px 0 0; white-space: pre-wrap; }
+</style>

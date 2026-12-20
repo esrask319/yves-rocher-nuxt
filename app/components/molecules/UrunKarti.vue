@@ -1,40 +1,60 @@
-<script setup>
-import { ref } from 'vue'
+<script setup lang="ts">
+import { computed } from 'vue'
+import { NuxtLink } from '#components'
+import FavoriDugmesi from '~/components/atoms/FavoriDugmesi.vue'
+import Simge from '~/components/atoms/Simge.vue'
+import UrunEtiketi from '~/components/atoms/UrunEtiketi.vue'
+import UrunGorseli from '~/components/atoms/UrunGorseli.vue'
+import UrunKartiAltBilgisi from './UrunKartiAltBilgisi.vue'
 
-defineProps({
-  urun: { type: Object, required: true },
-  baslikEtiketi: { type: String, default: 'h2' },
-  koleksiyonOzel: { type: Boolean, default: false },
-  kompakt: { type: Boolean, default: false },
-  gorselAdresi: { type: String, default: '' },
-  kampanyaMetni: { type: String, default: '' },
-})
+import type { UrunKartiVerisi } from '~/types/urun'
 
-const emit = defineEmits(['sepete-ekle'])
-const gorselHatali = ref(false)
+const props = withDefaults(defineProps<{
+  urun: UrunKartiVerisi
+  baslikEtiketi?: string
+  koleksiyonOzel?: boolean
+  kompakt?: boolean
+  gorselAdresi?: string
+  detayAdresi?: string
+  favoriGoster?: boolean
+  favoride?: boolean
+  hizliInceleme?: boolean
+  yeniEtiketiGoster?: boolean
+  seriGoster?: boolean
+  koleksiyonEtiketi?: string
+  puanGoster?: boolean
+}>(), { baslikEtiketi: 'h2', yeniEtiketiGoster: true })
 
-const seriRenkleri = {
+const emit = defineEmits<{
+  'sepete-ekle': [urun: UrunKartiVerisi]
+  'favori-degistir': [urun: UrunKartiVerisi]
+  'hizli-incele': [urun: UrunKartiVerisi, detayYolu?: string]
+}>()
+
+const seriRenkleri: Record<string, string> = {
   'BOTANİK SAÇ BAKIMI': '#106031',
-  'YILBAŞI ÖZEL KOLEKSİYONU': '#60472e',
-  'BOIS DE SAUGE': '#db6f71',
-  'COULEURS NATURE': '#05965a',
-  'COMME UNE EVIDENCE': '#db6f71',
-  'PLEINES NATURES': '#db6f71',
+  'YILBAŞI ÖZEL KOLEKSİYONU': '#724455',
+  'BOIS DE SAUGE': '#a44358',
+  'COULEURS NATURE': '#176a4b',
+  'COMME UNE EVIDENCE': '#a44358',
+  'PLEINES NATURES': '#a44358',
   'BAIN DE NATURE': '#1843ce',
 }
 
-const fiyatBicimi = new Intl.NumberFormat('en-US', {
-  useGrouping: false,
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-})
-const koleksiyonFiyatBicimi = new Intl.NumberFormat('tr-TR', {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-})
-const puanBicimi = new Intl.NumberFormat('tr-TR', {
-  minimumFractionDigits: 1,
-  maximumFractionDigits: 1,
+const kategoriRenkleri: Record<string, string> = {
+  'SAÇ BAKIMI': '#106031',
+  'VÜCUT VE BANYO': '#724455',
+  'MAKYAJ VE PARFÜM': '#a44358',
+  'CİLT BAKIMI': '#176a4b',
+}
+
+const etiketRengi = computed(() => {
+  const etiket = props.koleksiyonEtiketi || props.urun.seri || ''
+  if (props.koleksiyonOzel) {
+    if (etiket === 'COMME UNE EVIDENCE' || etiket === 'PLEINES NATURES') return '#db6f71'
+    return '#601927'
+  }
+  return seriRenkleri[etiket] || kategoriRenkleri[String(props.urun.kategori || '')]
 })
 </script>
 
@@ -46,114 +66,115 @@ const puanBicimi = new Intl.NumberFormat('tr-TR', {
       'urun-karti--kompakt': kompakt,
     }"
   >
-    <a class="urun-baglantisi" :href="urun.urunAdresi" target="_blank" rel="noopener">
+    <component
+      :is="detayAdresi ? NuxtLink : 'a'"
+      class="urun-baglantisi"
+      :to="detayAdresi"
+      :href="detayAdresi ? undefined : urun.urunAdresi"
+      :target="detayAdresi ? undefined : '_blank'"
+      :rel="detayAdresi ? undefined : 'noopener'"
+    >
       <div class="urun-gorseli">
-        <img
-          v-if="!gorselHatali"
-          :src="gorselAdresi || urun.gorsel"
-          :alt="urun.ad"
-          loading="lazy"
-          decoding="async"
-          @error="gorselHatali = true"
-        />
-        <span v-else>Görsel yüklenemedi</span>
-        <span v-if="urun.yeni" class="yeni-etiketi">YENİ</span>
+        <UrunGorseli :src="gorselAdresi || urun.gorsel" :yedek-src="gorselAdresi ? urun.gorsel : urun.yedekGorsel" :alt="urun.kartAdi || urun.ad" />
+        <UrunEtiketi v-if="urun.yeni && yeniEtiketiGoster" class="yeni-etiketi" metin="YENİ" />
       </div>
-      <div class="urun-metni">
-        <div
-          v-if="urun.seri || (koleksiyonOzel && urun.ciltTipi)"
-          class="urun-seri-satiri"
-        >
-          <p v-if="urun.seri" class="urun-serisi" :style="{ color: seriRenkleri[urun.seri] }">
-            {{ urun.seri }}
-          </p>
-          <p v-if="koleksiyonOzel && urun.ciltTipi" class="urun-cilt-tipi">
-            {{ urun.ciltTipi }}
-          </p>
-        </div>
-        <component :is="baslikEtiketi" class="urun-basligi">
-          <span>{{ urun.ad }}</span>
-        </component>
-      </div>
-    </a>
+    </component>
 
-    <div class="urun-alt">
-      <div class="urun-fiyat-bilgisi">
-        <p v-if="!kompakt && urun.miktar" class="urun-ek-bilgi">{{ urun.miktar }}</p>
-        <p v-if="!kompakt && urun.puan != null" class="urun-puani">
-          <span class="urun-puan-yildizlari" aria-hidden="true">
-            ☆☆☆☆☆
-            <span :style="{ width: (Number(urun.puan) || 0) * 20 + '%' }">★★★★★</span>
-          </span>
-          <span v-if="urun.puan != null">
-            {{ puanBicimi.format(Number(urun.puan)) }} ({{ urun.yorumAdedi }})
-          </span>
-        </p>
-        <strong v-if="urun.fiyat != null" class="urun-fiyati">
-          {{ fiyatBicimi.format(urun.fiyat) }} TL
-        </strong>
-        <p v-else class="urun-ek-bilgi">Fiyat bilgisi yok</p>
-        <template v-if="koleksiyonOzel && urun.koleksiyonKampanyasi">
-          <p v-if="urun.koleksiyonKampanyasi.birimFiyat != null" class="koleksiyon-kampanya-fiyati">
-            2 adet ve üzeri: {{ koleksiyonFiyatBicimi.format(urun.koleksiyonKampanyasi.birimFiyat) }} TL
-          </p>
-          <p
-            class="koleksiyon-kampanya-bandi"
-            :class="{ 'koleksiyon-kampanya-bandi--ozel': urun.koleksiyonKampanyasi.ozel }"
-          >
-            {{ urun.koleksiyonKampanyasi.metin }}
-          </p>
-        </template>
-        <p v-else-if="kampanyaMetni" class="koleksiyon-kampanya-bandi">
-          {{ kampanyaMetni }}
-        </p>
-        <p v-else-if="urun.fiyatEtiketi" class="fiyat-etiketi">{{ urun.fiyatEtiketi }}</p>
-        <p v-else-if="urun.kampanya" class="urun-ek-bilgi">
-          {{ urun.kampanya.enAzAdet }} ve üzeri {{ fiyatBicimi.format(urun.kampanya.birimFiyat) }} TL
-        </p>
-      </div>
-      <button
-        type="button"
-        :aria-label="urun.stokta ? 'Sepete ekle' : 'Tükendi'"
-        :disabled="!urun.stokta"
-        @click="emit('sepete-ekle', urun)"
+    <div class="urun-karti-icerigi">
+      <component
+        :is="detayAdresi ? NuxtLink : 'a'"
+        class="urun-metni-baglantisi"
+        :to="detayAdresi"
+        :href="detayAdresi ? undefined : urun.urunAdresi"
+        :target="detayAdresi ? undefined : '_blank'"
+        :rel="detayAdresi ? undefined : 'noopener'"
       >
-        <svg v-if="urun.stokta" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-          <path
-            d="M8 10h16a1.5 1.5 0 0 1 1.5 1.3l2 15A1.5 1.5 0 0 1 26 28H6a1.5 1.5 0 0 1-1.5-1.7l2-15A1.5 1.5 0 0 1 8 10Z M12 14V8a4 4 0 0 1 8 0v6"
-            stroke="currentColor"
-            stroke-width="1.4"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </svg>
-        <span v-else>Tükendi</span>
-      </button>
+        <div class="urun-metni">
+          <div
+            v-if="(seriGoster !== false && urun.seri) || koleksiyonOzel"
+            class="urun-seri-satiri"
+          >
+            <p v-if="seriGoster !== false && (koleksiyonEtiketi || urun.seri)" class="urun-serisi" :title="koleksiyonEtiketi || urun.seri || undefined" :style="{ color: etiketRengi }">
+              {{ koleksiyonEtiketi || urun.seri }}
+            </p>
+            <p v-if="koleksiyonOzel && urun.ciltTipi" class="urun-cilt-tipi">
+              {{ urun.ciltTipi }}
+            </p>
+          </div>
+          <component :is="baslikEtiketi" class="urun-basligi">
+            <span>{{ urun.kartAdi || urun.ad }}</span>
+          </component>
+          <p v-if="urun.kartAltAciklamasi" class="urun-kart-alt-aciklamasi">{{ urun.kartAltAciklamasi }}</p>
+        </div>
+      </component>
+
+      <UrunKartiAltBilgisi :urun="urun" :miktari-gizle="kompakt" :puan-goster="puanGoster" @sepete-ekle="emit('sepete-ekle', urun)" />
     </div>
+
+    <div v-if="hizliInceleme || favoriGoster" class="urun-karti-eylemleri">
+      <button v-if="hizliInceleme" type="button" class="hizli-incele-dugmesi" aria-haspopup="dialog"
+        title="Hızlı incele" :aria-label="'Hızlı incele · ' + urun.ad" @click="emit('hizli-incele', urun, detayAdresi)">
+        <Simge ad="incele" />
+      </button>
+      <FavoriDugmesi v-if="favoriGoster" class="urun-karti-favorisi" :secili="Boolean(favoride)"
+        :urun-adi="urun.ad" @degistir="emit('favori-degistir', urun)" />
+    </div>
+
   </article>
 </template>
 
 <style scoped>
 .urun-karti {
+  --urun-metni-dolgu: var(--ana-sayfa-urun-metin-dolgusu, 12px 0 0);
+  --urun-baslik-boyutu: var(--ana-sayfa-urun-baslik-boyutu, 16px);
+  --urun-baslik-agirligi: var(--ana-sayfa-urun-baslik-agirligi, 600);
+  --urun-baslik-satir-yuksekligi: var(--ana-sayfa-urun-baslik-satir-yuksekligi, 19.2px);
+  --urun-sepet-boyutu: var(--ana-sayfa-urun-sepet-boyutu, clamp(48px, 5vw, 60px));
+  position: relative;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
   min-width: 0;
+  padding: 0;
   border: 0;
   border-radius: 0;
   background: transparent;
   box-shadow: none;
-  color: #000;
+  color: #223128;
+}
+
+.urun-karti-eylemleri {
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-end: 2px;
+  display: flex;
+  gap: 3px;
 }
 
 .urun-baglantisi {
   display: block;
-  flex: 1;
+  flex: none;
+  min-width: 0;
   color: inherit;
   text-decoration: none;
 }
 
-.urun-baglantisi:is(:hover, :focus-visible) .urun-basligi span {
+.urun-karti-icerigi {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.urun-metni-baglantisi {
+  display: block;
+  flex: none;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.urun-metni-baglantisi:is(:hover, :focus-visible) .urun-basligi span {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-decoration-skip-ink: auto;
@@ -163,9 +184,11 @@ const puanBicimi = new Intl.NumberFormat('tr-TR', {
 .urun-gorseli {
   position: relative;
   display: grid;
+  flex: none;
   place-items: center;
-  height: var(--urun-gorsel-yuksekligi, clamp(210px, 36vw, 341px));
-  aspect-ratio: var(--urun-gorsel-orani, auto);
+  height: var(--urun-gorsel-yuksekligi, auto);
+  max-height: 380px;
+  aspect-ratio: var(--urun-gorsel-orani, 1 / 1.06);
   color: #55665e;
   font-size: 13px;
 }
@@ -183,16 +206,16 @@ const puanBicimi = new Intl.NumberFormat('tr-TR', {
 
 .urun-metni {
   box-sizing: border-box;
-  min-height: var(--urun-metni-yuksekligi, 160px);
-  padding: var(--urun-metni-dolgu, 10px 0 24px);
+  min-height: var(--urun-metni-yuksekligi, 0px);
+  padding: var(--urun-metni-dolgu);
 }
 
 .urun-seri-satiri {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 8px;
-  margin-bottom: 6px;
+  gap: 3px 8px;
+  margin-bottom: 5px;
 }
 
 .urun-serisi {
@@ -205,7 +228,7 @@ const puanBicimi = new Intl.NumberFormat('tr-TR', {
 
 .urun-cilt-tipi {
   margin: 0;
-  color: #000;
+  color: #56665c;
   font-size: 12px;
   font-weight: 400;
   line-height: 15.2px;
@@ -213,182 +236,67 @@ const puanBicimi = new Intl.NumberFormat('tr-TR', {
 
 .yeni-etiketi {
   position: absolute;
-  inset: 8px auto auto 0;
-  padding: 5px 10px;
+  inset: 7px auto auto 0;
+  padding: 4px 6px;
   background: #fff;
+  color: #35594a;
+  font-size: .67rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.urun-kart-alt-aciklamasi {
+  margin: 4px 0 0;
   color: #000;
   font-size: 12px;
-  font-weight: 400;
-  line-height: 1.15;
+  line-height: 1.3;
 }
 
 .urun-basligi {
   display: -webkit-box;
-  min-height: 3.6em;
-  margin: 0;
+  min-height: 0;
+  margin: 0 0 16px;
   overflow: hidden;
-  color: #000;
-  font-family: inherit;
+  color: #000000;
+  font-family: Montserrat, Arial, sans-serif;
   font-size: 16px;
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 19.2px;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
   line-clamp: 3;
 }
 
-.urun-alt {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 64px;
-  align-items: end;
-}
-
-.urun-fiyat-bilgisi {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  gap: 4px;
-}
-
-.urun-fiyati {
-  color: #000;
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1.1;
-  white-space: nowrap;
-}
-
-.fiyat-etiketi {
-  margin: 0;
-  padding: 5px;
-  background: #d1ffd5;
-  color: #000;
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 15.2px;
-}
-
-.koleksiyon-kampanya-bandi {
-  margin: 0;
-  padding: 5px;
-  background: #d1ffd5;
-  color: #000;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 15.2px;
-}
-
-.koleksiyon-kampanya-bandi--ozel {
-  max-width: 210px;
-}
-
-.koleksiyon-kampanya-fiyati {
-  margin: 0;
-  color: #000;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.urun-alt button {
-  display: grid;
+.hizli-incele-dugmesi, .urun-karti-favorisi {
+  display: inline-grid;
   place-items: center;
-  box-sizing: border-box;
-  width: 64px;
-  height: 64px;
-  padding: 0 16px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 5px;
   border: 0;
-  border-radius: 0;
-  background: var(--urun-karti-yesili, #014e2e);
-  color: #fff;
-  font: inherit;
-  font-size: 11px;
-  font-weight: 600;
+  border-radius: 50%;
+  background: #fff;
+  color: #235742;
   cursor: pointer;
 }
 
-.urun-alt button svg {
-  width: 32px;
-  height: 32px;
-}
-
-.urun-alt button:hover:not(:disabled) {
-  background: #103c2a;
-}
-
-.urun-alt button:disabled {
-  padding-inline: 4px;
-  background: #dfe9e1;
-  color: #40564b;
-  cursor: default;
-}
-
-.urun-ek-bilgi,
-.urun-puani {
-  margin: 0;
-  color: #55665e;
-  font-size: 12px;
-  line-height: 1.3;
-}
-
-.urun-puani {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px 8px;
-}
-
-.urun-puan-yildizlari {
-  position: relative;
-  color: #398052;
-  font-size: 17px;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.urun-puan-yildizlari > span {
-  position: absolute;
-  inset: 0 auto 0 0;
-  overflow: hidden;
-  color: var(--urun-karti-yesili, #014e2e);
-  white-space: nowrap;
-}
+.urun-karti-eylemleri button:hover { background: #e9f0eb; }
+.hizli-incele-dugmesi svg { width: 18px; height: 18px; }
 
 .urun-karti :focus-visible {
   outline: 2px solid #014e2e;
   outline-offset: 3px;
 }
 
-.urun-karti--koleksiyon .urun-ek-bilgi,
-.urun-karti--koleksiyon .koleksiyon-kampanya-fiyati,
-.urun-karti--koleksiyon .koleksiyon-kampanya-bandi {
-  font-family: Montserrat, sans-serif;
-  font-size: 12px;
-}
-
-.urun-karti--koleksiyon .urun-alt button {
-  background: #014e2e;
-  color: #fff;
-}
-
-.urun-karti--koleksiyon .urun-alt button svg {
-  color: #fff;
-}
-
 .urun-karti--kompakt {
+  --urun-fiyat-boyutu: 1rem;
+  --urun-sepet-boyutu: 44px;
   height: 100%;
-  background: #fff;
-}
-
-.urun-karti--kompakt .urun-gorseli {
-  height: 150px;
-  background: #fff;
 }
 
 .urun-karti--kompakt .urun-metni {
-  min-height: 70px;
-  padding: 8px 12px 10px;
+  padding-block-start: 8px;
 }
 
 .urun-karti--kompakt .urun-basligi {
@@ -399,34 +307,8 @@ const puanBicimi = new Intl.NumberFormat('tr-TR', {
   line-clamp: 2;
 }
 
-.urun-karti--kompakt .urun-alt {
-  grid-template-columns: minmax(0, 1fr) 44px;
-  gap: 8px;
-  padding: 0 12px 12px;
-}
-
-.urun-karti--kompakt .urun-fiyati {
-  font-size: 16px;
-}
-
-.urun-karti--kompakt .urun-alt button {
-  width: 44px;
-  height: 44px;
-  padding: 4px;
-}
-
-.urun-karti--kompakt .urun-alt button svg {
-  width: 24px;
-  height: 24px;
-}
-
 .urun-karti--kompakt .urun-metni > .urun-seri-satiri {
   display: none;
 }
 
-@media (max-width: 520px) {
-  .urun-metni {
-    min-height: var(--urun-metni-yuksekligi, 128px);
-  }
-}
 </style>

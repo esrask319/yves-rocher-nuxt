@@ -1,6 +1,9 @@
 <script setup lang="ts" generic="T extends { fiyat: number | null; kategori?: string | null; kategoriler?: string[] }">
 import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
-import UrunFiltreDugmeleri from '~/components/atoms/UrunFiltreDugmeleri.vue'
+import PanelPenceresi from '~/components/molecules/PanelPenceresi.vue'
+import SecimKutusu from '~/components/atoms/SecimKutusu.vue'
+import { useEkranEslesmesi } from '~/composables/useEkranEslesmesi'
+import UrunFiltreDugmeleri from '~/components/molecules/UrunFiltreDugmeleri.vue'
 
 interface FiltrelenebilirUrun {
   fiyat: number | null
@@ -19,6 +22,7 @@ const props = withDefaults(defineProps<{
   urunler: T[]
   kategoriBasliklari?: string[]
   banner?: boolean
+  sonucSayisiniGizle?: boolean
 }>(), {
   kategoriBasliklari: () => [],
   banner: false,
@@ -26,9 +30,11 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'filtre-degisti': [urunler: T[]]
+  'filtre-uygulandi': []
 }>()
 
 const panelId = useId()
+const mobil = useEkranEslesmesi('(max-width: 760px)')
 const filtreAlani = ref<HTMLElement | null>(null)
 const acikFiltre = ref('')
 const panelBaslangici = ref(0)
@@ -165,12 +171,15 @@ function uygula() {
     kategoriler: [...taslak.value.kategoriler],
   }
   paneliKapat()
+  emit('filtre-uygulandi')
 }
 
 function filtreleriTemizle() {
   taslak.value = bosFiltre()
   uygula()
 }
+
+watch(mobil, paneliKapat)
 
 onMounted(() => document.addEventListener('pointerdown', disariTiklandi))
 onBeforeUnmount(() => document.removeEventListener('pointerdown', disariTiklandi))
@@ -196,72 +205,76 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', disariTiklandi
       />
     </div>
 
-    <form v-show="acikFiltre" :id="panelId" class="koleksiyon-filtre-paneli" @submit.prevent="uygula">
-      <div class="koleksiyon-panel-icerik">
-        <fieldset v-if="acikFiltre === 'tumu' || acikFiltre === 'fiyat'">
-          <legend>Fiyat</legend>
-          <div class="koleksiyon-aralik" :style="aralikBoyasi">
-            <input
-              type="range"
-              aria-label="En düşük fiyat"
-              :min="fiyatSinirlari.enDusuk"
-              :max="fiyatSinirlari.enYuksek"
-              :value="taslakAlt"
-              :class="{ 'koleksiyon-aralik-ustte': taslakAlt === fiyatSinirlari.enYuksek }"
-              :disabled="fiyatSinirlari.enDusuk === fiyatSinirlari.enYuksek"
-              @input="altFiyatiDegistir"
-            />
-            <input
-              type="range"
-              aria-label="En yüksek fiyat"
-              :min="fiyatSinirlari.enDusuk"
-              :max="fiyatSinirlari.enYuksek"
-              :value="taslakUst"
-              :disabled="fiyatSinirlari.enDusuk === fiyatSinirlari.enYuksek"
-              @input="ustFiyatiDegistir"
-            />
-          </div>
-          <div class="koleksiyon-fiyat-degerleri">
-            <span>{{ fiyatBicimi.format(taslakAlt) }} TL</span>
-            <span>{{ fiyatBicimi.format(taslakUst) }} TL</span>
-          </div>
-        </fieldset>
+    <component v-if="!mobil || acikFiltre" :is="mobil ? PanelPenceresi : 'div'"
+      v-bind="mobil ? { baslik: 'Filtreler', cekmece: true, kapatmaEtiketi: 'Filtreleri kapat' } : {}"
+      @kapat="paneliKapat">
+      <form v-show="acikFiltre" :id="panelId" class="koleksiyon-filtre-paneli" :class="{ 'koleksiyon-filtre-paneli--cekmece': mobil }" @submit.prevent="uygula">
+        <div class="koleksiyon-panel-icerik">
+          <fieldset v-if="acikFiltre === 'tumu' || acikFiltre === 'fiyat'">
+            <legend>Fiyat</legend>
+            <div class="koleksiyon-aralik" :style="aralikBoyasi">
+              <input
+                type="range"
+                aria-label="En düşük fiyat"
+                :min="fiyatSinirlari.enDusuk"
+                :max="fiyatSinirlari.enYuksek"
+                :value="taslakAlt"
+                :class="{ 'koleksiyon-aralik-ustte': taslakAlt === fiyatSinirlari.enYuksek }"
+                :disabled="fiyatSinirlari.enDusuk === fiyatSinirlari.enYuksek"
+                @input="altFiyatiDegistir"
+              />
+              <input
+                type="range"
+                aria-label="En yüksek fiyat"
+                :min="fiyatSinirlari.enDusuk"
+                :max="fiyatSinirlari.enYuksek"
+                :value="taslakUst"
+                :disabled="fiyatSinirlari.enDusuk === fiyatSinirlari.enYuksek"
+                @input="ustFiyatiDegistir"
+              />
+            </div>
+            <div class="koleksiyon-fiyat-degerleri">
+              <span>{{ fiyatBicimi.format(taslakAlt) }} TL</span>
+              <span>{{ fiyatBicimi.format(taslakUst) }} TL</span>
+            </div>
+          </fieldset>
 
-        <fieldset v-if="acikFiltre === 'tumu' || acikFiltre === 'kategori'">
-          <legend>Kategori</legend>
-          <div class="koleksiyon-kategori-listesi">
-            <label v-for="[ad, adet] in kategoriler" :key="ad">
-              <input v-model="taslak.kategoriler" type="checkbox" :value="ad" />
-              {{ ad }} ({{ adet }})
-            </label>
-          </div>
-        </fieldset>
+          <fieldset v-if="acikFiltre === 'tumu' || acikFiltre === 'kategori'">
+            <legend>Kategori</legend>
+            <div class="koleksiyon-kategori-listesi">
+              <label v-for="[ad, adet] in kategoriler" :key="ad">
+                <input v-model="taslak.kategoriler" type="checkbox" :value="ad" />
+                {{ ad }} ({{ adet }})
+              </label>
+            </div>
+          </fieldset>
 
-        <label v-if="acikFiltre === 'tumu'" class="koleksiyon-siralama">
-          Sıralama
-          <select v-model="taslak.siralama">
-            <option value="">Önerilen sıralama</option>
-            <option value="artan">Fiyata göre artan</option>
-            <option value="azalan">Fiyata göre azalan</option>
-          </select>
-        </label>
-      </div>
+          <label v-if="acikFiltre === 'tumu'" class="koleksiyon-siralama">
+            Sıralama
+            <SecimKutusu v-model="taslak.siralama">
+              <option value="">Önerilen sıralama</option>
+              <option value="artan">Fiyata göre artan</option>
+              <option value="azalan">Fiyata göre azalan</option>
+            </SecimKutusu>
+          </label>
+        </div>
 
-      <div class="koleksiyon-panel-alt">
-        <button v-if="acikFiltre === 'tumu'" type="button" class="koleksiyon-temizle" @click="filtreleriTemizle">
-          Filtreleri temizle
-        </button>
-        <button
-          type="submit"
-          class="koleksiyon-uygula"
-          :class="{ 'koleksiyon-uygula--etkin': taslakEtkin }"
-        >
-          {{ adayAdedi }} ürünü göster
-        </button>
-      </div>
-    </form>
+        <div class="koleksiyon-panel-alt">
+          <button v-if="acikFiltre === 'tumu'" type="button" class="koleksiyon-temizle" @click="filtreleriTemizle">
+            Filtreleri temizle
+          </button>
+          <button
+            type="submit"
+            class="koleksiyon-uygula"
+            :class="{ 'koleksiyon-uygula--etkin': taslakEtkin }"
+          >
+            {{ adayAdedi }} ürünü göster
+          </button>
+        </div>
+      </form>
+    </component>
 
-    <p class="koleksiyon-sonuc yr-filter-bar__count" role="status">
+    <p v-if="!sonucSayisiniGizle" class="koleksiyon-sonuc yr-filter-bar__count" role="status">
       <span class="yr-brand-banner__results">{{ sonuclar.length }} ürün bulundu</span>
     </p>
   </div>
@@ -547,5 +560,12 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', disariTiklandi
     inset-block-start: auto;
     margin-top: 6px;
   }
+}
+.koleksiyon-filtre-paneli--cekmece {
+  position: static;
+  width: 100%;
+  margin: 0;
+  border: 0;
+  box-shadow: none;
 }
 </style>
