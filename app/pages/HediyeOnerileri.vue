@@ -1,30 +1,51 @@
-<script setup>
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import Dugme from '~/components/atoms/Dugme.vue'
+import PanelPenceresi from '~/components/molecules/PanelPenceresi.vue'
+import { useEkranEslesmesi } from '~/composables/useEkranEslesmesi'
 import KesifVeAvantajlar from '~/components/organisms/KesifVeAvantajlar.vue'
-import UrunFiltreDugmeleri from '~/components/atoms/UrunFiltreDugmeleri.vue'
+import UrunFiltreDugmeleri from '~/components/molecules/UrunFiltreDugmeleri.vue'
 import UrunKarti from '~/components/molecules/UrunKarti.vue'
-import hamUrunler from '~/data/hediye-setleri.json'
+import { useArayuzStore } from '~/stores/arayuz'
+import { useFavorilerStore } from '~/stores/favoriler'
+import { useSepetStore } from '~/stores/sepet'
+import { urunDetayYolu } from '~/utils/katalog-yollari'
+import type { KatalogUrunu } from '~/types/katalog'
 
-defineEmits(['sepete-ekle'])
+useSeoMeta({
+  title: 'Hediye Önerileri',
+  description: 'Yılbaşı için bakım ve koku hediye setlerine göz atın.',
+  ogTitle: 'Hediye Önerileri',
+  ogDescription: 'Yılbaşı için seçilen bakım ve koku hediye setleri.',
+})
 
-const urunler = Array.isArray(hamUrunler) ? hamUrunler : []
+const sepetStore = useSepetStore()
+const favoriler = useFavorilerStore()
+const arayuz = useArayuzStore()
+const { data, status, refresh } = await useFetch<KatalogUrunu[]>('/api/hediye-setleri', {
+  default: () => [],
+  lazy: true,
+})
+const urunler = computed(() => data.value ?? [])
 const anaSayfaAdresi = import.meta.env.BASE_URL
-const sayfaAlani = shallowRef(null)
+const sayfaAlani = shallowRef<HTMLElement | null>(null)
 const ustMenuYuksekligi = ref(0)
 const acikFiltre = ref('')
+const mobil = useEkranEslesmesi('(max-width: 760px)')
+watch(mobil, () => { acikFiltre.value = '' })
 const kategori = ref('')
 const fiyatAraligi = ref('')
 const siralama = ref('liste')
 
-let sabitUstMenu
-let ustMenuGozlemcisi
+let sabitUstMenu: HTMLElement | undefined
+let ustMenuGozlemcisi: ResizeObserver | undefined
 
 onMounted(() => {
   const sayfa = sayfaAlani.value
   const uygulama = sayfa?.closest('#app')
-  if (!uygulama) return
+  if (!sayfa || !uygulama) return
 
-  const adaylar = uygulama.querySelectorAll(
+  const adaylar = uygulama.querySelectorAll<HTMLElement>(
     '[data-site-header], #site-header, .site-header, .main-header, .ust-bolum, header, [role="banner"]',
   )
   const ustMenu = [...adaylar].find((aday) =>
@@ -41,7 +62,7 @@ onMounted(() => {
 
   sabitUstMenu.classList.add('hediye-sabit-ust-menu')
   const yuksekligiGuncelle = () => {
-    ustMenuYuksekligi.value = sabitUstMenu.getBoundingClientRect().height
+    ustMenuYuksekligi.value = sabitUstMenu?.getBoundingClientRect().height ?? 0
   }
   yuksekligiGuncelle()
 
@@ -64,12 +85,12 @@ ruhunu taşıyan bu tatlı kutular, hediye edilen herkesi mutlu edecek. Sevdiği
 armağan etmek isteyenler için ideal. Tek kutuda tamamlanmış, tatlı bir yılbaşı hediyesi.`
 
 const kesifBaglantilari = [
-  { ad: 'YILBAŞI ÖZEL KOLEKSİYONU', yol: '/yilbasi-ozel-koleksiyonu/c/OS' },
-  { ad: 'ÜRÜN TİPİNE GÖRE', yol: '/yilbasi-ozel-koleksiyonu/urun-tipine-gore/c/62000' },
-  { ad: 'KOKU AİLESİNE GÖRE', yol: '/yilbasi-ozel-koleksiyonu/koku-ailesine-gore/c/61000' },
+  { ad: 'YILBAŞI ÖZEL KOLEKSİYONU', yol: '/yilbasi-ozel-koleksiyonu' },
+  { ad: 'ÜRÜN TİPİNE GÖRE', yol: 'https://www.yvesrocher.com.tr/yilbasi-ozel-koleksiyonu/urun-tipine-gore/c/62000' },
+  { ad: 'KOKU AİLESİNE GÖRE', yol: 'https://www.yvesrocher.com.tr/yilbasi-ozel-koleksiyonu/koku-ailesine-gore/c/61000' },
 ]
 
-const kategoriler = computed(() => [...new Set(urunler.map((urun) => urun.kategori))])
+const kategoriler = computed(() => [...new Set(urunler.value.flatMap(urun => urun.kategori ? [urun.kategori] : []))])
 
 const fiyatSecenekleri = [
   { id: '0-1000', ad: '1.000 TL altı', min: 0, max: 1000 },
@@ -79,7 +100,7 @@ const fiyatSecenekleri = [
 
 const gorunenUrunler = computed(() => {
   const aralik = fiyatSecenekleri.find((secenek) => secenek.id === fiyatAraligi.value)
-  const sonuc = urunler.filter((urun) => {
+  const sonuc = urunler.value.filter((urun) => {
     const kategoriUyuyor = !kategori.value || urun.kategori === kategori.value
     const fiyatUyuyor = !aralik || (urun.fiyat >= aralik.min && urun.fiyat < aralik.max)
     return kategoriUyuyor && fiyatUyuyor
@@ -96,7 +117,7 @@ function filtreleriTemizle() {
   siralama.value = 'liste'
 }
 
-function filtrePaneliniDegistir(panel) {
+function filtrePaneliniDegistir(panel: string) {
   acikFiltre.value = acikFiltre.value === panel ? '' : panel
 }
 </script>
@@ -136,54 +157,70 @@ function filtrePaneliniDegistir(panel) {
           @sec="filtrePaneliniDegistir"
         />
 
-        <div v-show="acikFiltre" id="hediye-filtre-paneli" class="filtre-paneli">
-          <label v-show="acikFiltre === 'tumu' || acikFiltre === 'fiyat'">
-            Fiyat
-            <select v-model="fiyatAraligi">
-              <option value="">Tüm fiyatlar</option>
-              <option v-for="secenek in fiyatSecenekleri" :key="secenek.id" :value="secenek.id">
-                {{ secenek.ad }}
-              </option>
-            </select>
-          </label>
-          <label v-show="acikFiltre === 'tumu' || acikFiltre === 'kategori'">
-            Kategori
-            <select v-model="kategori">
-              <option value="">Tüm kategoriler</option>
-              <option v-for="secenek in kategoriler" :key="secenek" :value="secenek">
-                {{ secenek }}
-              </option>
-            </select>
-          </label>
-          <label v-show="acikFiltre === 'tumu'">
-            Sıralama
-            <select v-model="siralama">
-              <option value="liste">Varsayılan sıra</option>
-              <option value="artan">En düşük fiyat</option>
-              <option value="azalan">En yüksek fiyat</option>
-            </select>
-          </label>
-          <button type="button" class="temizle" @click="filtreleriTemizle">
-            Filtreleri temizle
-          </button>
-        </div>
+        <component v-if="!mobil || acikFiltre" :is="mobil ? PanelPenceresi : 'div'"
+          v-bind="mobil ? { baslik: 'Hediye filtreleri', cekmece: true, kapatmaEtiketi: 'Filtreleri kapat' } : {}"
+          @kapat="acikFiltre = ''">
+          <div v-show="acikFiltre" id="hediye-filtre-paneli" class="filtre-paneli" :class="{ 'filtre-paneli--cekmece': mobil }">
+            <label v-show="acikFiltre === 'tumu' || acikFiltre === 'fiyat'">
+              Fiyat
+              <select v-model="fiyatAraligi">
+                <option value="">Tüm fiyatlar</option>
+                <option v-for="secenek in fiyatSecenekleri" :key="secenek.id" :value="secenek.id">
+                  {{ secenek.ad }}
+                </option>
+              </select>
+            </label>
+            <label v-show="acikFiltre === 'tumu' || acikFiltre === 'kategori'">
+              Kategori
+              <select v-model="kategori">
+                <option value="">Tüm kategoriler</option>
+                <option v-for="secenek in kategoriler" :key="secenek" :value="secenek">
+                  {{ secenek }}
+                </option>
+              </select>
+            </label>
+            <label v-show="acikFiltre === 'tumu'">
+              Sıralama
+              <select v-model="siralama">
+                <option value="liste">Varsayılan sıra</option>
+                <option value="artan">En düşük fiyat</option>
+                <option value="azalan">En yüksek fiyat</option>
+              </select>
+            </label>
+            <button type="button" class="temizle" @click="filtreleriTemizle">
+              Filtreleri temizle
+            </button>
+            <Dugme v-if="mobil" gorunum="birincil" @click="acikFiltre = ''">Sonuçları gör</Dugme>
+          </div>
+        </component>
       </div>
     </div>
 
-    <p class="hediye-icerik hediye-liste-icerik sonuc-adedi" role="status">
-      {{ gorunenUrunler.length }} ürün bulundu
+    <p v-if="status === 'pending' || status === 'idle'" class="hediye-icerik sonuc-adedi" role="status">
+      Hediye setleri yükleniyor…
+    </p>
+    <div v-else-if="status === 'error'" class="hediye-icerik sonuc-adedi" role="alert">
+      <p>Hediye setleri şu anda yüklenemiyor.</p>
+      <button type="button" @click="refresh()">Tekrar dene</button>
+    </div>
+    <p v-else class="hediye-icerik hediye-liste-icerik sonuc-adedi" role="status">
+      {{ gorunenUrunler.length ? gorunenUrunler.length + ' ürün bulundu' : 'Seçtiğiniz filtrelere uygun ürün bulunamadı.' }}
     </p>
 
-    <div class="hediye-icerik urunler">
+    <div v-if="status === 'success' && gorunenUrunler.length" class="hediye-icerik urunler">
       <UrunKarti
         v-for="urun in gorunenUrunler"
         :key="urun.id"
         :urun="urun"
-        @sepete-ekle="$emit('sepete-ekle', $event)"
+        :detay-adresi="urunDetayYolu(urun.id)"
+        :hizli-inceleme="false"
+        :favori-goster="false"
+        @favori-degistir="favoriler.favoriyiDegistir"
+        @sepete-ekle="sepetStore.sepeteEkle"
       />
     </div>
 
-    <KesifVeAvantajlar :baglantilar="kesifBaglantilari">
+    <KesifVeAvantajlar class="hediye-kesif" :baglantilar="kesifBaglantilari">
       <section class="hediye-icerik hediye-bilgi" aria-labelledby="hediye-bilgi-basligi">
         <h2 id="hediye-bilgi-basligi">YILBAŞI HEDİYE SETLERİ</h2>
         <p>{{ koleksiyonAciklamasi }}</p>
@@ -265,12 +302,17 @@ function filtrePaneliniDegistir(panel) {
 }
 
 .hediye-basligi {
-  max-width: 620px;
+  max-width: 680px;
 }
 
 .hediye-basligi h1,
 .hediye-basligi p {
   font-family: inherit;
+}
+
+.hediye-sayfasi :deep(.filtre-dugmesi:is(:hover, [aria-expanded='true'], .filtre-dugmesi--secili)) {
+  background: #dfede0;
+  box-shadow: none;
 }
 
 .hediye-basligi h1 {
@@ -308,6 +350,8 @@ function filtrePaneliniDegistir(panel) {
   overflow-y: auto;
   background: #f6faf6;
 }
+
+.filtre-paneli--cekmece { display: grid; max-height: none; margin: 0; padding: 0; border: 0; background: #fff; }
 
 .filtre-paneli label {
   display: grid;
@@ -356,7 +400,49 @@ function filtrePaneliniDegistir(panel) {
 }
 
 .urunler > .urun-karti {
+  height: 100%;
   padding-inline: 24px;
+}
+
+.urunler :deep(.urun-karti-icerigi) {
+  flex: 1;
+  padding: 10px 0 0;
+}
+
+.urunler :deep(.urun-metni-baglantisi) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.urunler :deep(.urun-metni) { flex: 1; }
+
+.urunler :deep(.urun-alt) {
+  margin-block-start: 0;
+  padding-block-start: 104px;
+}
+
+.hediye-kesif { --kesif-genisligi: min(var(--hediye-liste-genisligi), calc(100% - 32px)); }
+.hediye-kesif :deep(.magaza-kesif) { padding-inline: 0; }
+.hediye-kesif :deep(.hediye-bilgi) { box-sizing: border-box; width: min(var(--hediye-liste-genisligi), calc(100% - 32px)); max-width: var(--hediye-liste-genisligi); margin-inline: auto; padding-inline: 0; }
+.hediye-kesif :deep(.hediye-bilgi p) { max-width: none; margin: 0; text-align: left; }
+
+.hediye-sayfasi :deep(.urun-set-fiyati) {
+  padding-block: 2px;
+  padding-inline: 0;
+  text-align: left;
+  color: #000;
+  font-family: Montserrat, sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.3;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  justify-items: start;
+  margin-inline: 0;
+  padding-inline: 0;
+  text-align: left;
 }
 
 .hediye-bilgi {
@@ -388,6 +474,8 @@ function filtrePaneliniDegistir(panel) {
 }
 
 @media (max-width: 727px) {
+  .urunler :deep(.urun-alt) { padding-block-start: 32px; }
+
   .urunler {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

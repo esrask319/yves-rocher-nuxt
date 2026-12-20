@@ -1,60 +1,43 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { products, type ProductItem } from '~/data/products'
+import { computed, ref } from 'vue'
 import UrunFiltreleme from '~/components/molecules/UrunFiltreleme.vue'
 import UrunKarti from '~/components/molecules/UrunKarti.vue'
+import KesifVeAvantajlar from '~/components/organisms/KesifVeAvantajlar.vue'
+import { useArayuzStore } from '~/stores/arayuz'
+import { useFavorilerStore } from '~/stores/favoriler'
+import { useSepetStore } from '~/stores/sepet'
+import type { KatalogKarti, KatalogYaniti } from '~/types/katalog'
+import { urunDetayYolu } from '~/utils/katalog-yollari'
 
-interface YeniUrunKarti {
-  id: string
-  ad: string
-  kategori?: string
-  seri?: string
-  miktar: string
-  fiyat: number | null
-  gorsel: string
-  urunAdresi: string
-  yeni: boolean
-  stokta: boolean
-  puan: number | null
-  yorumAdedi: number
-  kampanyaMetni: string
+useSeoMeta({
+  title: 'Yeni Ürünler',
+  description: 'Mağazanın yeni ürünlerini inceleyin.',
+  ogTitle: 'Yeni Ürünler',
+  ogDescription: 'Mağazanın yeni ürünlerini inceleyin.',
+})
+
+const sepetStore = useSepetStore()
+const favoriler = useFavorilerStore()
+const arayuz = useArayuzStore()
+const { data, status, refresh } = await useFetch<KatalogYaniti<KatalogKarti>>('/api/yeni-urunler', { lazy: true })
+const kartUrunleri = computed(() => data.value?.urunler ?? [])
+const filtrelenmisUrunler = ref<KatalogKarti[] | null>(null)
+const gorunenUrunler = computed(() => filtrelenmisUrunler.value ?? kartUrunleri.value)
+
+function urunFiltrele(urunler: KatalogKarti[]) {
+  filtrelenmisUrunler.value = urunler
 }
 
-const kategoriAdlari: Record<string, string> = {
-  'cilt bakimi': 'CİLT BAKIMI',
-  makyaj: 'MAKYAJ',
-  parfum: 'PARFÜM',
-  sac: 'SAÇ',
-  setler: 'SETLER',
-}
-
-const kartUrunleri: YeniUrunKarti[] = products.map((product: ProductItem) => ({
-  id: product.id,
-  ad: product.name ?? `Ürün #${product.code}`,
-  ...(product.category
-    ? { kategori: kategoriAdlari[product.category] ?? product.category }
-    : {}),
-  seri: product.lineName,
-  miktar: product.volume || '',
-  fiyat: product.price,
-  gorsel: product.imageUrl,
-  urunAdresi: '#',
-  yeni: true,
-  stokta: product.price !== null,
-  puan: product.rating ?? null,
-  yorumAdedi: product.reviewCount ?? 0,
-  kampanyaMetni: product.promotion ?? '',
-}))
-
-const gorunenUrunler = ref<YeniUrunKarti[]>(kartUrunleri)
-
-function urunFiltrele(urunler: YeniUrunKarti[]) {
-  gorunenUrunler.value = urunler
-}
-
-function sepeteEkle(urun: YeniUrunKarti) {
-  console.log('Sepete eklendi:', urun)
-}
+const kesifBaglantilari = [
+  { ad: 'VÜCUT VE BANYO', yol: '/kategori/vucut-banyo' },
+  { ad: 'SETLER', yol: '/kategori/setler' },
+  { ad: 'MAKYAJ VE PARFÜM', yol: '/kategori/makyaj' },
+  { ad: 'SAÇ BAKIMI', yol: '/kategori/sac' },
+  { ad: 'CİLT BAKIMI', yol: '/kategori/cilt-bakimi' },
+  { ad: 'MAKYAJ VE PARFÜM', yol: '/kategori/parfum' },
+  { ad: 'AYIN ÜRÜNÜ', yol: '/kampanyalar' },
+  { ad: 'GÜNEŞ BAKIMI', yol: '/kategori/gunes-monoi' },
+]
 </script>
 
 <template>
@@ -78,26 +61,45 @@ function sepeteEkle(urun: YeniUrunKarti) {
         </div>
       </header>
 
-      <UrunFiltreleme
-        :urunler="kartUrunleri"
-        @filtre-degisti="urunFiltrele"
-      />
-
-      <div v-if="gorunenUrunler.length" class="yeni-urunler-grid">
-        <UrunKarti
-          v-for="kart in gorunenUrunler"
-          :key="kart.id"
-          :urun="kart"
-          baslik-etiketi="h3"
-          :kampanya-metni="kart.kampanyaMetni"
-          koleksiyon-ozel
-          @sepete-ekle="sepeteEkle"
-        />
+      <p v-if="status === 'idle' || status === 'pending'" role="status">Ürünler yükleniyor…</p>
+      <div v-else-if="status === 'error'" role="alert">
+        <p>Yeni ürünler şu anda yüklenemiyor.</p>
+        <button type="button" @click="refresh()">Tekrar dene</button>
       </div>
-      <p v-else class="yeni-urunler-sonuc-yok">
-        Seçtiğiniz filtrelere uygun ürün bulunamadı.
-      </p>
+      <template v-else>
+        <UrunFiltreleme
+          v-if="kartUrunleri.length"
+          :urunler="kartUrunleri"
+          @filtre-degisti="urunFiltrele"
+        />
+
+        <div v-if="gorunenUrunler.length" class="yeni-urunler-grid">
+          <UrunKarti
+            v-for="(kart, index) in gorunenUrunler"
+            :key="kart.id"
+            :urun="kart"
+            baslik-etiketi="h3"
+            :detay-adresi="urunDetayYolu(kart.id)"
+            :yeni-etiketi-goster="index < 6"
+            :hizli-inceleme="false"
+          favori-goster :favoride="favoriler.favoriIdleri.has(String(kart.id))"
+            @favori-degistir="favoriler.favoriyiDegistir"
+            koleksiyon-ozel
+            @sepete-ekle="sepetStore.sepeteEkle"
+          />
+        </div>
+        <p v-else class="yeni-urunler-sonuc-yok">
+          Seçtiğiniz filtrelere uygun ürün bulunamadı.
+        </p>
+      </template>
     </div>
+
+    <KesifVeAvantajlar class="yeni-urunler-kesif" :baglantilar="kesifBaglantilari">
+      <section class="yeni-urunler-aciklamasi" aria-labelledby="yeni-urunler-aciklamasi-baslik">
+        <h2 id="yeni-urunler-aciklamasi-baslik">YENİ ÜRÜNLER</h2>
+        <p>En yeni ürünlerde avantajlı fiyatları kaçırmayın!</p>
+      </section>
+    </KesifVeAvantajlar>
   </section>
 </template>
 
@@ -108,6 +110,8 @@ function sepeteEkle(urun: YeniUrunKarti) {
   color: #1a2a23;
   font-family: Montserrat, sans-serif;
 }
+
+.yeni-urunler-ic { width: min(84%, 1520px); margin-inline: auto; }
 
 .yr-breadcrumb__list {
   display: flex;
@@ -170,5 +174,47 @@ function sepeteEkle(urun: YeniUrunKarti) {
 .yeni-urunler-sonuc-yok {
   padding: 32px 0;
   color: #55665e;
+}
+
+.yeni-urunler-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 48px 24px;
+  margin-top: 112px;
+}
+
+.yeni-urunler-grid :deep(.urun-karti) { height: 100%; }
+.yeni-urunler-grid :deep(.urun-karti-icerigi) { padding-top: 10px; }
+.yeni-urunler-grid :deep(.urun-metni) { display: flex; flex-direction: column; min-height: 0; padding: 0; }
+.yeni-urunler-grid :deep(.urun-seri-satiri) { margin-bottom: 10px; }
+.yeni-urunler-grid :deep(.urun-alt) { --urun-sepet-boyutu: 64px; grid-template-rows: 20px 22px minmax(80px, auto); padding-block-start: 54px; }
+.yeni-urunler-grid :deep(.urun-puani) { margin-block-end: 0; }
+.yeni-urunler-grid :deep(.urun-fiyat-satiri) { flex-wrap: nowrap; }
+.yeni-urunler-grid :deep(.urun-fiyati) { white-space: nowrap; overflow-wrap: normal; }
+
+.yeni-urunler-kesif { --kesif-genisligi: min(84%, 1520px); --kesif-ayirici: #ddd; }
+.yeni-urunler-kesif :deep(.magaza-kesif) { padding: 24px 0; }
+.yeni-urunler-kesif :deep(.magaza-kesif h2) { margin-bottom: 20px; font-size: 26px; }
+.yeni-urunler-kesif :deep(.kesif-baglantilari) { gap: 16px; }
+.yeni-urunler-kesif :deep(.kesif-baglantilari a) { min-height: 55px; padding-inline: 16px; border-radius: 0; color: #000; font-size: 16px; text-transform: uppercase; }
+.yeni-urunler-kesif :deep(.kesif-baglantilari li:first-child a) { color: #000; }
+.yeni-urunler-kesif :deep(.kesif-baglantilari li:nth-child(8)) { display: flex; flex: 0 0 100%; justify-content: center; }
+
+.yeni-urunler-aciklamasi { width: min(84%, 1520px); margin-inline: auto; padding: 30px 0 16px; color: #000; text-align: center; }
+.yeni-urunler-aciklamasi h2 { margin: 0 0 18px; color: #014e2e; font-size: 26px; font-weight: 400; line-height: 1.2; }
+.yeni-urunler-aciklamasi p { margin: 0 0 16px; color: #000; font-size: 13px; line-height: 1.5; text-align: left; }
+
+@media (max-width: 1024px) {
+  .yeni-urunler-ic { width: calc(100% - 48px); }
+  .yeni-urunler-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 24px; margin-top: 84px; }
+}
+
+@media (max-width: 640px) {
+  .yeni-urunler-ic { width: calc(100% - 32px); }
+  .yeni-urunler-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 16px; margin-top: 56px; }
+  .yeni-urunler-grid :deep(.urun-alt) { --urun-sepet-boyutu: 50px; padding-block-start: 32px; }
+  .yeni-urunler-grid :deep(.urun-sepet-dugmesi) { width: 50px; min-height: 50px; }
+  .yeni-urunler-kesif { --kesif-genisligi: calc(100% - 32px); }
+  .yeni-urunler-aciklamasi { width: calc(100% - 32px); }
 }
 </style>
