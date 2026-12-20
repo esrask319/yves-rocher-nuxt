@@ -191,12 +191,14 @@ function responsiveSrcset(src: string) {
 .kampanya-kosullari p { margin: 0; }
 
 .kampanya-tarih {
-  display: inline-block;
+  display: inline;
   margin-inline: 3px;
   padding: 1px 8px;
   background: linear-gradient(90deg, #CB8E40 0%, #FAE1B0 100%);
   color: #6F1415;
   font-weight: 700;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 .kampanya-dahil-degil,
