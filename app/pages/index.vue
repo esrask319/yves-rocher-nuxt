@@ -1,8 +1,13 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
+import UrunKarti from '~/components/molecules/UrunKarti.vue'
+import BannerKaruseli from '~/components/organisms/BannerKaruseli.vue'
+import { useFavorilerStore } from '~/stores/favoriler'
 import { useMagazaStore } from '../stores/magaza'
-import type { Urun } from '../types/urun'
-import hamHediyeSetleri from '../data/hediye-setleri.js'
+import { useSepetStore } from '~/stores/sepet'
+import type { BannerYaniti, KampanyaOzeti, KatalogDizinYaniti } from '~/types/katalog'
+import type { Urun, UrunKartiVerisi } from '../types/urun'
+import hamHediyeSetleri from '../data/hediye-setleri'
 import {
   balliArmutKapakGorseli,
   balliArmutUrunleri,
@@ -10,17 +15,26 @@ import {
   sheaKestaneUrunleri,
   yabanMersiniKapakGorseli,
   yabanMersiniUrunleri,
-} from '../data/yilbasi-koleksiyonu.js'
-import {
-  urunBirimFiyati,
-  yuzTemizlemeUrunleri,
-} from '../data/yuz-temizleme-urunleri.js'
-import { products } from '../data/products'
+} from '../data/yilbasi-koleksiyonu'
+import { yuzTemizlemeUrunleri } from '../data/yuz-temizleme-urunleri'
+import { yeniUrunler } from '../data/products'
 
 const magazaStore = useMagazaStore()
+const sepetStore = useSepetStore()
+const favoriler = useFavorilerStore()
 
-const urunler = yuzTemizlemeUrunleri as unknown as Urun[]
-const hediyeSetleri = (Array.isArray(hamHediyeSetleri) ? hamHediyeSetleri : []).map((set: any) => ({
+const aciklama = 'Bakım ürünlerini, hediye setlerini ve örnek kampanyaları incele.'
+useSeoMeta({ title: 'Yves Rocher', description: aciklama, ogTitle: 'Yves Rocher', ogDescription: aciklama })
+
+const bannerIstegi = useFetch<BannerYaniti>('/api/bannerlar', { lazy: true })
+const kampanyaIstegi = useFetch<KatalogDizinYaniti<KampanyaOzeti>>('/api/kampanyalar', { lazy: true })
+const [bannerSorgusu, kampanyaSorgusu] = await Promise.all([bannerIstegi, kampanyaIstegi])
+const { data: bannerlar, status: bannerDurumu, refresh: bannerlariYenile } = bannerSorgusu
+const { data: kampanyalar, status: kampanyaDurumu, refresh: kampanyalariYenile } = kampanyaSorgusu
+const anaSayfaKampanyalari = computed(() => kampanyalar.value?.gruplar.filter(kampanya => kampanya.anaSayfada) ?? [])
+
+const urunler = yuzTemizlemeUrunleri
+const hediyeSetleri: Urun[] = hamHediyeSetleri.map(set => ({
   ...set,
   hacim: set.fiyatEtiketi ?? 'Hediye Seti',
   seri: set.seri ?? set.kategori,
@@ -31,140 +45,27 @@ const hediyeSetleri = (Array.isArray(hamHediyeSetleri) ? hamHediyeSetleri : []).
   icerik: set.ad,
   kullanim: 'Set içerisindeki ürünlerin kullanım talimatlarına uyun.',
   stok: set.stokta ? 99 : 0,
-})) as Urun[]
+}))
 
-const onerilenUrunler = [
-  {
-    id: 'onerilen-komur-kil-maske-75ml',
-    dosya: '01-komur-kil-maske-75ml.png',
-    ad: 'Siyah Nokta Karşıtı Kömür Maske / Kil Maske-Süksinik Asit',
-    hacim: '75 ml',
-    puan: 4.7,
-    puanSayisi: 4567,
-    fiyat: 799.9,
-    kampanyaliFiyat: 639.92,
-  },
-  {
-    id: 19468,
-    dosya: '02-prebiyotik-yikama-jeli-390ml.png',
-    ad: 'Prebiyotik Yüz Yıkama Jeli',
-    hacim: '390 ml',
-    puan: 4.8,
-    puanSayisi: 2621,
-    fiyat: 1099.9,
-    kampanyaliFiyat: 879.92,
-  },
-  {
-    id: 19140,
-    dosya: '03-prebiyotik-yikama-jeli-125ml.png',
-    ad: 'Prebiyotik Yüz Yıkama Jeli',
-    hacim: '125 ml',
-    puan: 4.9,
-    puanSayisi: 74,
-    fiyat: 699.9,
-    kampanyaliFiyat: 559.92,
-  },
-  {
-    id: 'onerilen-gozenek-tonigi-150ml',
-    dosya: '04-gozenek-sikilastirici-tonik-150ml.png',
-    ad: 'Gözenek Sıkılaştırıcı Tonik-Süksinik Asit&Çinko',
-    hacim: '150 ml',
-    puan: 4.7,
-    puanSayisi: 664,
-    fiyat: 699.9,
-    kampanyaliFiyat: 559.92,
-  },
-  {
-    id: 19178,
-    dosya: '05-antioksidan-yikama-jeli-125ml.png',
-    ad: 'Canlandırıcı Antioksidan Prebiyotik Yüz Yıkama Jeli',
-    hacim: '125 ml',
-    puan: 4.7,
-    puanSayisi: 408,
-    fiyat: 699.9,
-    kampanyaliFiyat: 559.92,
-  },
-  {
-    id: 19045,
-    dosya: '06-antioksidan-yikama-jeli-390ml.png',
-    ad: 'Canlandırıcı Antioksidan Prebiyotik Yüz Yıkama Jeli',
-    hacim: '390 ml',
-    puan: 4.8,
-    puanSayisi: 1289,
-    fiyat: 1099.9,
-    kampanyaliFiyat: 879.92,
-  },
-  {
-    id: 'onerilen-cift-hyaluron-krem-75ml',
-    dosya: '07-cift-hyaluron-krem-75ml.png',
-    ad: 'Çift Hyaluron Yoğun Nem Kalkanı Krem - 2X Hyaluronik Asit',
-    hacim: '75 ml',
-    puan: 4.7,
-    puanSayisi: 571,
-    fiyat: 1599.9,
-    kampanyaliFiyat: 1279.92,
-  },
-  {
-    id: 'onerilen-bb-krem-orta-acik-40ml',
-    dosya: '08-bb-krem-orta-acik-40ml.png',
-    ad: 'Ton Eşitleyici 50 SPF BB Krem (Renkli Nemlendirici Güneş Kremi) - Orta Açık - Kaolin (Beyaz Kil), E Vitamini',
-    hacim: '40 ml',
-    puan: 4.6,
-    puanSayisi: 156,
-    fiyat: 1279.9,
-    kampanyaliFiyat: 1023.92,
-  },
-  {
-    id: 'onerilen-bb-krem-acik-40ml',
-    dosya: '09-bb-krem-acik-40ml.png',
-    ad: 'Ton Eşitleyici 50 SPF BB Krem (Renkli Nemlendirici Güneş Kremi) - Açık - Kaolin (Beyaz Kil), E Vitamini',
-    hacim: '40 ml',
-    puan: 4.6,
-    puanSayisi: 156,
-    fiyat: 1279.9,
-    kampanyaliFiyat: 1023.92,
-  },
-  {
-    id: 'onerilen-hyaluronik-asit-jel-krem-50ml',
-    dosya: '10-hyaluronik-asit-jel-krem-50ml.png',
-    ad: 'Jel Krem - Hyaluronik Asit',
-    hacim: '50 ml',
-    puan: 4.7,
-    puanSayisi: 977,
-    fiyat: 1139.9,
-    kampanyaliFiyat: 911.92,
-  },
-].map((bilgi) => {
-  const katalogUrunu: any = urunler.find((urun: any) => urun.id === bilgi.id)
-  const gorsel = `/images/urun-onerileri/${bilgi.dosya}`
-
-  return {
-    ...katalogUrunu,
-    ...bilgi,
-    urunKodu: String(bilgi.id),
-    kategori: katalogUrunu?.kategori ?? 'Cilt Bakımı',
-    altKategori: katalogUrunu?.altKategori ?? 'Yüz Bakımı',
-    tur: katalogUrunu?.tur ?? 'Cilt Bakım Ürünü',
-    seri: katalogUrunu?.seri ?? 'Cilt Bakımı',
-    cilt: katalogUrunu?.cilt ?? 'Tüm cilt tipleri',
-    ciltTipleri: katalogUrunu?.ciltTipleri ?? [],
-    ihtiyac: katalogUrunu?.ihtiyac ?? 'Cilt bakımı',
-    doku: katalogUrunu?.doku ?? 'Bakım ürünü',
-    ambalaj: katalogUrunu?.ambalaj ?? 'Ürün ambalajı',
-    kampanyaAdedi: 2,
-    stok: katalogUrunu?.stok ?? 99,
-    gorsel,
-    gorseller: [gorsel],
-    aciklama: katalogUrunu?.aciklama ?? bilgi.ad,
-    icerik: katalogUrunu?.icerik ?? 'Ürün içeriği ambalajında belirtilmiştir.',
-    kullanim: katalogUrunu?.kullanim ?? 'Ürün ambalajındaki kullanım talimatlarına uyun.',
-  }
-}) as unknown as Urun[]
-
+const katalogYeniUrunler = yeniUrunler
+const resmiUrunAdresi = (kod: string) => `https://www.yvesrocher.com.tr/urun/p/${kod}`
+const indirimNotu = 'SON 10 GÜNÜN EN DÜŞÜK FİYATI'
+const onerilenUrunler: Urun[] = [
+  { id: '28579', urunKodu: '28579', ad: 'Çinko & Salisilik Asit Nemlendirici Jel Krem', kartAdi: 'Çinko & Salisilik Asit Nemlendirici Jel Krem', kategori: 'Cilt Bakımı', altKategori: 'Yüz Bakımı', tur: 'Nemlendirici Jel Krem', hacim: '50 ml', fiyat: 683.94, fiyatKarsilastirmasi: { oncekiFiyat: 1139.90, not: indirimNotu }, puan: 4.7, puanSayisi: 1422, stok: 99, stokta: true, gorsel: 'https://www.yvesrocher.com.tr/image/product/28579.jpg', kaynak: 'https://www.yvesrocher.com.tr/urun/p/28579' },
+  { id: '96007', urunKodu: '96007', ad: 'Keratin Arjinin Isı Koruyucu Serum', kartAdi: 'Keratin Arjinin Isı Koruyucu Serum', kategori: 'Saç', altKategori: 'Saç Bakımı', tur: 'Isı Koruyucu Serum', hacim: '100 ml', fiyat: 503.94, fiyatKarsilastirmasi: { oncekiFiyat: 839.90, not: indirimNotu }, puan: 4.8, puanSayisi: 3093, stok: 99, stokta: true, gorsel: 'https://www.yvesrocher.com.tr/image/product/96007.jpg', kaynak: 'https://www.yvesrocher.com.tr/urun/p/96007' },
+  { id: '26522', urunKodu: '26522', ad: 'Siyah Nokta Karşıtı Kömür/Kil Maskesi', kartAdi: 'Siyah Nokta Karşıtı Kömür/Kil Maskesi', kategori: 'Cilt Bakımı', altKategori: 'Yüz Maskesi', tur: 'Yüz Maskesi', hacim: '75 ml', fiyat: 479.94, fiyatKarsilastirmasi: { oncekiFiyat: 799.90, not: indirimNotu }, puan: 4.8, puanSayisi: 4569, stok: 99, stokta: true, gorsel: '/images/urun-onerileri/01-komur-kil-maske-75ml.png', kaynak: 'https://www.yvesrocher.com.tr/urun/p/26522' },
+  { id: '19252', urunKodu: '19252', ad: 'Çift Fazlı Göz Makyaj Temizleyici', kartAdi: 'Çift Fazlı Göz Makyaj Temizleyici', kategori: 'Makyaj', altKategori: 'Göz Makyajı', tur: 'Göz Makyaj Temizleyici', hacim: '100 ml', fiyat: 389.94, fiyatKarsilastirmasi: { oncekiFiyat: 649.90, not: indirimNotu }, puan: 4.4, puanSayisi: 8, stok: 99, stokta: true, gorsel: 'https://www.yvesrocher.com.tr/image/product/19252.jpg', kaynak: 'https://www.yvesrocher.com.tr/urun/p/19252' },
+  { id: '56315', urunKodu: '56315', ad: 'Pamuk Çiçeği & Ebegümeci Roll-on', kartAdi: 'Pamuk Çiçeği & Ebegümeci Roll-on', kategori: 'Vücut & Banyo', altKategori: 'Deodorant', tur: 'Roll-on', hacim: '50 ml', fiyat: 239.94, fiyatKarsilastirmasi: { oncekiFiyat: 399.90, not: indirimNotu }, puan: 4.8, puanSayisi: 1429, stok: 99, stokta: true, gorsel: 'https://www.yvesrocher.com.tr/image/product/56315.jpg', kaynak: 'https://www.yvesrocher.com.tr/urun/p/56315' },
+  { id: '63005', urunKodu: '63005', ad: 'Güçlendirici Prebiyotik Şampuan', kartAdi: 'Güçlendirici Prebiyotik Şampuan', kategori: 'Saç', altKategori: 'Şampuan', tur: 'Şampuan', hacim: '300 ml', fiyat: 479.94, fiyatKarsilastirmasi: { oncekiFiyat: 799.90, not: indirimNotu }, puan: 4.7, puanSayisi: 3799, stok: 99, stokta: true, gorsel: 'https://www.yvesrocher.com.tr/image/product/63005.jpg', kaynak: 'https://www.yvesrocher.com.tr/urun/p/63005' },
+  { id: '34244', urunKodu: '34244', ad: 'Metamorphose Siyah Maskara', kartAdi: 'Metamorphose Siyah Maskara', kategori: 'Makyaj', altKategori: 'Göz Makyajı', tur: 'Maskara', hacim: '7.8 ml', fiyat: 839.94, fiyatKarsilastirmasi: { oncekiFiyat: 1399.90, not: indirimNotu }, puan: 4.8, puanSayisi: 17650, stok: 99, stokta: true, gorsel: 'https://www.yvesrocher.com.tr/image/product/34244.jpg', kaynak: 'https://www.yvesrocher.com.tr/urun/p/34244' },
+  { id: '19468', urunKodu: '19468', ad: 'Prebiyotik Yüz Yıkama Jeli', kartAdi: 'Prebiyotik Yüz Yıkama Jeli', kategori: 'Cilt Bakımı', altKategori: 'Yüz Temizleme', tur: 'Yüz Yıkama Jeli', hacim: '390 ml', fiyat: 659.94, fiyatKarsilastirmasi: { oncekiFiyat: 1099.90, not: indirimNotu }, puan: 4.8, puanSayisi: 2631, stok: 99, stokta: true, gorsel: '/images/urun-onerileri/02-prebiyotik-yikama-jeli-390ml.png', kaynak: 'https://www.yvesrocher.com.tr/urun/p/19468' },
+  { id: '19140', urunKodu: '19140', ad: 'Prebiyotik Yüz Yıkama Jeli', kartAdi: 'Prebiyotik Yüz Yıkama Jeli', kategori: 'Cilt Bakımı', altKategori: 'Yüz Temizleme', tur: 'Yüz Yıkama Jeli', hacim: '125 ml', fiyat: 419.94, fiyatKarsilastirmasi: { oncekiFiyat: 699.90, not: indirimNotu }, puan: 4.9, puanSayisi: 74, stok: 99, stokta: true, gorsel: '/images/urun-onerileri/03-prebiyotik-yikama-jeli-125ml.png', kaynak: 'https://www.yvesrocher.com.tr/urun/p/19140' },
+  { id: '43510', urunKodu: '43510', ad: 'Gözenek Sıkılaştırıcı Tonik-Süksinik Asit & Çinko', kartAdi: 'Gözenek Sıkılaştırıcı Tonik-Süksinik Asit & Çinko', kategori: 'Cilt Bakımı', altKategori: 'Tonik', tur: 'Tonik', hacim: '150 ml', fiyat: 419.94, fiyatKarsilastirmasi: { oncekiFiyat: 699.90, not: indirimNotu }, puan: 4.7, puanSayisi: 664, stok: 99, stokta: true, gorsel: '/images/urun-onerileri/04-gozenek-sikilastirici-tonik-150ml.png', kaynak: 'https://www.yvesrocher.com.tr/urun/p/43510' },
+].map(urun => ({ ...urun, aciklama: urun.ad, icerik: 'Ürün içeriği ambalajında belirtilmiştir.', kullanim: 'Ürün ambalajındaki kullanım talimatlarına uyun.' }))
 const yilbasiTumUrunler = [
-  ...(yabanMersiniUrunleri as unknown as Urun[]),
-  ...(balliArmutUrunleri as unknown as Urun[]),
-  ...(sheaKestaneUrunleri as unknown as Urun[]),
+  ...(yabanMersiniUrunleri),
+  ...(balliArmutUrunleri),
+  ...(sheaKestaneUrunleri),
 ]
 
 magazaStore.koleksiyonlariAyarla(hediyeSetleri, yilbasiTumUrunler, [
@@ -172,20 +73,6 @@ magazaStore.koleksiyonlariAyarla(hediyeSetleri, yilbasiTumUrunler, [
   ...onerilenUrunler,
   ...yilbasiTumUrunler,
 ])
-
-const sliderGorselleri = [
-  { src: '/images/slider/banyo-vucut.jpeg', alt: 'Banyo ve vücut ürünleri' },
-  { src: '/images/slider/parfum-makyaj.jpeg', alt: 'Parfüm ve makyaj ürünleri' },
-  { src: '/images/slider/yilbasi-koleksiyonu.jpeg', alt: 'Yılbaşı koleksiyonu' },
-]
-
-const altSliderGorselleri = Array.from({ length: 7 }, (_, index) => {
-  const bannerNumarasi = String(index + 1).padStart(2, '0')
-  return {
-    src: `/images/alt-slider/banner-${bannerNumarasi}.jpeg`,
-    alt: `Kampanya görseli ${index + 1}`,
-  }
-})
 
 const yilbasiKesfetKartlari = [
   {
@@ -217,6 +104,7 @@ const yilbasiKesfetKartlari = [
 const markamizTanitimKartlari = [
   {
     baslik: 'Biz Kimiz?',
+    yol: '/hakkimizda',
     gorsel: '/images/markamiz/biz-kimiz.png',
     alt: 'Biz Kimiz?',
     metinOnce: '',
@@ -225,6 +113,7 @@ const markamizTanitimKartlari = [
   },
   {
     baslik: 'Dermo-Botanik Uzmanlığımız',
+    yol: '/markamiz/dermo-botanik',
     gorsel: '/images/markamiz/dermo-botanik-uzmanligimiz.png',
     alt: 'Dermo-Botanik Uzmanlığımız',
     metinOnce: '',
@@ -233,6 +122,7 @@ const markamizTanitimKartlari = [
   },
   {
     baslik: 'Doğayı Koruma Sözümüz',
+    yol: '/markamiz/dogayi-koruma',
     gorsel: '/images/markamiz/dogayi-koruma-sozumuz.png',
     alt: 'Doğayı Koruma Sözümüz',
     metinOnce: 'Kadınlar ve tüm canlılar için ',
@@ -241,6 +131,7 @@ const markamizTanitimKartlari = [
   },
   {
     baslik: 'Cilt Analizi',
+    yol: '/cilt-analizi',
     gorsel: '/images/markamiz/cilt-analizi.png',
     alt: 'Cilt Analizi',
     metinOnce: 'Cildinizin ihtiyaçlarına özel ',
@@ -290,25 +181,15 @@ const koleksiyonKartlari = [
 ]
 const koleksiyonSerileri = ['Yaban Mersini Ormanı', 'Ballı Armut', 'Shea & Kestane']
 
-const aktifSlaytIndeksi = ref(0)
-const sonTiklananOk = ref<'sol' | 'sag' | null>(null)
-const sliderGecisYonu = ref('slider-ileri')
-let sliderZamanlayicisi: number | undefined
-
-const aktifAltSlaytIndeksi = ref(0)
-const altSliderGecisYonu = ref('slider-ileri')
-const sonTiklananAltOk = ref<'sol' | 'sag' | null>(null)
-let altSliderZamanlayicisi: number | undefined
-
 const seciliKoleksiyonKarti = ref('')
 const kesfetSecildi = ref(false)
 const seciliKoleksiyonSerisi = computed(() => magazaStore.seciliKoleksiyonSerisi)
 
-const seciliKoleksiyonUrunleri = computed<any[]>(() => {
-  const harita: Record<string, any[]> = {
-    'Yaban Mersini Ormanı': yabanMersiniUrunleri as any[],
-    'Ballı Armut': balliArmutUrunleri as any[],
-    'Shea & Kestane': sheaKestaneUrunleri as any[],
+const seciliKoleksiyonUrunleri = computed<Urun[]>(() => {
+  const harita: Record<string, Urun[]> = {
+    'Yaban Mersini Ormanı': yabanMersiniUrunleri,
+    'Ballı Armut': balliArmutUrunleri,
+    'Shea & Kestane': sheaKestaneUrunleri,
   }
   return harita[seciliKoleksiyonSerisi.value] ?? []
 })
@@ -323,24 +204,18 @@ const seciliKoleksiyonKapagi = computed(() => {
 })
 
 const koleksiyonSeriBolumu = ref<HTMLElement | null>(null)
-const koleksiyonFavorileri = computed(() => magazaStore.favoriler)
 const yabanCarouselViewport = ref<HTMLElement | null>(null)
 const yabanCarouselTrack = ref<HTMLElement | null>(null)
 const yabanCarouselAtStart = ref(true)
 const yabanCarouselAtEnd = ref(false)
 const koleksiyonCarouselTasiyor = ref(false)
+let yabanKaydirmaHedefi: number | null = null
 
 const onerilenKaydirmaAlani = ref<HTMLElement | null>(null)
 const onerilenKaydirmaAdimi = ref(0)
 const onerilenSonAdim = ref(6)
+const onerilenAdimlari = ref(Array.from({ length: 7 }, (_, index) => index))
 const onerilenSonTiklananOk = ref<'sol' | 'sag' | null>(null)
-
-const sepet = computed(() =>
-  magazaStore.sepet.map((kalem) => ({
-    id: kalem.urun.id,
-    adet: kalem.adet,
-  }))
-)
 
 const urunAdetleri = computed<Record<string | number, number>>(() => {
   const varsayilan: Record<string | number, number> = {}
@@ -349,25 +224,14 @@ const urunAdetleri = computed<Record<string | number, number>>(() => {
     ...yilbasiTumUrunler,
     ...onerilenUrunler,
     ...hediyeSetleri,
-  ] as any[]) {
+  ]) {
     varsayilan[urun.id] = magazaStore.urunAdetleri[urun.id] ?? 1
   }
   return varsayilan
 })
 
-function urunBul(urunId: string | number): any {
-  return (
-    urunler.find((urun: any) => urun.id === urunId) ??
-    onerilenUrunler.find((urun: any) => urun.id === urunId) ??
-    (yabanMersiniUrunleri as any[]).find((urun) => urun.id === urunId) ??
-    (balliArmutUrunleri as any[]).find((urun) => urun.id === urunId) ??
-    (sheaKestaneUrunleri as any[]).find((urun) => urun.id === urunId) ??
-    hediyeSetleri.find((urun: any) => urun.id === urunId)
-  )
-}
-
-function koleksiyonUrununuFavorile(urun: any) {
-  magazaStore.favoriDegistir(urun.id)
+function koleksiyonUrununuFavorile(urun: Pick<Urun, 'id' | 'ad' | 'gorsel'>) {
+  return favoriler.favoriyiDegistir(urun, '/yilbasi-ozel-koleksiyonu')
 }
 
 function yabanCarouselKaydir(yon: number) {
@@ -377,7 +241,23 @@ function yabanCarouselKaydir(yon: number) {
   const adim =
     (kartlar[1] as HTMLElement).getBoundingClientRect().left -
     (kartlar[0] as HTMLElement).getBoundingClientRect().left
-  gorunum.scrollBy({ left: yon * adim, behavior: 'smooth' })
+  if (adim <= 0) return
+  const enSag = Math.max(0, gorunum.scrollWidth - gorunum.clientWidth)
+  const mevcutKonum = yabanKaydirmaHedefi ?? gorunum.scrollLeft
+  const siradakiIndeks = Math.round(mevcutKonum / adim) + yon
+  const hedef = Math.max(0, Math.min(enSag, siradakiIndeks * adim))
+  yabanKaydirmaHedefi = hedef
+  yabanCarouselAtStart.value = hedef <= 1
+  yabanCarouselAtEnd.value = hedef >= enSag - 1
+  gorunum.scrollTo({
+    left: hedef,
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+  })
+}
+
+function yabanCarouselElleKaydir() {
+  yabanKaydirmaHedefi = null
+  yabanCarouselDurumunuGuncelle()
 }
 
 function yabanCarouselDurumunuGuncelle() {
@@ -385,14 +265,19 @@ function yabanCarouselDurumunuGuncelle() {
   if (!gorunum) return
   const tasiyor = gorunum.scrollWidth > gorunum.clientWidth + 1
   const enSag = Math.max(0, gorunum.scrollWidth - gorunum.clientWidth)
+  if (yabanKaydirmaHedefi !== null && Math.abs(gorunum.scrollLeft - yabanKaydirmaHedefi) <= 1) {
+    yabanKaydirmaHedefi = null
+  }
+  const konum = yabanKaydirmaHedefi ?? gorunum.scrollLeft
   koleksiyonCarouselTasiyor.value = tasiyor
-  yabanCarouselAtStart.value = !tasiyor || gorunum.scrollLeft <= 1
-  yabanCarouselAtEnd.value = !tasiyor || gorunum.scrollLeft >= enSag - 1
+  yabanCarouselAtStart.value = !tasiyor || konum <= 1
+  yabanCarouselAtEnd.value = !tasiyor || konum >= enSag - 1
 }
 
 function koleksiyonSerisiSec(seri: string) {
   magazaStore.koleksiyonSerisiDegistir(seri)
   if (seri === 'Yaban Mersini Ormanı' || seri === 'Ballı Armut' || seri === 'Shea & Kestane') {
+    yabanKaydirmaHedefi = null
     yabanCarouselAtStart.value = true
     yabanCarouselAtEnd.value = false
     nextTick(() => {
@@ -403,107 +288,18 @@ function koleksiyonSerisiSec(seri: string) {
   }
 }
 
-function fiyatGoster(fiyat: number) {
-  return fiyat.toFixed(2)
+function urunKartiBilgisi(urun: Urun): UrunKartiVerisi {
+  return {
+    ...urun,
+    miktar: urun.hacim,
+    yorumAdedi: urun.puanSayisi,
+    fiyatEtiketi: urun.promosyonMetni,
+    urunAdresi: urun.kaynak,
+  }
 }
 
-function fiyatGosterYerel(fiyat: number) {
-  return new Intl.NumberFormat('tr-TR', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(fiyat)
-}
-
-function stokBul(urunId: string | number): number {
-  const urun = urunBul(urunId)
-  return urun?.stok ?? (urun?.stokta ? Number.POSITIVE_INFINITY : 0)
-}
-
-function sepeteEklemeDevreDisi(urun: any): boolean {
-  const sepetUrunu = sepet.value.find((item) => item.id === urun.id)
-  const sepettekiAdet = sepetUrunu ? sepetUrunu.adet : 0
-  return sepettekiAdet + (urunAdetleri.value[urun.id] ?? 1) > stokBul(urun.id)
-}
-
-function sepeteEkle(urun: any, adet = 1) {
-  const sepetUrunu = sepet.value.find((item) => item.id === urun.id)
-  if ((sepetUrunu ? sepetUrunu.adet : 0) + adet > stokBul(urun.id)) return
-  magazaStore.sepeteEkle(urun as Urun, adet)
-}
-
-function oncekiSlayt() {
-  sliderGecisYonu.value = 'slider-geri'
-  aktifSlaytIndeksi.value =
-    (aktifSlaytIndeksi.value - 1 + sliderGorselleri.length) % sliderGorselleri.length
-  sonTiklananOk.value = 'sol'
-  sliderZamanlayicisiniYenile()
-}
-
-function sonrakiSlayt() {
-  sliderGecisYonu.value = 'slider-ileri'
-  aktifSlaytIndeksi.value = (aktifSlaytIndeksi.value + 1) % sliderGorselleri.length
-  sonTiklananOk.value = 'sag'
-  sliderZamanlayicisiniYenile()
-}
-
-function otomatikSonrakiSlayt() {
-  sliderGecisYonu.value = 'slider-ileri'
-  aktifSlaytIndeksi.value = (aktifSlaytIndeksi.value + 1) % sliderGorselleri.length
-}
-
-function slaytSec(index: number) {
-  const ileriAdimSayisi =
-    (index - aktifSlaytIndeksi.value + sliderGorselleri.length) % sliderGorselleri.length
-  const geriAdimSayisi =
-    (aktifSlaytIndeksi.value - index + sliderGorselleri.length) % sliderGorselleri.length
-  sliderGecisYonu.value = ileriAdimSayisi <= geriAdimSayisi ? 'slider-ileri' : 'slider-geri'
-  aktifSlaytIndeksi.value = index
-  sliderZamanlayicisiniYenile()
-}
-
-function sliderZamanlayicisiniYenile() {
-  window.clearInterval(sliderZamanlayicisi)
-  sliderZamanlayicisi = window.setInterval(otomatikSonrakiSlayt, 5000)
-}
-
-function altSlaytGecisYap(index: number, yon: string) {
-  altSliderGecisYonu.value = yon
-  aktifAltSlaytIndeksi.value =
-    (index + altSliderGorselleri.length) % altSliderGorselleri.length
-}
-
-function oncekiAltSlayt() {
-  altSlaytGecisYap(aktifAltSlaytIndeksi.value - 1, 'slider-geri')
-  sonTiklananAltOk.value = 'sol'
-  altSliderZamanlayicisiniYenile()
-}
-
-function sonrakiAltSlayt() {
-  altSlaytGecisYap(aktifAltSlaytIndeksi.value + 1, 'slider-ileri')
-  sonTiklananAltOk.value = 'sag'
-  altSliderZamanlayicisiniYenile()
-}
-
-function otomatikSonrakiAltSlayt() {
-  altSlaytGecisYap(aktifAltSlaytIndeksi.value + 1, 'slider-ileri')
-}
-
-function altSlaytSec(index: number) {
-  const ileriAdimSayisi =
-    (index - aktifAltSlaytIndeksi.value + altSliderGorselleri.length) %
-    altSliderGorselleri.length
-  const geriAdimSayisi =
-    (aktifAltSlaytIndeksi.value - index + altSliderGorselleri.length) %
-    altSliderGorselleri.length
-  altSliderGecisYonu.value =
-    ileriAdimSayisi <= geriAdimSayisi ? 'slider-ileri' : 'slider-geri'
-  altSlaytGecisYap(index, altSliderGecisYonu.value)
-  altSliderZamanlayicisiniYenile()
-}
-
-function altSliderZamanlayicisiniYenile() {
-  window.clearInterval(altSliderZamanlayicisi)
-  altSliderZamanlayicisi = window.setInterval(otomatikSonrakiAltSlayt, 5000)
+function sepeteEklemeDevreDisi(urun: Urun): boolean {
+  return !sepetStore.eklenebilir(urun, urunAdetleri.value[urun.id] ?? 1)
 }
 
 function koleksiyonKesfet() {
@@ -519,22 +315,26 @@ function onerilenSeridiKaydir(yon: number) {
   const kart = gorunum?.querySelector('.urun-oneri-karti') as HTMLElement | null
   if (!gorunum || !kart) return
   onerilenSeridiAdimlariniGuncelle()
+  const adimlar = onerilenAdimlari.value
+  const mevcutIndeks = adimlar.findIndex(adim => adim === onerilenKaydirmaAdimi.value)
+  const yeniIndeks = Math.max(0, Math.min(adimlar.length - 1, mevcutIndeks + yon))
+  const yeniAdim = adimlar[yeniIndeks] ?? 0
   const kartSirasi = gorunum.querySelector('.urun-oneri-kart-sirasi') as HTMLElement | null
-  const kartAraligi = kartSirasi
-    ? Number.parseFloat(window.getComputedStyle(kartSirasi).columnGap) || 0
-    : 0
-  const yeniAdim = Math.max(
-    0,
-    Math.min(onerilenSonAdim.value, onerilenKaydirmaAdimi.value + yon)
-  )
+  const kartAraligi = kartSirasi ? Number.parseFloat(window.getComputedStyle(kartSirasi).columnGap) || 0 : 0
   onerilenKaydirmaAdimi.value = yeniAdim
   onerilenSonTiklananOk.value = yon < 0 ? 'sol' : 'sag'
-  gorunum.scrollTo({
-    left: yeniAdim * (kart.getBoundingClientRect().width + kartAraligi),
-    behavior: 'smooth',
-  })
+  gorunum.scrollTo({ left: yeniAdim * (kart.getBoundingClientRect().width + kartAraligi), behavior: 'smooth' })
 }
 
+function onerilenKaydirmayiEslestir() {
+  const gorunum = onerilenKaydirmaAlani.value
+  const kart = gorunum?.querySelector('.urun-oneri-karti') as HTMLElement | null
+  const sira = gorunum?.querySelector('.urun-oneri-kart-sirasi') as HTMLElement | null
+  if (!gorunum || !kart || !sira) return
+  const aralik = Number.parseFloat(window.getComputedStyle(sira).columnGap) || 0
+  const adim = kart.getBoundingClientRect().width + aralik
+  if (adim > 0) onerilenKaydirmaAdimi.value = Math.max(0, Math.min(onerilenSonAdim.value, Math.round(gorunum.scrollLeft / adim)))
+}
 function onerilenSeridiAdimlariniGuncelle() {
   const gorunum = onerilenKaydirmaAlani.value
   const kart = gorunum?.querySelector('.urun-oneri-karti') as HTMLElement | null
@@ -547,20 +347,17 @@ function onerilenSeridiAdimlariniGuncelle() {
     Math.floor((gorunum.clientWidth + kartAraligi) / kartAdimi)
   )
   const sonAdim = Math.max(0, onerilenUrunler.length - gorunenKartSayisi)
-  const adimDegisti = onerilenKaydirmaAdimi.value > sonAdim
+  const adimlar = Array.from({ length: sonAdim + 1 }, (_, index) => index)
+  const adimDegisti = onerilenKaydirmaAdimi.value > sonAdim || !adimlar.includes(onerilenKaydirmaAdimi.value)
+  onerilenAdimlari.value = adimlar
   onerilenSonAdim.value = sonAdim
   if (adimDegisti) {
-    onerilenKaydirmaAdimi.value = sonAdim
-    gorunum.scrollTo({
-      left: sonAdim * kartAdimi,
-      behavior: 'smooth',
-    })
+    onerilenKaydirmaAdimi.value = adimlar[adimlar.length - 1] ?? 0
+    gorunum.scrollTo({ left: onerilenKaydirmaAdimi.value * kartAdimi, behavior: 'smooth' })
   }
 }
 
 onMounted(() => {
-  sliderZamanlayicisiniYenile()
-  altSliderZamanlayicisiniYenile()
   yabanCarouselDurumunuGuncelle()
   onerilenSeridiAdimlariniGuncelle()
   window.addEventListener('resize', yabanCarouselDurumunuGuncelle)
@@ -568,8 +365,6 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
-  window.clearInterval(sliderZamanlayicisi)
-  window.clearInterval(altSliderZamanlayicisi)
   window.removeEventListener('resize', yabanCarouselDurumunuGuncelle)
   window.removeEventListener('resize', onerilenSeridiAdimlariniGuncelle)
 })
@@ -577,60 +372,16 @@ onUnmounted(() => {
 
 <template>
   <div>
-    <section class="tanitim-alani" aria-label="Öne çıkan görseller">
-      <div
-        class="urun-slider"
-        role="region"
-        aria-label="Öne çıkan görseller"
-        aria-roledescription="carousel"
-      >
-        <Transition :name="sliderGecisYonu">
-          <img
-            :key="sliderGorselleri[aktifSlaytIndeksi]?.src"
-            class="slider-gorseli"
-            :src="sliderGorselleri[aktifSlaytIndeksi]?.src"
-            :alt="sliderGorselleri[aktifSlaytIndeksi]?.alt"
-          />
-        </Transition>
-        <button
-          type="button"
-          class="slider-ok slider-geri"
-          :class="{ 'is-selected': sonTiklananOk === 'sol' }"
-          aria-label="Önceki slayt"
-          @click="oncekiSlayt"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M15 2 5 12l10 10" />
-          </svg>
-        </button>
-        <button
-          type="button"
-          class="slider-ok slider-ileri"
-          :class="{ 'is-selected': sonTiklananOk === 'sag' }"
-          aria-label="Sonraki slayt"
-          @click="sonrakiSlayt"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="m9 2 10 10-10 10" />
-          </svg>
-        </button>
-      </div>
-    </section>
+    <BannerKaruseli v-if="bannerlar?.ust.length" :bannerlar="bannerlar.ust" baslik="Öne çıkan görseller" />
+    <div v-else-if="bannerDurumu === 'error'" class="icerik" role="alert">
+      <p>Öne çıkan bannerlar yüklenemedi.</p>
+      <button type="button" @click="bannerlariYenile()">Tekrar dene</button>
+    </div>
+    <p v-else-if="bannerDurumu === 'pending' || bannerDurumu === 'idle'" class="icerik" role="status">
+      Öne çıkan bannerlar yükleniyor…
+    </p>
 
     <section class="koleksiyon-bolumu" aria-label="Yılbaşı özel koleksiyonu">
-      <div class="slider-noktalari" aria-label="Slayt seçimi">
-        <button
-          v-for="(slayt, index) in sliderGorselleri"
-          :key="slayt.src"
-          type="button"
-          class="slider-noktasi"
-          :class="{ 'is-active': aktifSlaytIndeksi === index }"
-          :aria-label="`${index + 1}. slayt: ${slayt.alt}`"
-          :aria-pressed="aktifSlaytIndeksi === index"
-          @click="slaytSec(index)"
-        />
-      </div>
-
       <div class="koleksiyon-kartlari">
         <button
           v-for="kart in koleksiyonKartlari"
@@ -700,12 +451,12 @@ onUnmounted(() => {
           <button
             v-if="
               koleksiyonCarouselTasiyor &&
+              !yabanCarouselAtStart &&
               seciliKoleksiyonSerisi !== 'Shea & Kestane'
             "
             type="button"
-            class="yaban-kaydirma-dugmesi"
+            class="yaban-kaydirma-dugmesi yaban-kaydirma-geri"
             aria-label="Önceki ürünler"
-            :disabled="yabanCarouselAtStart"
             @click="yabanCarouselKaydir(-1)"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -716,6 +467,9 @@ onUnmounted(() => {
             ref="yabanCarouselViewport"
             class="yaban-kaydirma-gorunumu"
             @scroll="yabanCarouselDurumunuGuncelle"
+            @scrollend="yabanCarouselElleKaydir"
+            @wheel.passive="yabanCarouselElleKaydir"
+            @pointerdown="yabanCarouselElleKaydir"
           >
             <div ref="yabanCarouselTrack" class="yaban-kart-sirasi">
               <article class="yaban-urun-karti yaban-kapak-karti">
@@ -724,112 +478,26 @@ onUnmounted(() => {
                   :alt="`${seciliKoleksiyonSerisi} koleksiyon kapağı`"
                 />
               </article>
-              <article
+              <UrunKarti
                 v-for="urun in seciliKoleksiyonUrunleri"
                 :key="urun.id"
                 class="yaban-urun-karti"
-              >
-                <div class="yaban-urun-gorsel-kirpma">
-                  <img :src="urun.gorsel" :alt="urun.ad" />
-                  <span
-                    v-if="seciliKoleksiyonSerisi === 'Shea & Kestane'"
-                    class="yaban-yeni-etiketi"
-                    :class="{
-                      'is-yaban-yeni-dudak':
-                        urun.id === 'shea-kestane-dudak-balsami-4-8g',
-                    }"
-                  >
-                    YENİ
-                  </span>
-                  <button
-                    type="button"
-                    class="yaban-favori-dugmesi"
-                    :class="{
-                      'is-favorite': koleksiyonFavorileri.includes(urun.id),
-                    }"
-                    :aria-label="
-                      koleksiyonFavorileri.includes(urun.id)
-                        ? `${urun.ad} favorilerden çıkar`
-                        : `${urun.ad} favorilere ekle`
-                    "
-                    :aria-pressed="koleksiyonFavorileri.includes(urun.id)"
-                    @click="koleksiyonUrununuFavorile(urun)"
-                  >
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path
-                        d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.8 4.8 0 0 1 12 6.5a4.8 4.8 0 0 1 8.8 2.3Z"
-                      />
-                    </svg>
-                  </button>
-                </div>
-                <div class="yaban-urun-detaylari">
-                  <p class="yaban-urun-basligi">
-                    {{ urun.kartAdi ?? urun.ad }}
-                  </p>
-                  <div class="yaban-urun-alt-bilgileri">
-                    <div
-                      v-if="typeof urun.puan === 'number'"
-                      class="yaban-urun-puani"
-                      :aria-label="`${urun.puan.toFixed(1)} üzerinden ${urun.puanSayisi} değerlendirme`"
-                    >
-                      <span class="yaban-puan-yildizlari" aria-hidden="true">
-                        <span v-for="yildiz in 5" :key="yildiz">
-                          {{ yildiz <= urun.puan ? '★' : '☆' }}
-                        </span>
-                      </span>
-                      <span>{{ urun.puan.toFixed(1) }} ({{ urun.puanSayisi }})</span>
-                    </div>
-                    <p class="yaban-urun-olcusu">{{ urun.hacim }}</p>
-                    <div class="yaban-fiyat-bloku">
-                      <p class="yaban-urun-fiyati">
-                        {{ fiyatGoster(urunBirimFiyati(urun, 1)) }} TL
-                      </p>
-                    </div>
-                  </div>
-                  <div class="yaban-alt-siparis">
-                    <div class="yaban-alt-siparis-yazilari">
-                      <p
-                        v-if="
-                          seciliKoleksiyonSerisi !== 'Shea & Kestane' ||
-                          urun.id !== 'shea-kestane-el-balsami-30ml'
-                        "
-                        class="yaban-iki-adet-fiyati"
-                      >
-                        2 ve üzeri
-                        {{ fiyatGosterYerel(urunBirimFiyati(urun, 2)) }} TL
-                      </p>
-                      <p class="yaban-indirim-seridi">
-                        {{
-                          urun.promosyonMetni ||
-                          '2 adet ve üzeri %30 indirim!'
-                        }}
-                      </p>
-                    </div>
-                    <button
-                      v-if="
-                        seciliKoleksiyonSerisi === 'Shea & Kestane' ||
-                        koleksiyonCarouselTasiyor
-                      "
-                      type="button"
-                      class="yaban-sepete-ekle"
-                      aria-label="Sepete Ekle"
-                      title="Sepete Ekle"
-                      :disabled="sepeteEklemeDevreDisi(urun)"
-                      @click="sepeteEkle(urun, 1)"
-                    >
-                      <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M5 8h14l1 13H4L5 8Z" />
-                        <path d="M9 8V6a3 3 0 0 1 6 0v2" />
-                      </svg>
-                    </button>
-                  </div>
-                </div>
-              </article>
+                :urun="{ ...urunKartiBilgisi(urun), yeni: seciliKoleksiyonSerisi === 'Shea & Kestane' }"
+                koleksiyon-ozel
+                :seri-goster="seciliKoleksiyonSerisi === 'Yaban Mersini Ormanı'"
+                koleksiyon-etiketi="YILBAŞI ÖZEL KOLEKSİYONU"
+                :favoride="favoriler.favoriIdleri.has(String(urun.id))"
+                favori-goster
+                :yeni-etiketi-goster="seciliKoleksiyonSerisi === 'Shea & Kestane'"
+                baslik-etiketi="h3"
+                @favori-degistir="koleksiyonUrununuFavorile"
+                @sepete-ekle="sepetStore.sepeteEkle"
+              />
             </div>
           </div>
           <button
             type="button"
-            class="yaban-kaydirma-dugmesi"
+            class="yaban-kaydirma-dugmesi yaban-kaydirma-ileri"
             aria-label="Sonraki ürünler"
             :disabled="yabanCarouselAtEnd"
             @click="yabanCarouselKaydir(1)"
@@ -847,10 +515,10 @@ onUnmounted(() => {
         <h2 id="urun-oneri-basligi">Sepete Eklediklerin ve Beğenebileceklerin</h2>
         <div class="urun-oneri-kaydirma-alani">
           <button
-            v-if="onerilenKaydirmaAdimi > 0"
             type="button"
             class="urun-oneri-ok urun-oneri-geri"
             :class="{ 'is-selected': onerilenSonTiklananOk === 'sol' }"
+            :disabled="onerilenKaydirmaAdimi <= 0"
             aria-label="Önceki önerilen ürünler"
             @click="onerilenSeridiKaydir(-1)"
           >
@@ -858,76 +526,28 @@ onUnmounted(() => {
               <path d="m15 4-8 8 8 8" />
             </svg>
           </button>
-          <div ref="onerilenKaydirmaAlani" class="urun-oneri-gorunumu">
+          <div ref="onerilenKaydirmaAlani" class="urun-oneri-gorunumu" @scroll="onerilenKaydirmayiEslestir">
             <div class="urun-oneri-kart-sirasi">
-              <article
+              <UrunKarti
                 v-for="urun in onerilenUrunler"
                 :key="urun.id"
                 class="urun-oneri-karti"
-              >
-                <img class="urun-oneri-gorseli" :src="urun.gorsel" :alt="urun.ad" />
-                <div class="urun-oneri-detaylari">
-                  <p class="urun-oneri-urun-adi">
-                    {{ urun.ad }}
-                  </p>
-                  <div class="urun-oneri-bilgileri">
-                    <p class="urun-oneri-olcusu">{{ urun.hacim }}</p>
-                    <div
-                      class="urun-oneri-puani"
-                      tabindex="0"
-                      :aria-label="`${(urun.puan ?? 0).toFixed(1)} puan, ${urun.puanSayisi ?? 0} yorum`"
-                    >
-                      <span class="urun-oneri-yildizlar" aria-hidden="true">
-                        <span
-                          v-for="yildiz in 5"
-                          :key="yildiz"
-                          class="urun-oneri-yildiz"
-                          :style="{
-                            '--yildiz-dolulugu': `${Math.max(0, Math.min(1, (urun.puan ?? 0) - yildiz + 1)) * 100}%`,
-                          }"
-                        >★</span>
-                      </span>
-                      <span>{{ (urun.puan ?? 0).toFixed(1) }} ({{ urun.puanSayisi ?? 0 }})</span>
-                    </div>
-                    <div class="urun-oneri-alt-siparis">
-                      <p class="urun-oneri-normal-fiyat">
-                        {{ fiyatGoster(urunBirimFiyati(urun, 1)) }} TL
-                      </p>
-                      <div class="urun-oneri-siparis-satiri">
-                        <div class="urun-oneri-kampanya-bilgileri">
-                          <p class="urun-oneri-iki-adet-fiyati">
-                            2 ve üzeri
-                            {{ fiyatGoster(urunBirimFiyati(urun, 2)) }} TL
-                          </p>
-                          <p class="urun-oneri-indirim-seridi">
-                            2 adet ve üzeri %20 indirim!
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          class="yaban-sepete-ekle urun-oneri-sepete-ekle"
-                          :aria-label="`${urun.ad} ürününü sepete ekle`"
-                          title="Sepete Ekle"
-                          :disabled="sepeteEklemeDevreDisi(urun)"
-                          @click="sepeteEkle(urun, 1)"
-                        >
-                          <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M5 8h14l1 13H4L5 8Z" />
-                            <path d="M9 8V6a3 3 0 0 1 6 0v2" />
-                          </svg>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </article>
+                :urun="urunKartiBilgisi(urun)"
+                baslik-etiketi="h3"
+                :seri-goster="false"
+                :puan-goster="urun.urunKodu !== '34244'"
+                favori-goster
+                :favoride="favoriler.favoriIdleri.has(String(urun.id))"
+                @favori-degistir="favoriler.favoriyiDegistir"
+                @sepete-ekle="sepetStore.sepeteEkle"
+              />
             </div>
           </div>
           <button
-            v-if="onerilenKaydirmaAdimi < onerilenSonAdim"
             type="button"
             class="urun-oneri-ok urun-oneri-ileri"
             :class="{ 'is-selected': onerilenSonTiklananOk === 'sag' }"
+            :disabled="onerilenKaydirmaAdimi >= onerilenSonAdim"
             aria-label="Sonraki önerilen ürünler"
             @click="onerilenSeridiKaydir(1)"
           >
@@ -942,23 +562,19 @@ onUnmounted(() => {
     <section class="kampanyalar-bolumu" aria-labelledby="kampanyalar-basligi">
       <div class="kampanyalar-icerigi">
         <h2 id="kampanyalar-basligi">KAMPANYALAR</h2>
-        <p class="kampanyalar-tumunu-gor">Tümünü Gör</p>
-        <div class="kampanyalar-gorselleri">
-          <div class="kampanya-gorsel-cercevesi">
-            <img
-              class="kampanyalar-gorseli"
-              :src="'/images/kampanyalar/senin-favorin-hangisi.png'"
-              alt="Senin Favorin Hangisi?"
-            />
-          </div>
-          <div class="kampanya-gorsel-cercevesi">
-            <img
-              class="kampanyalar-gorseli"
-              :src="'/images/kampanyalar/avantajli-setler.png'"
-              alt="Orijinal boy ve tanışma setlerinde avantajlı fiyatlar"
-            />
-          </div>
+        <NuxtLink class="kampanyalar-tumunu-gor" to="/kampanyalar">Tümünü Gör</NuxtLink>
+        <p v-if="kampanyaDurumu === 'pending' || kampanyaDurumu === 'idle'" role="status">Kampanyalar yükleniyor…</p>
+        <div v-else-if="kampanyaDurumu === 'error'" role="alert">
+          <p>Kampanyalar yüklenemedi.</p>
+          <button type="button" @click="kampanyalariYenile()">Tekrar dene</button>
         </div>
+        <div v-else-if="anaSayfaKampanyalari.length" class="kampanyalar-gorselleri">
+          <NuxtLink v-for="kampanya in anaSayfaKampanyalari" :key="kampanya.slug" :to="'/kampanyalar/' + kampanya.slug"
+            class="kampanya-gorsel-cercevesi">
+            <img class="kampanyalar-gorseli" :src="kampanya.gorsel.src" :alt="kampanya.gorsel.alt" loading="lazy">
+          </NuxtLink>
+        </div>
+        <p v-else>Gösterilecek kampanya yok.</p>
       </div>
     </section>
 
@@ -1003,59 +619,7 @@ onUnmounted(() => {
       </div>
     </section>
 
-    <section class="alt-slider-bolumu" aria-label="Kampanya bannerları">
-      <div class="alt-slider-icerigi">
-        <div
-          class="alt-slider"
-          role="region"
-          aria-roledescription="carousel"
-          aria-label="Kampanya bannerları"
-        >
-          <Transition :name="altSliderGecisYonu">
-            <img
-              :key="altSliderGorselleri[aktifAltSlaytIndeksi]?.src"
-              class="alt-slider-gorseli"
-              :src="altSliderGorselleri[aktifAltSlaytIndeksi]?.src"
-              :alt="altSliderGorselleri[aktifAltSlaytIndeksi]?.alt"
-            />
-          </Transition>
-          <button
-            type="button"
-            class="alt-slider-ok alt-slider-geri"
-            :class="{ 'is-selected': sonTiklananAltOk === 'sol' }"
-            aria-label="Önceki banner"
-            @click="oncekiAltSlayt"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M15 2 5 12l10 10" />
-            </svg>
-          </button>
-          <button
-            type="button"
-            class="alt-slider-ok alt-slider-ileri"
-            :class="{ 'is-selected': sonTiklananAltOk === 'sag' }"
-            aria-label="Sonraki banner"
-            @click="sonrakiAltSlayt"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="m9 2 10 10-10 10" />
-            </svg>
-          </button>
-        </div>
-        <div class="alt-slider-noktalari" aria-label="Banner seçimi">
-          <button
-            v-for="(slayt, index) in altSliderGorselleri"
-            :key="slayt.src"
-            type="button"
-            class="alt-slider-noktasi"
-            :class="{ 'is-active': aktifAltSlaytIndeksi === index }"
-            :aria-label="`${index + 1}. banner`"
-            :aria-pressed="aktifAltSlaytIndeksi === index"
-            @click="altSlaytSec(index)"
-          />
-        </div>
-      </div>
-    </section>
+    <BannerKaruseli v-if="bannerlar?.alt.length" :bannerlar="bannerlar.alt" baslik="Kampanya bannerları" alt />
 
     <section class="markamiz-bolumu" aria-labelledby="markamiz-basligi">
       <h2 id="markamiz-basligi">MARKAMIZ</h2>
@@ -1088,7 +652,7 @@ onUnmounted(() => {
           class="markamiz-tanitim-karti"
         >
           <div class="markamiz-tanitim-metin">
-            <h3>{{ kart.baslik }}</h3>
+            <h3><NuxtLink :to="kart.yol">{{ kart.baslik }}</NuxtLink></h3>
             <p>
               {{ kart.metinOnce }}<strong>{{ kart.metinKalin }}</strong
               >{{ kart.metinSonra }}
@@ -1145,20 +709,7 @@ onUnmounted(() => {
           <span class="avantaj-seridi-metni">{{ oge.metin }}</span>
         </div>
       </div>
-
-      <div class="product-grid">
-        <article v-for="product in products" :key="product.id" class="product-card">
-          <img
-            :src="product.imageUrl"
-            :alt="product.name || `Ürün ${product.code}`"
-            loading="lazy"
-          />
-          <h3>{{ product.name || `Ürün #${product.code}` }}</h3>
-          <p v-if="product.price !== null">
-            {{ product.price.toLocaleString('tr-TR', { minimumFractionDigits: 2 }) }} TL
-          </p>
-        </article>
-      </div>
     </section>
+
   </div>
 </template>
