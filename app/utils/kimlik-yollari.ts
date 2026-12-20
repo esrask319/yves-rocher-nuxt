@@ -1,0 +1,5 @@
+export function kimlikDevamYolu(deger: unknown): string | undefined {
+  if (typeof deger !== 'string') return
+  if (['odeme', 'favorilerim', 'yorumlarim', 'AdventCalendar'].includes(deger)) return '/' + deger
+  if (/^\/urun\/[A-Za-z0-9_-]{1,64}$/.test(deger)) return deger
+}
