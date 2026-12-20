@@ -1,12 +1,24 @@
-<script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+<script setup lang="ts">
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch, type ComponentPublicInstance } from 'vue'
+import DegerlendirmeFormu from '~/components/molecules/DegerlendirmeFormu.vue'
 import KesifVeAvantajlar from '~/components/organisms/KesifVeAvantajlar.vue'
 import UrunKarti from '~/components/molecules/UrunKarti.vue'
+import { useDegerlendirmeler } from '~/composables/useDegerlendirmeler'
+import { useArayuzStore } from '~/stores/arayuz'
+import { useFavorilerStore } from '~/stores/favoriler'
+import { useKimlikStore } from '~/stores/kimlik'
+import { useSepetStore } from '~/stores/sepet'
+import type { DegerlendirmeFormu as YorumBilgileri } from '~/types/hesap-verileri'
+import gorseller from '~/data/advent-galeri.json'
 
 const props = defineProps({
   favoride: { type: Boolean, default: undefined },
 })
-const emit = defineEmits(['sepete-ekle', 'favori-degistir'])
+const emit = defineEmits<{ 'favori-degistir': [urun: typeof urun, secili: boolean] }>()
+const sepetStore = useSepetStore()
+const favoriler = useFavorilerStore()
+const arayuz = useArayuzStore()
+const kimlik = useKimlikStore()
 
 const siteAdresi = 'https://www.yvesrocher.com.tr'
 const sayfaKoku = import.meta.env.BASE_URL
@@ -122,25 +134,6 @@ const oneriGruplari = [
   }
 ]
 
-const gorseller = [
-  {
-    src: 'https://medias.yvesrocher.com.tr/medias/18722-01-11112026.jpg?context=bWFzdGVyfGltYWdlc3w1MTg3MzJ8aW1hZ2UvanBlZ3xzeXNfbWFzdGVyL2ltYWdlcy9oYjMvaDE4LzEwNDI1NjYyNDA2Njg2LzE4NzIyXzAxXzExMTEyMDI2LmpwZ3w2OGQ2NGVhYWQ1OTI1ZWJhMDFlODliNzMyZWNkZmM4NWFjOWQzMTMyNTNlZmMzZjUwMjcwODU3MjRiYWJlMmVi&twic=v1/resize=1038/background=white',
-    alt: 'Yılbaşı Advent Calendar seti ön görünüm',
-  },
-  {
-    src: 'https://medias.yvesrocher.com.tr/medias/18722-02-11112026.jpg?context=bWFzdGVyfGltYWdlc3w2NjgzODV8aW1hZ2UvanBlZ3xzeXNfbWFzdGVyL2ltYWdlcy9oNmEvaDJhLzEwNDI1NjYyOTYzNzQyLzE4NzIyXzAyXzExMTEyMDI2LmpwZ3xmZjk2OTI3OTc5NGZkNzQ4OWZmOGNkYmNlOTkyMjgwZDVlYmM0NGY5Mzk1NGUxNzFmMWY0M2RhOGRhNzNmMWVk&twic=v1/resize=1038/background=white',
-    alt: 'Advent Calendar kutusu ve bakım ürünleri',
-  },
-  {
-    src: 'https://medias.yvesrocher.com.tr/medias/18722-03-11112026.jpg?context=bWFzdGVyfGltYWdlc3w2MjY3MTZ8aW1hZ2UvanBlZ3xzeXNfbWFzdGVyL2ltYWdlcy9oZmUvaDQyLzEwNDI1NjYxODQ5NjMwLzE4NzIyXzAzXzExMTEyMDI2LmpwZ3wxODM5YTA4NmI0NDY4MGYwZGM0YTM2M2M0ZmQ4NWUxM2U2YTU1Y2Q0ZjA1YWJmYjBlMDQ5MGQ2YmMxMmYxN2Vk&twic=v1/resize=1038/background=white',
-    alt: 'Advent Calendar setindeki 24 ürün',
-  },
-  {
-    src: 'https://medias.yvesrocher.com.tr/medias/18722-04-11112026.jpg?context=bWFzdGVyfGltYWdlc3wxMjg5NjYzfGltYWdlL2pwZWd8c3lzX21hc3Rlci9pbWFnZXMvaDBjL2gxNi8xMDQyNTY2MjM3MzkxOC8xODcyMl8wNF8xMTExMjAyNi5qcGd8YjgyNDc1M2Y2ZjI0YzY0NTRmZDgxZWY5ZDhhNzhiODI2NjFlMzNlY2NjYzc3NDRhOTgzMjZlM2ZkZDk3NTVjOQ&twic=v1/resize=1038/background=white',
-    alt: 'Yılbaşı ortamında Advent Calendar seti',
-  },
-]
-
 const fiyat = 7500
 const indirimYuzdesi = 30
 const kampanya = { enAzAdet: 2, birimFiyat: fiyat * (100 - indirimYuzdesi) / 100 }
@@ -240,14 +233,14 @@ const sikcaSorulanlar = [
 ]
 
 const kesifBaglantilari = [
-  { ad: 'YILBAŞI ÖZEL KOLEKSİYONU', yol: '/yilbasi-ozel-koleksiyonu/c/OS' },
-  { ad: 'VÜCUT & BANYO', yol: '/vucut-et-banyo/c/40000' },
-  { ad: 'SAÇ', yol: '/sac/c/50000' },
-  { ad: 'MAKYAJ', yol: '/makyaj/c/20000' },
-  { ad: 'CİLT BAKIMI', yol: '/cilt-bakimi/c/10000' },
-  { ad: 'SİZE ÖZEL HEDİYE ÖNERİLERİ', yol: '/size-ozel-hediye-onerileri/c/60000' },
-  { ad: 'PARFÜM', yol: '/parfum/c/30000' },
-  { ad: 'ERKEK', yol: '/erkek/c/37000' },
+  { ad: 'YILBAŞI ÖZEL KOLEKSİYONU', yol: '/yilbasi-ozel-koleksiyonu' },
+  { ad: 'VÜCUT & BANYO', yol: '/kategori/vucut-banyo' },
+  { ad: 'SAÇ', yol: '/kategori/sac' },
+  { ad: 'MAKYAJ', yol: '/kategori/makyaj' },
+  { ad: 'CİLT BAKIMI', yol: '/kategori/cilt-bakimi' },
+  { ad: 'SİZE ÖZEL HEDİYE ÖNERİLERİ', yol: '/HediyeOnerileri' },
+  { ad: 'PARFÜM', yol: '/kategori/parfum' },
+  { ad: 'ERKEK', yol: '/kategori/erkek' },
 ]
 
 const sonucGorseli = ref(
@@ -259,7 +252,7 @@ const sonucDegerleri = [
     ad: 'Sürpriz Ürün',
   },
   {
-    adet: icerikGruplari.find((grup) => grup.ad === 'Yılbaşı Koleksiyonu').urunler.length,
+    adet: icerikGruplari.find((grup) => grup.ad === 'Yılbaşı Koleksiyonu')?.urunler.length ?? 0,
     ad: 'Yılbaşı koleksiyon ürünü',
   },
 ]
@@ -290,14 +283,14 @@ const yorumTarihBicimi = new Intl.DateTimeFormat('en-GB', {
   year: '2-digit',
 })
 const etkinGorsel = ref(0)
-const oneriAlanlari = {}
-const oneriOkDurumu = ref({})
-const yuklenmeyenGorseller = ref(new Set())
-const urunAlani = shallowRef(null)
-const galeriAlani = shallowRef(null)
+const oneriAlanlari: Record<string, HTMLElement> = {}
+const oneriOkDurumu = ref<Record<string, { geri: boolean, ileri: boolean }>>({})
+const yuklenmeyenGorseller = ref(new Set<string>())
+const urunAlani = shallowRef<HTMLElement | null>(null)
+const galeriAlani = shallowRef<HTMLElement | null>(null)
 const galeriUst = ref(0)
 const altSepetAcik = ref(false)
-const altSepetCubugu = shallowRef(null)
+const altSepetCubugu = shallowRef<HTMLElement | null>(null)
 const altSepetYuksekligi = ref(0)
 
 watch(altSepetCubugu, (cubuk, _, onCleanup) => {
@@ -313,23 +306,42 @@ watch(altSepetCubugu, (cubuk, _, onCleanup) => {
   gozlemci.observe(cubuk)
   onCleanup(() => gozlemci.disconnect())
 }, { flush: 'post' })
-const yerelFavori = ref(false)
-const favori = computed(() => props.favoride ?? yerelFavori.value)
+const favori = computed(() => props.favoride ?? favoriler.favoriIdleri.has(urun.id))
 
+const { yorumlar: hesapYorumlari, yukleniyor, gonderiliyor, listeHatasi, islemHatasi, kullanilabilir, kaydet } = useDegerlendirmeler()
+const mevcutYorum = computed(() => hesapYorumlari.value.find(yorum => yorum.urunId === urun.id))
 const yorumFormuAcik = ref(false)
-const yorumPuani = ref('')
-const yorumMetni = ref('')
-const yorumAlani = shallowRef(null)
-const yorumListesi = shallowRef(null)
+const yorumKaydedildi = ref(false)
+const yorumAlani = shallowRef<HTMLElement | null>(null)
 const puanFiltresi = ref(0)
 const puanSecenekleri = [5, 4, 3, 2, 1]
-const siralamaMenusu = shallowRef(null)
-const siralamaDugmesi = shallowRef(null)
+const siralamaMenusu = shallowRef<HTMLDetailsElement | null>(null)
+const siralamaDugmesi = shallowRef<HTMLElement | null>(null)
+type YorumOyu = 'evet' | 'hayir'
+
+interface KatalogYorumu {
+  id: number
+  puan: number
+  tarih: number
+  baslik?: string
+  metin: string
+  oylar: Record<YorumOyu, number>
+  oy: YorumOyu | null
+  medya?: string[]
+  dogrulanmis?: boolean
+}
+
+interface YorumSiralamasi {
+  ad: string
+  karsilastir?: (a: KatalogYorumu, b: KatalogYorumu) => number
+  filtre?: (yorum: KatalogYorumu) => boolean
+}
+
 const oySecenekleri = [
   { deger: 'evet', ad: 'Evet' },
   { deger: 'hayir', ad: 'Hayır' },
-]
-const siralamaSecenekleri = [
+] as const
+const siralamaSecenekleri: YorumSiralamasi[] = [
   { ad: 'En yeniden en eskiye' },
   { ad: 'En eskiden en yeniye', karsilastir: (a, b) => yeniYorumOnce(b, a) },
   {
@@ -342,7 +354,7 @@ const siralamaSecenekleri = [
   { ad: 'En düşükten en yükseğe', karsilastir: (a, b) => a.puan - b.puan || yeniYorumOnce(a, b) },
 ]
 const yorumSirasi = shallowRef(siralamaSecenekleri[0])
-const yorumlar = ref([
+const yorumlar = ref<KatalogYorumu[]>([
   {
     id: 1,
     puan: 2,
@@ -381,26 +393,27 @@ const gorunenYorumlar = computed(() => {
     .sort(karsilastir)
 })
 
-let ustMenu
-let kisaMenuParcalari
-let kargoBandi
+let ustMenu: HTMLElement | undefined
+let kisaMenuParcalari: ReturnType<typeof kisaMenuParcalariniBul>
+let kargoBandi: Element | undefined
 let oncekiKaydirmaY = 0
-let altBilgiImzasi
-let altBilgiCizgisi
-let masaustuYerlesimi
-let boyutGozlemcisi
-let kaydirmaKaresi = null
+let altBilgiImzasi: Element | undefined
+let altBilgiCizgisi: Element | undefined
+let masaustuYerlesimi: MediaQueryList | undefined
+let boyutGozlemcisi: ResizeObserver | undefined
+let kaydirmaKaresi: number | null = null
 
 function kaydirmaDurumunuGuncelle() {
   kaydirmaKaresi = null
   kisaMenuKonumunuOlc()
+  if (!urunAlani.value || !galeriAlani.value) return
   const { top, bottom } = urunAlani.value.getBoundingClientRect()
   const galeriBoyu = galeriAlani.value.getBoundingClientRect().height
   const ustMenuAlti = Math.max(0, ustMenu?.getBoundingClientRect().bottom ?? 0)
 
   // Galeri uzun olduğunda alt kontroller ekranın altına kadar kayabilir.
   galeriUst.value = Math.min(ustMenuAlti, window.innerHeight - galeriBoyu)
-  const sepetEsigi = masaustuYerlesimi.matches
+  const sepetEsigi = masaustuYerlesimi?.matches
     ? galeriUst.value + galeriBoyu
     : window.innerHeight
 
@@ -413,7 +426,12 @@ function kaydirmaGuncellemesiniPlanla() {
   }
 }
 
-function oneriOklariniGuncelle(id) {
+function oneriAlaniniAyarla(id: string, alan: Element | ComponentPublicInstance | null) {
+  if (alan instanceof HTMLElement) oneriAlanlari[id] = alan
+  else delete oneriAlanlari[id]
+}
+
+function oneriOklariniGuncelle(id: string) {
   const alan = oneriAlanlari[id]
   if (!alan) return
   oneriOkDurumu.value[id] = {
@@ -422,10 +440,10 @@ function oneriOklariniGuncelle(id) {
   }
 }
 
-function onerileriKaydir(id, yon) {
+function onerileriKaydir(id: string, yon: number) {
   const alan = oneriAlanlari[id]
-  const kart = alan?.firstElementChild
-  if (!kart) return
+  if (!alan?.firstElementChild) return
+  const kart = alan.firstElementChild
 
   const aralik = parseFloat(getComputedStyle(alan).columnGap)
   const adim = kart.getBoundingClientRect().width + aralik
@@ -438,8 +456,8 @@ function onerileriKaydir(id, yon) {
 function kisaMenuParcalariniBul() {
   if (!ustMenu) return
 
-  const arama = ustMenu.querySelector('input[type="search"], input[placeholder^="Ara" i]')
-  const dugme = [...ustMenu.querySelectorAll('button, a, [role="button"]')].find((eleman) =>
+  const arama = ustMenu.querySelector<HTMLElement>('input[type="search"], input[placeholder^="Ara" i]')
+  const dugme = [...ustMenu.querySelectorAll<HTMLElement>('button, a, [role="button"]')].find((eleman) =>
     eleman.offsetWidth > 0 &&
     [eleman.textContent, eleman.getAttribute('aria-label')].some((metin) =>
       metin?.trim().toLocaleLowerCase('tr') === 'menü',
@@ -451,11 +469,11 @@ function kisaMenuParcalariniBul() {
   while (satir.parentElement && !satir.parentElement.contains(arama)) {
     satir = satir.parentElement
   }
-  if (satir === dugme || satir.contains(arama)) return
+  if (satir === dugme || satir.contains(arama) || !satir.parentElement) return
 
   const ortakKapsayici = satir.parentElement
-  let aramaKutusu
-  for (let alan = arama; alan.parentElement !== ortakKapsayici; alan = alan.parentElement) {
+  let aramaKutusu: HTMLElement | undefined
+  for (let alan = arama; alan.parentElement && alan.parentElement !== ortakKapsayici; alan = alan.parentElement) {
     const kapsayici = alan.parentElement
     const stil = getComputedStyle(kapsayici)
     const yatay = /grid/.test(stil.display)
@@ -465,8 +483,8 @@ function kisaMenuParcalariniBul() {
   }
   if (!aramaKutusu) return
 
-  const gizlenecekler = []
-  for (let eleman = dugme; eleman !== satir; eleman = eleman.parentElement) {
+  const gizlenecekler: Element[] = []
+  for (let eleman = dugme; eleman !== satir && eleman.parentElement; eleman = eleman.parentElement) {
     gizlenecekler.push(...[...eleman.parentElement.children].filter((kardes) => {
       const stil = getComputedStyle(kardes)
       return kardes !== eleman &&
@@ -484,7 +502,7 @@ function kisaMenuParcalariniBul() {
 }
 
 function kisaMenuKonumunuOlc() {
-  if (!kisaMenuParcalari || !ustMenu.classList.contains('advent-ust-menu-kisa')) return
+  if (!kisaMenuParcalari || !ustMenu?.classList.contains('advent-ust-menu-kisa')) return
 
   const { aramaKutusu, dugme, satir } = kisaMenuParcalari
   const dugmeGenisligi = Math.ceil(dugme.getBoundingClientRect().width)
@@ -505,13 +523,13 @@ function kisaMenuKonumunuOlc() {
 
 function kargoBandiniBul() {
   if (!ustMenu) return
-  const metin = (eleman) => eleman.textContent.replace(/\s+/g, ' ').trim().toLocaleUpperCase('tr')
+  const metin = (eleman: Element) => (eleman.textContent ?? '').replace(/\s+/g, ' ').trim().toLocaleUpperCase('tr')
   const adaylar = [...ustMenu.querySelectorAll('div, p, span, aside, section, a')]
   let bant = adaylar.findLast((eleman) =>
     /^1[. ]?500\s*TL\s*VE\s*ÜZERİ\s*ALIŞVERİŞLERDE\s*ÜCRETSİZ\s*KARGO!?$/.test(metin(eleman)),
   )
   if (!bant) return
-  while (bant.parentElement !== ustMenu && metin(bant.parentElement) === metin(bant)) {
+  while (bant.parentElement && bant.parentElement !== ustMenu && metin(bant.parentElement) === metin(bant)) {
     bant = bant.parentElement
   }
   bant.classList.add('advent-ust-menu-kargo')
@@ -527,14 +545,14 @@ function sayfaKaydirildi() {
   kaydirmaGuncellemesiniPlanla()
 }
 
-function altBilgiyiDuzenle(uygulama, urunBolumu) {
+function altBilgiyiDuzenle(uygulama: Element | Document, urunBolumu: HTMLElement) {
   const metinler = [...uygulama.querySelectorAll('p, span, strong, h2, h3, h4, h5, h6, div')]
     .filter((eleman) =>
       !eleman.contains(urunBolumu) &&
       (urunBolumu.compareDocumentPosition(eleman) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
     )
-  const metniBul = (aranan) => metinler.findLast((eleman) =>
-    eleman.textContent.normalize('NFD')
+  const metniBul = (aranan: string) => metinler.findLast((eleman) =>
+    (eleman.textContent ?? '').normalize('NFD')
       .replace(/\p{Diacritic}/gu, '')
       .replaceAll('ı', 'i')
       .replace(/\s*®\s*$/, '')
@@ -546,7 +564,7 @@ function altBilgiyiDuzenle(uygulama, urunBolumu) {
   if (!altBilgiImzasi) return
   altBilgiImzasi.classList.add('advent-alt-bilgi-imza')
 
-  let satir = metniBul('takipte kalin')
+  let satir: Element | null | undefined = metniBul('takipte kalin')
   while (satir && satir !== uygulama && !satir.contains(altBilgiImzasi)) {
     const onceki = satir.previousElementSibling
     if (parseFloat(getComputedStyle(satir).borderTopWidth) > 0) {
@@ -565,8 +583,9 @@ function altBilgiyiDuzenle(uygulama, urunBolumu) {
 
 onMounted(() => {
   const alan = urunAlani.value
+  if (!alan) return
   const uygulama = alan.closest('#app') ?? document
-  const menuAdaylari = uygulama.querySelectorAll(
+  const menuAdaylari = uygulama.querySelectorAll<HTMLElement>(
     '[data-site-header], #site-header, .site-header, .main-header, .ust-bolum, header, [role="banner"]',
   )
   ustMenu = [...menuAdaylari].find((menu) =>
@@ -593,7 +612,7 @@ onMounted(() => {
       for (const grup of oneriGruplari) oneriOklariniGuncelle(grup.id)
     })
     boyutGozlemcisi.observe(alan)
-    boyutGozlemcisi.observe(galeriAlani.value)
+    if (galeriAlani.value) boyutGozlemcisi.observe(galeriAlani.value)
     if (ustMenu) boyutGozlemcisi.observe(ustMenu)
     for (const alan of Object.values(oneriAlanlari)) boyutGozlemcisi.observe(alan)
   }
@@ -614,7 +633,7 @@ onBeforeUnmount(() => {
     aramaKutusu.classList.remove('advent-ust-menu-arama')
     for (const eleman of gizlenecekler) eleman.classList.remove('advent-ust-menu-kisa-gizli')
     for (const ad of ['ara-boslugu', 'sol', 'ust']) {
-      ustMenu.style.removeProperty('--advent-ust-menu-' + ad)
+      ustMenu?.style.removeProperty('--advent-ust-menu-' + ad)
     }
   }
   altBilgiImzasi?.classList.remove('advent-alt-bilgi-imza')
@@ -623,31 +642,31 @@ onBeforeUnmount(() => {
   if (kaydirmaKaresi !== null) window.cancelAnimationFrame(kaydirmaKaresi)
 })
 
-function gorselSec(index) {
+function gorselSec(index: number) {
   if (index >= 0 && index < gorseller.length) etkinGorsel.value = index
 }
 
 function favoriyiDegistir() {
   const secildi = !favori.value
-  yerelFavori.value = secildi
+  if (props.favoride == null) void favoriler.favoriyiDegistir(urun, '/AdventCalendar')
   emit('favori-degistir', urun, secildi)
 }
 
-function yeniYorumOnce(a, b) {
+function yeniYorumOnce(a: KatalogYorumu, b: KatalogYorumu) {
   return b.tarih - a.tarih || b.id - a.id
 }
 
-function yorumOyAdedi(yorum, oy) {
+function yorumOyAdedi(yorum: KatalogYorumu, oy: YorumOyu) {
   return yorum.oylar[oy] + Number(yorum.oy === oy)
 }
 
-function yorumOyla(yorum, oy) {
+function yorumOyla(yorum: KatalogYorumu, oy: YorumOyu) {
   yorum.oy = yorum.oy === oy ? null : oy
 }
 
-function siralamaDisinaTikla(event) {
+function siralamaDisinaTikla(event: MouseEvent) {
   const menu = siralamaMenusu.value
-  if (menu?.open && !menu.contains(event.target)) menu.open = false
+  if (menu?.open && event.target instanceof Node && !menu.contains(event.target)) menu.open = false
 }
 
 function siralamayiKapat() {
@@ -657,37 +676,20 @@ function siralamayiKapat() {
   siralamaDugmesi.value?.focus({ preventScroll: true })
 }
 
-function yorumSirasiSec(secenek) {
+function yorumSirasiSec(secenek: YorumSiralamasi) {
   yorumSirasi.value = secenek
   siralamayiKapat()
 }
 
 async function yorumAlaniAc() {
+  if (!kimlik.oturumAcik) return navigateTo('/giris?devam=AdventCalendar')
   yorumFormuAcik.value = true
   await nextTick()
   yorumAlani.value?.focus()
 }
 
-async function yorumEkle() {
-  const puan = Number(yorumPuani.value)
-  const metin = yorumMetni.value.trim()
-  if (!metin || !Number.isInteger(puan) || puan < 1 || puan > 5) return
-
-  yorumlar.value.unshift({
-    id: yorumAdedi.value + 1,
-    puan,
-    metin,
-    tarih: Date.now(),
-    oylar: { evet: 0, hayir: 0 },
-    oy: null,
-  })
-  yorumPuani.value = ''
-  yorumMetni.value = ''
-  puanFiltresi.value = 0
-  yorumSirasi.value = siralamaSecenekleri[0]
-  yorumFormuAcik.value = false
-  await nextTick()
-  yorumListesi.value?.focus()
+async function yorumEkle(bilgiler: YorumBilgileri) {
+  yorumKaydedildi.value = await kaydet(urun.id, urun.ad, bilgiler)
 }
 </script>
 
@@ -771,11 +773,11 @@ async function yorumEkle() {
 
         <div class="advent-bilgiler">
           <nav class="advent-yol" aria-label="Sayfa yolu">
-            <a :href="siteAdresi + '/'" target="_blank" rel="noopener">Anasayfa</a>
+            <NuxtLink to="/">Anasayfa</NuxtLink>
             <span aria-hidden="true">/</span>
-            <a :href="siteAdresi + '/yilbasi-ozel-koleksiyonu/c/OS'" target="_blank" rel="noopener">
+            <NuxtLink to="/yilbasi-ozel-koleksiyonu">
               YILBAŞI ÖZEL KOLEKSİYONU
-            </a>
+            </NuxtLink>
             <span aria-hidden="true">/</span>
             <span aria-current="page">{{ urun.ad }}</span>
           </nav>
@@ -829,7 +831,7 @@ async function yorumEkle() {
             <button
               class="advent-sepet-dugmesi advent-satin-alma-dugmesi"
               type="button"
-              @click="emit('sepete-ekle', urun)"
+              @click="sepetStore.sepeteEkle(urun)"
             >
               <span>Sepete Ekle</span>
               <strong>{{ normalFiyat }}</strong>
@@ -936,33 +938,30 @@ async function yorumEkle() {
             :aria-expanded="yorumFormuAcik"
             @click="yorumAlaniAc"
           >
-            Yorum yazın
+            {{ mevcutYorum ? 'Yorumunu düzenle' : 'Yorum yazın' }}
           </button>
         </header>
 
-        <form
+        <div
           v-show="yorumFormuAcik"
           id="advent-yorum-formu"
           ref="yorumAlani"
           class="advent-yorum-formu"
           tabindex="-1"
-          @submit.prevent="yorumEkle"
         >
-          <label>
-            Puan
-            <select v-model="yorumPuani" required>
-              <option value="" disabled>Puan seç</option>
-              <option v-for="puan in 5" :key="puan" :value="puan">{{ puan }} / 5</option>
-            </select>
-          </label>
-          <label>
-            Yorumun
-            <textarea v-model="yorumMetni" rows="3" maxlength="500" required></textarea>
-          </label>
-          <button type="submit" class="advent-sepet-dugmesi advent-yorum-yaz">
-            Yorumu Kaydet
-          </button>
-        </form>
+          <template v-if="yorumFormuAcik && kimlik.oturumAcik">
+            <p v-if="!kullanilabilir">Değerlendirme kaydetmek için Firestore bağlantısı gerekli.</p>
+            <p v-else-if="yukleniyor" role="status">Değerlendirmen yükleniyor…</p>
+            <p v-else-if="listeHatasi" role="alert">{{ listeHatasi }}</p>
+            <template v-else>
+              <p>Değerlendirmeni hesabından görüntüleyebilir ve düzenleyebilirsin.</p>
+              <DegerlendirmeFormu :mevcut="mevcutYorum" :kaydediliyor="gonderiliyor" @kaydet="yorumEkle" />
+              <p v-if="islemHatasi" role="alert">{{ islemHatasi }}</p>
+              <p v-else-if="yorumKaydedildi" role="status">Değerlendirmen kaydedildi.</p>
+              <NuxtLink to="/yorumlarim">Yorumlarım</NuxtLink>
+            </template>
+          </template>
+        </div>
 
         <div class="advent-yorum-ozeti">
           <div class="advent-yorum-toplam">
@@ -1033,7 +1032,6 @@ async function yorumEkle() {
 
         <ul
           v-if="gorunenYorumlar.length"
-          ref="yorumListesi"
           class="advent-yorumlar"
           tabindex="-1"
           aria-label="Ürün yorumları"
@@ -1123,7 +1121,7 @@ async function yorumEkle() {
           </div>
         </div>
         <div
-          :ref="grup.sabit ? undefined : (alan) => oneriAlanlari[grup.id] = alan"
+          :ref="grup.sabit ? undefined : (alan) => oneriAlaniniAyarla(grup.id, alan)"
           class="advent-oneri-listesi"
           :class="{ 'advent-oneri-listesi-sabit': grup.sabit }"
           :tabindex="grup.sabit ? undefined : 0"
@@ -1136,7 +1134,10 @@ async function yorumEkle() {
             :key="urun.id"
             :urun="urun"
             baslik-etiketi="h3"
-            @sepete-ekle="emit('sepete-ekle', $event)"
+            hizli-inceleme @hizli-incele="arayuz.urunuIncele"
+          favori-goster :favoride="favoriler.favoriIdleri.has(String(urun.id))"
+            @favori-degistir="favoriler.favoriyiDegistir"
+            @sepete-ekle="sepetStore.sepeteEkle($event)"
           />
         </div>
       </section>
@@ -1188,7 +1189,7 @@ async function yorumEkle() {
       <button
         class="advent-sepet-dugmesi advent-satin-alma-dugmesi"
         type="button"
-        @click="emit('sepete-ekle', urun)"
+        @click="sepetStore.sepeteEkle(urun)"
       >
         <span>Sepete Ekle</span>
         <strong>{{ normalFiyat }}</strong>
@@ -1940,13 +1941,9 @@ async function yorumEkle() {
   font-weight: 400;
 }
 
-.advent-yorum-formu,
-.advent-yorum-formu label {
+.advent-yorum-formu {
   display: grid;
   gap: 8px;
-}
-
-.advent-yorum-formu {
   box-sizing: border-box;
   max-width: 560px;
   margin: 0 auto 28px;
@@ -1955,7 +1952,6 @@ async function yorumEkle() {
   border: 1px solid var(--advent-kenar);
 }
 
-.advent-yorum-formu :is(select, textarea),
 .advent-yorum-filtre select {
   box-sizing: border-box;
   width: 100%;
@@ -1965,10 +1961,6 @@ async function yorumEkle() {
   background: #fff;
   color: #17261c;
   font: inherit;
-}
-
-.advent-yorum-formu textarea {
-  resize: vertical;
 }
 
 .advent-yorum-ozeti {

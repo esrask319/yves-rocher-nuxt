@@ -1,571 +1,429 @@
-<script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+<script setup lang="ts">
+import { computed, shallowRef, watch } from 'vue'
+import UrunKarti from '~/components/molecules/UrunKarti.vue'
 import KesifVeAvantajlar from '~/components/organisms/KesifVeAvantajlar.vue'
 import KoleksiyonBanner from '~/components/organisms/KoleksiyonBanner.vue'
-import UrunKarti from '~/components/molecules/UrunKarti.vue'
-import urunler from '~/data/yilbasi-koleksiyonu.json'
+import KoleksiyonOneCikanlar from '~/components/organisms/KoleksiyonOneCikanlar.vue'
+import { useArayuzStore } from '~/stores/arayuz'
+import { useFavorilerStore } from '~/stores/favoriler'
+import { useSepetStore } from '~/stores/sepet'
+import type { KatalogUrunu } from '~/types/katalog'
+import { urunDetayYolu } from '~/utils/katalog-yollari'
 
-const emit = defineEmits(['sepete-ekle'])
-const sayfaAlani = ref(null)
-const gosterilenSayfa = ref(1)
-const oneCikanListesi = ref(null)
-const oneCikanSolaAcik = ref(false)
-const oneCikanSagaAcik = ref(true)
-const ozelPuanlar = {
-  '18722': { puan: 1.5, yorumAdedi: 2 },
-  '05523': { puan: 1, yorumAdedi: 1 },
-  '20710': { puan: 5, yorumAdedi: 1 },
-  '42678': { puan: 5, yorumAdedi: 1 },
-  '35672': { puan: 5, yorumAdedi: 1 },
-  '45979': { puan: 3, yorumAdedi: 2 },
-  '31088': { puan: 4.1, yorumAdedi: 10 },
-  '33344': { puan: 5, yorumAdedi: 18 },
-}
-const yuzdeOtuzUrunKodlari = new Set([
-  '18722', '05523', '04456', '02577', '02538',
-  '02765', '30855', '61592', '61652', '37508',
-  '51614', '21816', '20710', '42678', '41728',
-  '35672', '49727', '35114', '49080', '02155',
-  '29131', '44436', '30692', '46576', '58559',
-])
-const ozelKampanyaMetinleri = new Map([
-  ['30226', '2500TL ve üzeri alışverişlerde özel fiyat! veya 2 adet ve üzeri %30 indirim!'],
-  ['45979', '2500TL ve üzeri alışverişlerde özel fiyat! veya 2 adet ve üzeri %30 indirim!'],
-  ['01943', '2500TL ve üzeri alışverişlerde özel fiyat! veya 2 adet ve üzeri %30 indirim!'],
-])
-const yilbasiSerisiUrunKodlari = new Set([
-  '18722', '05523', '04456', '61592', '61652',
-  '37508', '51614', '21816', '20710', '42678',
-  '41728', '35672', '49727', '35114', '49080',
-  '02155', '30226', '45979', '01943', '29131',
-  '44436', '30692', '46576', '58559', '00797',
-  '31088', '33344', '9917231', '9917235', '9917233',
-])
-const gizliSeriUrunKodlari = new Set([
-  '9917217', '9917234', '9917223', '9917224', '9917225',
-  '9917221', '9917227', '9917229', '9917228', '9917230',
-  '9917237', '9917239', '9917222', '9917220', '9917219',
-  '9917236', '9917238', '9917218', '9999741', '9917232',
-  '9917150',
-])
-const seriAdlari = new Map([
-  ['02577', 'COMME UNE EVIDENCE'],
-  ['02765', 'COMME UNE EVIDENCE'],
-  ['9916915', 'COMME UNE EVIDENCE'],
-  ['02538', 'PLEINES NATURES'],
-  ['30855', 'PLEINES NATURES'],
-  ['9916865', 'BOIS DE SAUGE'],
-  ['9917125', 'COULEURS NATURE'],
-  ['9999295', 'COULEURS NATURE'],
-  ['9917031', 'BAIN DE NATURE'],
-])
-const ciltTipleri = new Map([
-  ['21816', 'Tüm Cilt Tipleri'],
-  ['20710', 'Tüm Cilt Tipleri'],
-  ['42678', 'Tüm Cilt Tipleri'],
-  ['41728', 'Tüm Cilt Tipleri'],
-  ['35672', 'Tüm Cilt Tipleri'],
-  ['49727', 'Tüm Cilt Tipleri'],
-  ['30226', 'Tüm Cilt Tipleri'],
-  ['45979', 'Tüm Cilt Tipleri'],
-  ['29131', 'Tüm Cilt Tipleri'],
-  ['44436', 'Tüm Cilt Tipleri'],
-  ['30692', 'Tüm Cilt Tipleri'],
-  ['46576', 'Tüm Cilt Tipleri'],
-  ['35114', 'Tüm Cilt/Saç Tipleri'],
-  ['49080', 'Tüm Cilt/Saç Tipleri'],
-])
-const koleksiyonUrunleri = urunler.map((urun) => {
-  const seri = gizliSeriUrunKodlari.has(urun.id)
-    ? null
-    : seriAdlari.get(urun.id) ??
-      (yilbasiSerisiUrunKodlari.has(urun.id)
-        ? 'YILBAŞI ÖZEL KOLEKSİYONU'
-        : urun.seri)
-  const ozelKampanyaMetni = ozelKampanyaMetinleri.get(urun.id)
-  const koleksiyonKampanyasi = ozelKampanyaMetni
-    ? { metin: ozelKampanyaMetni, ozel: true }
-    : yuzdeOtuzUrunKodlari.has(urun.id)
-      ? {
-          metin: '2 adet ve üzeri %30 indirim!',
-          birimFiyat: Math.round(urun.fiyat * 0.7 * 100) / 100,
-        }
-      : null
-
-  return {
-    ...urun,
-    seri: seri ?? null,
-    ciltTipi: ciltTipleri.get(urun.id) ?? null,
-    puan: ozelPuanlar[urun.id]?.puan ?? null,
-    yorumAdedi: ozelPuanlar[urun.id]?.yorumAdedi ?? null,
-    ...(koleksiyonKampanyasi ? { koleksiyonKampanyasi } : {}),
-  }
+useSeoMeta({
+  title: 'Yılbaşı Özel Koleksiyonu',
+  description: 'Yılbaşı koleksiyonundaki bakım ürünlerini ve hediye setlerini inceleyin.',
+  ogTitle: 'Yılbaşı Özel Koleksiyonu',
+  ogDescription: 'Yılbaşı koleksiyonundaki bakım ürünlerini ve hediye setlerini inceleyin.',
 })
-const filtrelenmisUrunler = ref(koleksiyonUrunleri)
-const gorunenUrunler = computed(() =>
-  gosterilenSayfa.value === 1
-    ? filtrelenmisUrunler.value.slice(0, 48)
-    : filtrelenmisUrunler.value.slice(48, 96),
-)
-const gorunenUrunSayisi = computed(() =>
-  gosterilenSayfa.value === 1
-    ? Math.min(48, filtrelenmisUrunler.value.length)
-    : filtrelenmisUrunler.value.length,
-)
-const sayfaSayisi = computed(() => Math.ceil(filtrelenmisUrunler.value.length / 48))
-const oneCikanUrunKodlari = [
-  '9917235', '9917224', '9917231', '9917236', '9917234',
-  '9917223', '51614', '9917232', '18722', '9917218',
+
+const route = useRoute()
+const sepet = useSepetStore()
+const favoriler = useFavorilerStore()
+const arayuz = useArayuzStore()
+const { data, status, refresh } = await useFetch<KatalogUrunu[]>('/api/yilbasi-koleksiyonu', {
+  default: () => [],
+  lazy: true,
+})
+
+const varsayilanUrunKodlari = [
+  '05523', '04456', '02577', '02538',
+  '02765', '30855', '61592', '61652',
+  '37508', '51614', '21816', '20710',
+  '42678', '41728', '35672', '49727',
+  '35114', '49080', '02155', '30226',
+  '45979', '01943', '29131', '44436',
+  '30692', '46576', '58559', '00797',
+  '9917217', '9917234', '9917223', '9917224',
+  '9917225', '9917221', '9917227', '9917229',
+  '9917228', '9917230', '9917237', '9917239',
+  '9917222', '9917220', '9917219', '9917236',
+  '9917238', '9917218', '31088', '18722',
+  '9917235', '33344',
 ]
-const oneCikanKampanyaliUrunKodlari = new Set(['18722', '04456'])
-const urunHaritasi = new Map(koleksiyonUrunleri.map((urun) => [urun.id, urun]))
-const oneCikanUrunler = oneCikanUrunKodlari
-  .map((id) => ({
-    urun: urunHaritasi.get(id),
-    gorselAdresi: `https://www.yvesrocher.com.tr/image/product/${id}.jpg`,
-    kampanyaMetni: oneCikanKampanyaliUrunKodlari.has(id) ? '' : 'Özel set fiyatı!',
-  }))
-  .filter((kart) => kart.urun)
+const siraliKoleksiyonUrunleri = computed(() => {
+  const urunler = data.value ?? []
+  const urunHaritasi = new Map(urunler.map(urun => [urun.id, urun]))
+  const siraliUrunler = varsayilanUrunKodlari
+    .map(kod => urunHaritasi.get(kod))
+    .filter((urun): urun is KatalogUrunu => urun !== undefined)
+  const siraliKodlar = new Set(varsayilanUrunKodlari)
+
+  return [...siraliUrunler, ...urunler.filter(urun => !siraliKodlar.has(urun.id))]
+})
+const koleksiyonUrunleri = computed(() => siraliKoleksiyonUrunleri.value.slice(0, 50))
+const filtrelenmisUrunler = shallowRef<KatalogUrunu[] | null>(null)
+const sonuclar = computed(() => filtrelenmisUrunler.value ?? koleksiyonUrunleri.value)
+const sayfaBoyutu = 48
+const tumUrunleriGoster = shallowRef(false)
+watch(() => route.query.sayfa, () => { tumUrunleriGoster.value = false })
+const sayfaSayisi = computed(() => Math.ceil(sonuclar.value.length / sayfaBoyutu))
+const gosterilenSayfa = computed(() => {
+  const sorgu = route.query.sayfa
+  const sayfa = typeof sorgu === 'string' && /^\d+$/.test(sorgu) ? Number(sorgu) : 1
+  return Math.max(1, Math.min(sayfaSayisi.value || 1, sayfa))
+})
+const sayfaBaslangici = computed(() => (gosterilenSayfa.value - 1) * sayfaBoyutu)
+const gorunenUrunler = computed(() => {
+  if (gosterilenSayfa.value === 1 && tumUrunleriGoster.value) return sonuclar.value
+  return sonuclar.value.slice(sayfaBaslangici.value, sayfaBaslangici.value + sayfaBoyutu)
+})
+const gorunenUrunSonu = computed(() => Math.min(
+  sonuclar.value.length,
+  sayfaBaslangici.value + gorunenUrunler.value.length,
+))
+
+const oneCikanUrunKodlari: string[] = [
+  '9917234', '18722', '04456', '9917229', '9917220',
+  '00797', '9917230', '9917217', '61652', '31088',
+]
+const oneCikanUrunler = computed(() => {
+  const urunHaritasi = new Map(siraliKoleksiyonUrunleri.value.map(urun => [urun.id, urun]))
+  return oneCikanUrunKodlari.map(id => urunHaritasi.get(id)).filter(urun => urun !== undefined)
+})
+
 const kesifBaglantilari = [
-  { ad: 'VÜCUT & BANYO', yol: '/vucut-et-banyo/c/40000' },
-  { ad: 'SAÇ', yol: '/sac/c/50000' },
-  { ad: 'MAKYAJ', yol: '/makyaj/c/20000' },
-  { ad: 'CİLT BAKIMI', yol: '/cilt-bakimi/c/10000' },
-  { ad: 'SİZE ÖZEL HEDİYE ÖNERİLERİ', yol: '/size-ozel-hediye-onerileri/c/60000' },
-  { ad: 'PARFÜM', yol: '/parfum/c/30000' },
-  { ad: 'ERKEK', yol: '/erkek/c/37000' },
-  { ad: 'GREEN IMPACT INDEX ÜRÜNLERİ', yol: 'https://www.yves-rocher.com.tr/green-impact-index' },
+  { ad: 'Vücut & Banyo', yol: '/kategori/vucut-banyo' },
+  { ad: 'Saç', yol: '/kategori/sac' },
+  { ad: 'Makyaj', yol: '/kategori/makyaj' },
+  { ad: 'Cilt Bakımı', yol: '/kategori/cilt-bakimi' },
+  { ad: 'Size Özel Hediye Önerileri', yol: '/HediyeOnerileri' },
+  { ad: 'Parfüm', yol: '/kategori/parfum' },
+  { ad: 'Erkek', yol: '/kategori/erkek' },
+  { ad: 'Green Impact Index Ürünleri', yol: 'https://www.yves-rocher.com.tr/green-impact-index' },
 ]
 
-function urunFiltrele(liste) {
+function sayfaYolu(sayfa: number) {
+  return {
+    path: route.path,
+    query: { ...route.query, sayfa: sayfa > 1 ? sayfa : undefined },
+    hash: '#yilbasi-urunler',
+  }
+}
+
+function filtreyiUygula(liste: KatalogUrunu[]) {
   filtrelenmisUrunler.value = liste
-  gosterilenSayfa.value = 1
+  tumUrunleriGoster.value = false
 }
 
-function sayfayiGoster(sayfa) {
-  gosterilenSayfa.value = Math.max(1, Math.min(sayfa, sayfaSayisi.value || 1))
-}
-
-function oneCikanKonumunuGuncelle() {
-  const liste = oneCikanListesi.value
-  if (!liste) return
-
-  const enSag = Math.max(0, liste.scrollWidth - liste.clientWidth)
-  oneCikanSolaAcik.value = liste.scrollLeft > 1
-  oneCikanSagaAcik.value = liste.scrollLeft < enSag - 1
-}
-
-function oneCikanlariKaydir(yon) {
-  const liste = oneCikanListesi.value
-  if (!liste) return
-
-  const kart = liste.querySelector('.urun-karti')
-  if (!kart) return
-
-  const aralik = Number.parseFloat(window.getComputedStyle(liste).columnGap) || 0
-  const adim = kart.getBoundingClientRect().width + aralik
-  liste.scrollBy({ left: yon * adim, behavior: 'smooth' })
-}
-
-let sabitUstMenu
-let oneCikanBoyutGozlemcisi
-
-onMounted(async () => {
-  const sayfa = sayfaAlani.value
-  const uygulama = sayfa?.closest('#app')
-  if (uygulama) {
-    const adaylar = uygulama.querySelectorAll(
-      '[data-site-header], #site-header, .site-header, .main-header, .ust-bolum, header, [role="banner"]',
-    )
-    const ustMenu = [...adaylar].find((aday) =>
-      !aday.contains(sayfa) &&
-      !sayfa.contains(aday) &&
-      (aday.compareDocumentPosition(sayfa) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
-    )
-    if (ustMenu) {
-      sabitUstMenu = ustMenu
-      while (sabitUstMenu.parentElement && !sabitUstMenu.parentElement.contains(sayfa)) {
-        sabitUstMenu = sabitUstMenu.parentElement
-      }
-      sabitUstMenu.classList.add('yilbasi-sabit-ust-menu')
-    }
+function ilkSayfayaDon() {
+  if (route.query.sayfa !== undefined) {
+    return navigateTo({ ...sayfaYolu(1), hash: route.hash }, { replace: true })
   }
-
-  await nextTick()
-  oneCikanKonumunuGuncelle()
-  if (oneCikanListesi.value && typeof ResizeObserver === 'function') {
-    oneCikanBoyutGozlemcisi = new ResizeObserver(oneCikanKonumunuGuncelle)
-    oneCikanBoyutGozlemcisi.observe(oneCikanListesi.value)
-  }
-  window.addEventListener('resize', oneCikanKonumunuGuncelle)
-})
-
-onBeforeUnmount(() => {
-  sabitUstMenu?.classList.remove('yilbasi-sabit-ust-menu')
-  oneCikanBoyutGozlemcisi?.disconnect()
-  window.removeEventListener('resize', oneCikanKonumunuGuncelle)
-})
+}
 </script>
 
 <template>
-  <main ref="sayfaAlani" class="yilbasi-sayfasi" lang="tr">
-    <KoleksiyonBanner :urunler="koleksiyonUrunleri" @filtre-degisti="urunFiltrele" />
+  <main class="yilbasi-sayfasi" lang="tr">
+    <div class="yilbasi-icerigi">
+      <KoleksiyonBanner :urunler="koleksiyonUrunleri"
+        @filtre-degisti="filtreyiUygula" @filtre-uygulandi="ilkSayfayaDon" />
 
-    <section class="koleksiyon-one-cikanlar" aria-labelledby="koleksiyon-one-cikanlar-baslik">
-      <header class="koleksiyon-one-cikanlar-basligi">
-        <h2 id="koleksiyon-one-cikanlar-baslik">Kategorinin Öne Çıkanları</h2>
-        <div class="koleksiyon-one-cikanlar-oklari">
-          <button
-            type="button"
-            aria-label="Öne çıkanlarda önceki ürünler"
-            :disabled="!oneCikanSolaAcik"
-            @click="oneCikanlariKaydir(-1)"
-          >
-            ‹
-          </button>
-          <button
-            type="button"
-            aria-label="Öne çıkanlarda sonraki ürünler"
-            :disabled="!oneCikanSagaAcik"
-            @click="oneCikanlariKaydir(1)"
-          >
-            ›
-          </button>
+      <KoleksiyonOneCikanlar v-if="status === 'success' && oneCikanUrunler.length"
+        :kartlar="oneCikanUrunler" :favori-idleri="favoriler.favoriIdleri"
+        @sepete-ekle="sepet.sepeteEkle" @favori-degistir="favoriler.favoriyiDegistir"
+        @hizli-incele="arayuz.urunuIncele" />
+
+      <section id="yilbasi-urunler" class="yilbasi-urunler" aria-label="Koleksiyon &#252;r&#252;nleri">
+        <p v-if="status === 'pending' || status === 'idle'" class="yilbasi-sonuc" role="status">Ürünler yükleniyor…</p>
+        <div v-else-if="status === 'error'" class="yilbasi-sonuc" role="alert">
+          <p>Katalog şu anda yüklenemiyor.</p>
+          <button class="yilbasi-sayfa-dugmesi" type="button" @click="refresh()">Tekrar dene</button>
         </div>
-      </header>
-
-      <div
-        ref="oneCikanListesi"
-        class="koleksiyon-one-cikanlar-listesi"
-        @scroll.passive="oneCikanKonumunuGuncelle"
-      >
-        <UrunKarti
-          v-for="kart in oneCikanUrunler"
-          :key="kart.urun.id"
-          :urun="kart.urun"
-          :gorsel-adresi="kart.gorselAdresi"
-          :kampanya-metni="kart.kampanyaMetni"
-          koleksiyon-ozel
-          kompakt
-          @sepete-ekle="emit('sepete-ekle', $event)"
-        />
-      </div>
-    </section>
-
-    <section class="yilbasi-urunler" aria-label="Yılbaşı ürün listesi">
-      <div v-if="gorunenUrunler.length" class="yilbasi-urun-listesi">
-        <UrunKarti
-          v-for="urun in gorunenUrunler"
-          :key="urun.id"
-          :urun="urun"
-          koleksiyon-ozel
-          @sepete-ekle="emit('sepete-ekle', $event)"
-        />
-      </div>
-      <p v-else class="yilbasi-sonuc-yok">
-        Seçtiğiniz filtrelere uygun ürün bulunamadı.
-      </p>
-
-      <nav class="yilbasi-sayfalama" aria-label="Ürün sayfaları">
-        <p class="yilbasi-sayac">
-          {{ gorunenUrunSayisi }} / {{ filtrelenmisUrunler.length }} ürün
+        <p v-else-if="!gorunenUrunler.length" class="yilbasi-sonuc" role="status">
+          Seçtiğiniz filtrelere uygun ürün bulunamadı.
         </p>
-        <div class="yilbasi-sayfa-dugmeleri">
-          <button
-            v-if="sayfaSayisi > 1"
-            type="button"
-            class="yilbasi-sayfa-dugmesi"
-            aria-label="Önceki sayfa"
-            :disabled="gosterilenSayfa === 1"
-            @click="sayfayiGoster(gosterilenSayfa - 1)"
-          >
-            «
-          </button>
-          <button
-            type="button"
-            class="yilbasi-sayfa-dugmesi"
-            :class="{ 'yilbasi-sayfa-dugmesi--secili': gosterilenSayfa === 1 }"
-            :aria-current="gosterilenSayfa === 1 ? 'page' : undefined"
-            @click="sayfayiGoster(1)"
-          >
-            1
-          </button>
-          <button
-            v-if="sayfaSayisi > 1"
-            type="button"
-            class="yilbasi-sayfa-dugmesi"
-            :class="{ 'yilbasi-sayfa-dugmesi--secili': gosterilenSayfa === 2 }"
-            :aria-current="gosterilenSayfa === 2 ? 'page' : undefined"
-            @click="sayfayiGoster(2)"
-          >
-            2
-          </button>
-          <button
-            v-if="sayfaSayisi > 1"
-            type="button"
-            class="yilbasi-sayfa-dugmesi"
-            aria-label="Sonraki sayfa"
-            :disabled="gosterilenSayfa === sayfaSayisi"
-            @click="sayfayiGoster(gosterilenSayfa + 1)"
-          >
-            »
-          </button>
-        </div>
-      </nav>
-    </section>
 
-    <KesifVeAvantajlar class="yilbasi-kesif" :baglantilar="kesifBaglantilari" />
+        <div v-else class="yilbasi-urun-listesi">
+          <UrunKarti v-for="urun in gorunenUrunler" :key="urun.id"
+            class="yilbasi-karti" :urun="urun" :detay-adresi="urunDetayYolu(urun.id)"
+            baslik-etiketi="h3" koleksiyon-ozel :seri-goster="true" favori-goster
+            :favoride="favoriler.favoriIdleri.has(urun.id)"
+            @favori-degistir="favoriler.favoriyiDegistir"
+            @sepete-ekle="sepet.sepeteEkle" />
+        </div>
+
+        <nav v-if="status === 'success'" class="yilbasi-sayfalama" aria-label="&#220;r&#252;n sayfalama">
+          <p class="yilbasi-sayfalama-sayaci" role="status">{{ gorunenUrunSonu }} / {{ sonuclar.length }} &#252;r&#252;n</p>
+          <button v-if="gosterilenSayfa === 1 && gorunenUrunler.length < sonuclar.length"
+            class="yilbasi-daha-fazla" type="button" @click="tumUrunleriGoster = true">
+            Daha Fazla &#220;r&#252;n
+          </button>
+          <div v-if="sayfaSayisi > 0" class="yilbasi-sayfa-dugmeleri">
+            <NuxtLink v-if="gosterilenSayfa > 1" :to="sayfaYolu(gosterilenSayfa - 1)" aria-current-value="false"
+              class="yilbasi-sayfa-dugmesi" aria-label="&#214;nceki sayfa">&#171;</NuxtLink>
+            <span v-else class="yilbasi-sayfa-dugmesi yilbasi-sayfa-dugmesi--devre-disi" aria-disabled="true" aria-label="&#214;nceki sayfa">&#171;</span>
+
+            <template v-for="sayfa in sayfaSayisi" :key="sayfa">
+              <span v-if="gosterilenSayfa === sayfa" class="yilbasi-sayfa-dugmesi yilbasi-sayfa-dugmesi--aktif" aria-current="page">{{ sayfa }}</span>
+              <NuxtLink v-else :to="sayfaYolu(sayfa)" aria-current-value="false" class="yilbasi-sayfa-dugmesi" :aria-label="'Sayfa ' + sayfa">
+                {{ sayfa }}
+              </NuxtLink>
+            </template>
+
+            <NuxtLink v-if="gosterilenSayfa < sayfaSayisi" :to="sayfaYolu(gosterilenSayfa + 1)" aria-current-value="false"
+              class="yilbasi-sayfa-dugmesi" aria-label="Sonraki sayfa">&#187;</NuxtLink>
+            <span v-else class="yilbasi-sayfa-dugmesi yilbasi-sayfa-dugmesi--devre-disi" aria-disabled="true" aria-label="Sonraki sayfa">&#187;</span>
+          </div>
+        </nav>
+      </section>
+
+    </div>
+
+    <KesifVeAvantajlar class="yilbasi-kesif" :baglantilar="kesifBaglantilari">
+      <section class="yilbasi-koleksiyon-aciklamasi" aria-labelledby="yilbasi-koleksiyon-aciklamasi-baslik">
+        <h2 id="yilbasi-koleksiyon-aciklamasi-baslik">Yılbaşı Koleksiyonu ve Hediye Seçenekleri | Yves Rocher</h2>
+        <p>Yves Rocher yılbaşı koleksiyonunu keşfedin! Ballı Armut, Yaban Mersini Ormanı ve Shea &amp; Kestane kokularıyla kendinize ve sevdiklerinize özel hediyeler seçin.</p>
+      </section>
+    </KesifVeAvantajlar>
   </main>
 </template>
 
 <style scoped>
 .yilbasi-sayfasi {
-  color: #1a2a23;
+  --kahve: #58392b;
+  --kenar: #ded0c1;
+  --genislik: min(84%, 1520px);
   background: #fff;
-  font-family: Montserrat, sans-serif;
+  color: #382a22;
+  font-family: Montserrat, system-ui, sans-serif;
 }
 
-:global(#app .yilbasi-sabit-ust-menu) {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  border-bottom: 2px solid #014e2e;
-  background-color: #fff;
-}
+.yilbasi-icerigi { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; gap: 32px; margin-inline: auto; }
+.yilbasi-urunler { width: var(--genislik); min-width: 0; margin-inline: auto; scroll-margin-top: 16px; }
+.yilbasi-icerigi :deep(.koleksiyon-one-cikanlar) { margin-block: 0; }
 
-:global(#app .yilbasi-sabit-ust-menu .bildirim-dugmesi),
-:global(#app .yilbasi-sabit-ust-menu .sepet-sayaci) {
-  background-color: #014e2e;
-  color: #fff;
-}
-
-:global(#app .yilbasi-sabit-ust-menu .bildirim-dugmesi:is(:hover, :focus-visible)),
-:global(#app .yilbasi-sabit-ust-menu .sepet-sayaci:is(:hover, :focus-visible)) {
-  background-color: #014e2e;
-  color: #fff;
-}
-
-.koleksiyon-one-cikanlar {
-  box-sizing: border-box;
-  width: min(100% - 48px, 1280px);
-  margin: 30px auto 0;
-  padding: 24px;
-  background: #dfede0;
-}
-
-.koleksiyon-one-cikanlar-basligi {
-  position: relative;
+.yilbasi-katalog-basligi {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  margin-bottom: 20px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--kenar);
 }
 
-.koleksiyon-one-cikanlar-basligi h2 {
+.yilbasi-katalog-basligi h2,
+.yilbasi-kesif :deep(.magaza-kesif h2) {
   margin: 0;
-  color: #014e2e;
-  font-size: clamp(20px, 2vw, 26px);
-  font-weight: 600;
-  text-align: center;
+  color: var(--kahve);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.7rem, 3.6vw, 2.65rem);
+  font-weight: 400;
+  line-height: 1.15;
 }
 
-.koleksiyon-one-cikanlar-oklari {
-  position: absolute;
-  inset-inline-end: 0;
-  top: 50%;
-  display: flex;
-  gap: 8px;
-  transform: translateY(-50%);
-}
-
-.koleksiyon-one-cikanlar-oklari button {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border: 1px solid transparent;
-  background: #fff;
-  color: #014e2e;
-  font: inherit;
-  font-size: 24px;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.koleksiyon-one-cikanlar-oklari button:active,
-.koleksiyon-one-cikanlar-oklari button:focus-visible {
-  border-color: #014e2e;
-  outline: 1px solid #014e2e;
-  outline-offset: 0;
-}
-
-.koleksiyon-one-cikanlar-oklari button:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.koleksiyon-one-cikanlar-listesi {
-  display: flex;
-  align-items: stretch;
-  gap: 16px;
-  overflow-x: auto;
-  scroll-behavior: smooth;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-}
-
-.koleksiyon-one-cikanlar-listesi::-webkit-scrollbar {
-  display: none;
-}
-
-.koleksiyon-one-cikanlar-listesi :deep(.urun-karti) {
-  flex: 0 0 calc((100% - 80px) / 6);
-  scroll-snap-align: start;
-}
-
-.yilbasi-urunler {
-  width: min(100% - 48px, 1280px);
-  margin-inline: auto;
-}
-
-.yilbasi-urunler {
-  padding-block: 36px 72px;
-  border-top: 1px solid #e6ebe7;
-}
+.yilbasi-urunler :deep(.koleksiyon-filtre-alani) { --urun-filtre-yesil: #58392b; margin-bottom: 18px; }
+.yilbasi-sonuc { margin: 14px 0 0; padding: 16px 0; }
 
 .yilbasi-urun-listesi {
+  --urun-sepet-boyutu: 64px;
+  --yildiz-dolu: #014e2e;
+  --yildiz-bos: #014e2e;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 28px 20px;
+  grid-auto-rows: 1fr;
+  gap: clamp(24px, 3vw, 44px) clamp(14px, 2.4vw, 32px);
 }
 
-.yilbasi-urun-listesi :deep(.urun-gorseli) {
-  height: auto;
-  aspect-ratio: 1;
+.yilbasi-urun-listesi :deep(.urun-karti) { height: 100%; background: #fff; }
+.yilbasi-urun-listesi :deep(.urun-karti-icerigi) { padding: 10px 0 0; }
+.yilbasi-urun-listesi :deep(.urun-metni) { display: flex; flex-direction: column; min-height: 0; padding: 0; }
+.yilbasi-urun-listesi :deep(.urun-seri-satiri) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 8px;
+  margin-bottom: 8px;
+  min-width: 0;
 }
-
-.yilbasi-urun-listesi :deep(.urun-gorseli img) {
-  object-fit: contain;
+.yilbasi-urun-listesi :deep(.urun-serisi) {
+  min-width: 0;
+  margin: 0;
+  font-family: Montserrat, Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 15.2px;
+  text-transform: uppercase;
+  white-space: normal;
 }
-
-.yilbasi-sonuc-yok {
-  padding: 32px 0;
-  color: #55665e;
+.yilbasi-urun-listesi :deep(.urun-cilt-tipi) {
+  margin: 0;
+  color: #000;
+  font-family: Montserrat, Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 15.2px;
 }
+.yilbasi-urun-listesi :deep(.urun-alt) {
+  --sepet-kenari: var(--urun-sepet-boyutu, 64px);
+  grid-template-rows: 20px 22px minmax(80px, auto);
+  padding-block-start: clamp(30px, 2.7vw, 44px);
+}
+.yilbasi-urun-listesi :deep(.urun-puani) { margin-block-end: 0; }
+.yilbasi-urun-listesi :deep(.urun-fiyat-bilgisi) { justify-content: flex-start; }
+.yilbasi-urun-listesi :deep(.urun-alt--kampanyasiz .urun-fiyat-bilgisi) { justify-content: flex-end; }
+.yilbasi-urun-listesi :deep(.yeni-etiketi) {
+  padding: 5px 10px;
+  background: #fff;
+  color: #000;
+  font: 400 12px/1.2 Montserrat, sans-serif;
+}
+.yilbasi-urun-listesi :deep(.urun-karti-favorisi) { width: 32px; height: 32px; min-width: 32px; min-height: 32px; }
+.yilbasi-urun-listesi :deep(.urun-karti-favorisi svg) { width: 20px; height: 20px; }
+.yilbasi-urun-listesi :deep(.urun-set-fiyati) {
+  padding: 5px 4px;
+  border-radius: 0;
+  background: #d1ffd5;
+  color: #000;
+  font-size: 14px;
+  font-weight: 400;
+}
+.yilbasi-urun-listesi :deep(.urun-puan-yildizlari) { font-size: 18px; }
+.yilbasi-urun-listesi :deep(.urun-sepet-dugmesi) { width: 64px; min-height: 64px; }
 
 .yilbasi-sayfalama {
   display: grid;
   justify-items: center;
-  gap: 16px;
-  margin-top: 60px;
-}
-
-.yilbasi-sayac {
-  margin: 0;
+  row-gap: 24px;
+  margin-block: 60px 10px;
   color: #000;
-  font-size: 16px;
-  font-weight: 400;
+  font-family: Montserrat, sans-serif;
 }
-
-.yilbasi-sayfa-dugmeleri {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-}
-
-.yilbasi-sayfa-dugmesi {
-  min-height: 36px;
-  padding: 8px 12px;
+.yilbasi-sayfalama-sayaci { margin: 0; color: #000; font-size: 14px; font-weight: 400; line-height: 1.2; }
+.yilbasi-daha-fazla {
+  box-sizing: border-box;
+  height: 50px;
+  padding: 0 16px;
   border: 1px solid #014e2e;
+  border-radius: 0;
   background: #fff;
   color: #014e2e;
-  font-family: Montserrat, sans-serif;
-  font-size: 14px;
+  font: 400 16px/1.2 Montserrat, sans-serif;
   cursor: pointer;
 }
+.yilbasi-sayfa-dugmeleri { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.yilbasi-sayfalama .yilbasi-sayfa-dugmesi {
+  display: inline-grid;
+  width: 40px;
+  height: 40px;
+  box-sizing: border-box;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: #fff;
+  color: #000;
+  font: 700 16px/1 Montserrat, sans-serif;
+  text-decoration: none;
+}
+.yilbasi-sayfalama .yilbasi-sayfa-dugmesi--aktif { border-color: #014e2e; background: #dfede0; }
+.yilbasi-sayfalama .yilbasi-sayfa-dugmesi--devre-disi { opacity: .4; }
+.yilbasi-sayfalama :is(a, button):focus-visible { outline: 2px solid #014e2e; outline-offset: 2px; }
 
-.yilbasi-sayfa-dugmesi--secili {
-  background: #dff0dc;
+.yilbasi-kesif { --kesif-genisligi: var(--genislik); --kesif-ayirici: var(--kenar); }
+.yilbasi-kesif :deep(.magaza-kesif) { margin-block: 60px 0; padding: 24px 0; border-block-start: 1px solid #ddd; background: transparent; }
+.yilbasi-kesif :deep(.magaza-kesif h2) {
+  margin: 0 0 20px;
+  color: var(--color-primary, #014e2e);
+  font-family: Montserrat, sans-serif;
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.2;
+  text-align: center;
+}
+.yilbasi-kesif :deep(.kesif-baglantilari) { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+.yilbasi-kesif :deep(.kesif-baglantilari a) {
+  min-height: 55px;
+  padding: 0 16px;
+  border: 1px solid #000;
+  border-radius: 0;
+  background: #fff;
+  color: #000;
+  font: 400 16px/1.15 Montserrat, sans-serif;
+  text-transform: uppercase;
+}
+.yilbasi-kesif :deep(.kesif-baglantilari li:nth-child(4) a) { width: fit-content; min-width: 0; padding-inline: 11px; }
+
+.yilbasi-kesif :deep(.kesif-baglantilari a:hover) { border-color: #014e2e; background: #e8f2e9; }
+
+.yilbasi-koleksiyon-aciklamasi {
+  box-sizing: border-box;
+  width: var(--genislik);
+  margin-inline: auto;
+  padding: 30px 0 16px;
+  background: #fff;
+  color: #000;
+  font-family: Montserrat, sans-serif;
+  text-align: center;
+}
+.yilbasi-koleksiyon-aciklamasi h2 {
+  margin: 0 0 18px;
+  color: #014e2e;
+  font-family: Montserrat, sans-serif;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+.yilbasi-koleksiyon-aciklamasi p {
+  margin: 0 0 16px;
+  color: #000;
+  font-family: Montserrat, sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
 }
 
-.yilbasi-sayfa-dugmesi:disabled {
-  opacity: 0.45;
-  cursor: default;
+.yilbasi-sayfasi :deep(a:focus-visible),
+.yilbasi-sayfasi :deep(button:focus-visible),
+.yilbasi-sayfasi :deep(.koleksiyon-one-cikanlar-listesi:focus-visible) {
+  outline: 2px solid #014e2e;
+  outline-offset: 2px;
 }
 
-@media (max-width: 1100px) {
-  .koleksiyon-one-cikanlar-listesi :deep(.urun-karti) {
-    flex-basis: calc((100% - 64px) / 5);
-  }
+@media (max-width: 1024px) {
+  .yilbasi-urunler { width: calc(100% - 48px); }
+  .yilbasi-urun-listesi { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
-@media (max-width: 900px) {
-  .koleksiyon-one-cikanlar-listesi :deep(.urun-karti) {
-    flex-basis: calc((100% - 48px) / 4);
-  }
-
-  .yilbasi-urun-listesi {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+@media (max-width: 640px) {
+  .yilbasi-urunler { width: calc(100% - 32px); }
+  .yilbasi-urun-listesi { --urun-sepet-boyutu: 50px; }
+  .yilbasi-urun-listesi :deep(.urun-alt) { grid-template-rows: 20px 22px minmax(80px, auto); padding-block-start: 16px; }
+  .yilbasi-urun-listesi :deep(.urun-seri-satiri) { margin-bottom: 8px; }
+  .yilbasi-urun-listesi :deep(.urun-sepet-dugmesi) { width: 50px; min-height: 50px; }
+  .yilbasi-urun-listesi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-@media (max-width: 700px) {
-  .koleksiyon-one-cikanlar {
-    padding: 18px;
-  }
-
-  .koleksiyon-one-cikanlar-listesi :deep(.urun-karti) {
-    flex-basis: calc((100% - 32px) / 3);
-  }
-
-  .koleksiyon-one-cikanlar-oklari {
-    position: static;
+@media (min-width: 1280px) {
+  .yilbasi-kesif :deep(.kesif-baglantilari li:nth-child(8)) {
+    display: flex;
+    flex: 0 0 100%;
     justify-content: center;
-    transform: none;
   }
-
-  .koleksiyon-one-cikanlar-basligi {
-    flex-direction: column;
-  }
-
-  .yilbasi-urun-listesi {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 28px 14px;
-  }
+  .yilbasi-koleksiyon-aciklamasi h2,
+  .yilbasi-koleksiyon-aciklamasi p { white-space: nowrap; }
 }
 
-@media (max-width: 460px) {
-  .koleksiyon-one-cikanlar {
-    width: min(100% - 32px, 1280px);
-    padding: 14px;
-  }
-
-  .koleksiyon-one-cikanlar-listesi :deep(.urun-karti) {
-    flex-basis: calc((100% - 16px) / 2);
-  }
-
-  .yilbasi-urunler {
-    width: min(100% - 32px, 1280px);
-  }
-
-  .yilbasi-urun-listesi {
-    grid-template-columns: 1fr 1fr;
-    gap: 24px 10px;
-  }
+:global(.hediye-asistani-sabit.hediye-asistani-sayfa-ici) {
+  position: fixed;
+  z-index: 8;
+  top: 50%;
+  left: 0;
+  margin: 0;
+  transform: translateY(-50%);
 }
 
-@media (min-width: 900px) {
-  .yilbasi-sayfasi :deep(.yilbasi-kesif .kesif-baglantilari) {
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 12px;
-  }
-
-  .yilbasi-sayfasi :deep(.yilbasi-kesif .kesif-baglantilari li:nth-child(8)) {
-    grid-column: 4;
-  }
+:global(.alisveris-yardimcisi.alisveris-yardimcisi-sayfa-ici) {
+  position: fixed;
+  z-index: 10;
+  right: 20px;
+  bottom: 20px;
+  left: auto;
+  width: fit-content;
+  margin: 0;
+  flex-direction: column;
+  align-items: flex-end;
 }
+
+:global(.alisveris-yardimcisi-sayfa-ici .rehber-whatsapp-dugmeleri) { flex-direction: column; }
 </style>
