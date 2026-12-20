@@ -11,27 +11,43 @@ withDefaults(defineProps<{
 
 const baslikId = useId()
 const markaAdresi = 'https://www.yvesrocher.com.tr'
+const medyaAdresi = 'https://medias.yvesrocher.com.tr'
+const yerelKesifYollari: Record<string, string> = {
+  '/yilbasi-ozel-koleksiyonu/urun-tipine-gore/c/62000': '/yilbasi-ozel-koleksiyonu#yilbasi-urunler',
+  '/yilbasi-ozel-koleksiyonu/koku-ailesine-gore/c/61000': '/kategori/yilbasi-koleksiyonu',
+  '/green-impact-index': '/yesil-etki',
+}
+
+function kesifYolu(yol: string) {
+  const anahtar = yol.startsWith(markaAdresi + '/') ? yol.slice(markaAdresi.length) : yol
+  return yerelKesifYollari[anahtar] ?? yol
+}
+
 const avantajlar = [
   {
     ad: 'Güvenli Ödeme',
+    yol: '/islem-rehberi#odeme',
     ikon: '/medias/TR-Footer-GuvenliOdeme.svg?context=bWFzdGVyfGltYWdlc3wxMzI0fGltYWdlL3N2Zyt4bWx8c3lzX21hc3Rlci9pbWFnZXMvaGRlL2gxMS8xMDQyMDcwMDgwNzE5OC9UUi1Gb290ZXItR3V2ZW5saU9kZW1lLnN2Z3w2NTM0YmI2MWRiODA5ZWFjOWUxMWIxMjkzMDE5NjQwNWRjYTdlMDMzOTNkOTExMjZlMDEyYzBlNGJjMjZjODIz',
   },
   {
     ad: '1500 TL Üzeri Ücretsiz Kargo',
+    yol: '/islem-rehberi#teslimat',
     ikon: '/medias/TR-Footer-Kargo.svg?context=bWFzdGVyfGltYWdlc3wxMzY4fGltYWdlL3N2Zyt4bWx8c3lzX21hc3Rlci9pbWFnZXMvaDc4L2gwYi8xMDQyMDcwMDY0MzM1OC9UUi1Gb290ZXItS2FyZ28uc3ZnfDhlZjA3Zjc3MjI4MmNiOGM2ZDM2ZDFiZDkwNjQyMjI2ZWMyMDI0ODBlNzA1NGE5Y2U5MDlmYzNlNWRlYWM5OTc',
   },
   {
     ad: 'Hediyeler ve Avantajlar',
+    yol: '/kampanyalar',
     ikon: '/medias/TR-Footer-Hediyeler.svg?context=bWFzdGVyfGltYWdlc3w4NjB8aW1hZ2Uvc3ZnK3htbHxzeXNfbWFzdGVyL2ltYWdlcy9oNDYvaDE1LzEwNDIwNzAwOTA1NTAyL1RSLUZvb3Rlci1IZWRpeWVsZXIuc3ZnfGIwZjM4MTMwMDJmNDU3Y2I3MzVjZjQwZGYwZjA1NzJkOGQ1Y2YxZjY2ZGE2NzcwNDliNmEwNWVkY2IxNGI0NmQ',
   },
   {
     ad: 'Memnuniyet Garantisi',
+    yol: '/iade-ve-degisim',
     ikon: '/medias/TR-Footer-MemnuniyetGarantisi.svg?context=bWFzdGVyfGltYWdlc3w2NTZ8aW1hZ2Uvc3ZnK3htbHxzeXNfbWFzdGVyL2ltYWdlcy9oMzcvaDBmLzEwNDIwNzAwNzc0NDMwL1RSLUZvb3Rlci1NZW1udW5peWV0R2FyYW50aXNpLnN2Z3w5ZTNhNWU5M2IzNzJiZTlkMmM1MjZmNTVmYTVlYWY4YTAzNWRlNWFiNmNkOWNlYTA2ZWIxNWUyMGQxMmQ5NmMx',
   },
   {
     ad: 'YR Club & Kart Avantajları',
     ikon: '/medias/TR-Footer-YRClub.svg?context=bWFzdGVyfGltYWdlc3wxNDU4N3xpbWFnZS9zdmcreG1sfHN5c19tYXN0ZXIvaW1hZ2VzL2g3Ni9oMGUvMTA0MjA3MDA3MDg4OTQvVFItRm9vdGVyLVlSQ2x1Yi5zdmd8MGFkN2FkZjQ0NWQyM2Q1ZTFlNzQ1YmQ5MTUxY2E5YzIwYzBhYmUyNWZlMGY3MTczNmM3NTYwNzdhOTAzOTMyNg',
-    yol: '/Loyalty-card-advantages',
+    yol: '/yr-club',
   },
 ]
 </script>
@@ -42,7 +58,7 @@ const avantajlar = [
       <h2 :id="baslikId">Daha Fazlasını Keşfedin!</h2>
       <ul class="kesif-baglantilari">
         <li v-for="baglanti in baglantilar" :key="baglanti.yol">
-          <NuxtLink :to="baglanti.yol" :target="baglanti.yol.startsWith('https://') ? '_blank' : undefined">
+          <NuxtLink :to="kesifYolu(baglanti.yol)" :target="kesifYolu(baglanti.yol).startsWith('https://') ? '_blank' : undefined">
             {{ baglanti.ad }}
           </NuxtLink>
         </li>
@@ -55,17 +71,16 @@ const avantajlar = [
       <ul class="avantajlar" aria-label="Alışveriş avantajları">
         <li v-for="avantaj in avantajlar" :key="avantaj.ad">
           <img
-            :src="markaAdresi + avantaj.ikon"
+            :src="medyaAdresi + avantaj.ikon"
             alt=""
             width="28"
             height="28"
             loading="lazy"
             decoding="async"
           />
-          <a v-if="avantaj.yol" :href="markaAdresi + avantaj.yol" target="_blank" rel="noopener">
+          <NuxtLink :to="avantaj.yol">
             {{ avantaj.ad }}
-          </a>
-          <span v-else>{{ avantaj.ad }}</span>
+          </NuxtLink>
         </li>
       </ul>
     </div>
