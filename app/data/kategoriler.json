@@ -6,11 +6,275 @@
     "etiketler": ["Cilt Bakımı", "Cilt Bakım Setleri"]
   },
   {
+    "slug": "cilt-bakimi-urun-tipine-gore",
+    "ad": "Ürün Tipine Göre",
+    "ustSlug": "cilt-bakimi",
+    "aciklama": "Yüz temizleyicileri, kremleri, maskeleri ve serumları ürün tipine göre inceleyin.",
+    "etiketler": ["Yüz Temizleyicileri", "Yüz Nemlendiricileri", "Yüz Maskeleri", "Yüz Serumları"],
+    "urunKodlari": ["19468", "19045", "8023", "19422", "19062", "19140", "19178", "44851", "19077", "7996", "19800", "33105", "19591", "9917224", "9917225", "9917227", "demo-ada-yesil-cay-jel", "demo-duru-yuz-kopugu", "demo-duru-yuz-kremi", "demo-duru-yulaf-yuz-maskesi", "demo-duru-su-serumu", "product_64310"]
+  },
+  {
+    "slug": "cilt-bakimi-ihtiyaca-gore",
+    "ad": "İhtiyaca Göre",
+    "ustSlug": "cilt-bakimi",
+    "aciklama": "Nem ve kırışıklık bakımı gibi ihtiyaçlara yönelik katalog seçkisini inceleyin.",
+    "etiketler": [],
+    "urunKodlari": ["9917224", "9917227", "demo-duru-yuz-kremi", "demo-duru-kuru-cilt-bakim-kremi"]
+  },
+  {
+    "slug": "cilt-bakimi-ihtiyaca-gore-nemsizlik-kuruluk",
+    "ad": "Nemsizlik/Kuruluk",
+    "ustSlug": "cilt-bakimi-ihtiyaca-gore",
+    "aciklama": "Bu gruptaki ürünleri yerel bakım kataloğunda inceleyin.",
+    "etiketler": [],
+    "urunKodlari": ["demo-duru-yuz-kremi", "demo-duru-kuru-cilt-bakim-kremi", "19045", "19178"]
+  },
+  {
+    "slug": "cilt-bakimi-ihtiyaca-gore-akne-gozenek-siyah-nokta",
+    "ad": "Akne/Gözenek/Siyah Nokta",
+    "ustSlug": "cilt-bakimi-ihtiyaca-gore",
+    "aciklama": "Bu gruptaki ürünleri yerel bakım kataloğunda inceleyin.",
+    "etiketler": [],
+    "urunKodlari": ["19468", "19140", "19422", "33105"]
+  },
+  {
+    "slug": "cilt-bakimi-ihtiyaca-gore-yagli-gorunum-yaglanma",
+    "ad": "Yağlı Görünüm/Yağlanma",
+    "ustSlug": "cilt-bakimi-ihtiyaca-gore",
+    "aciklama": "Bu gruptaki ürünleri yerel bakım kataloğunda inceleyin.",
+    "etiketler": [],
+    "urunKodlari": ["19468", "19140", "19422", "33105"]
+  },
+  {
+    "slug": "cilt-bakimi-ihtiyaca-gore-ilk-kirisikliklar",
+    "ad": "İlk Kırışıklıklar/İnce Kırışıklıklar",
+    "ustSlug": "cilt-bakimi-ihtiyaca-gore",
+    "aciklama": "Bu gruptaki ürünleri yerel bakım kataloğunda inceleyin.",
+    "etiketler": [],
+    "urunKodlari": []
+  },
+  {
+    "slug": "cilt-bakimi-ihtiyaca-gore-sarkma-elastikiyet-sikilik-kaybi",
+    "ad": "Sarkma/Elastikiyet/Sıkılık Kaybı",
+    "ustSlug": "cilt-bakimi-ihtiyaca-gore",
+    "aciklama": "Bu gruptaki ürünleri yerel bakım kataloğunda inceleyin.",
+    "etiketler": [],
+    "urunKodlari": []
+  },
+  {
+    "slug": "cilt-bakimi-ihtiyaca-gore-kizariklik-hassasiyet",
+    "ad": "Kızarıklık/Hassasiyet",
+    "ustSlug": "cilt-bakimi-ihtiyaca-gore",
+    "aciklama": "Bu gruptaki ürünleri yerel bakım kataloğunda inceleyin.",
+    "etiketler": [],
+    "urunKodlari": ["8023", "7996"]
+  },
+  {
+    "slug": "cilt-bakimi-ihtiyaca-gore-yogunluk-hacim-kaybi-kirisiklik",
+    "ad": "Yoğunluk/Hacim Kaybı ve Kırışıklık",
+    "ustSlug": "cilt-bakimi-ihtiyaca-gore",
+    "aciklama": "Bu gruptaki ürünleri yerel bakım kataloğunda inceleyin.",
+    "etiketler": [],
+    "urunKodlari": []
+  },
+  {
+    "slug": "cilt-bakimi-ihtiyaca-gore-derin-kirisiklik-kuruluk",
+    "ad": "Derin Kırışıklık ve Kuruluk",
+    "ustSlug": "cilt-bakimi-ihtiyaca-gore",
+    "aciklama": "Bu gruptaki ürünleri yerel bakım kataloğunda inceleyin.",
+    "etiketler": [],
+    "urunKodlari": ["9917227"]
+  },
+  {
+    "slug": "cilt-bakimi-ihtiyaca-gore-leke-ton-esitsizligi",
+    "ad": "Leke/Ton Eşitsizliği",
+    "ustSlug": "cilt-bakimi-ihtiyaca-gore",
+    "aciklama": "Bu gruptaki ürünleri yerel bakım kataloğunda inceleyin.",
+    "etiketler": [],
+    "urunKodlari": ["44851"]
+  },
+  {
+    "slug": "cilt-bakimi-cilt-tipine-gore",
+    "ad": "Cilt Tipine Göre",
+    "ustSlug": "cilt-bakimi",
+    "aciklama": "Cilt tipi belirtilen bakım ürünlerini inceleyin.",
+    "etiketler": [],
+    "urunKodlari": ["demo-duru-kuru-cilt-bakim-kremi"]
+  },
+  {
+    "slug": "cilt-bakimi-cilt-tipine-gore-kuru-cilt",
+    "ad": "Kuru Cilt",
+    "ustSlug": "cilt-bakimi-cilt-tipine-gore",
+    "aciklama": "Bu gruptaki ürünleri yerel bakım kataloğunda inceleyin.",
+    "etiketler": [],
+    "urunKodlari": ["19045", "19178", "demo-duru-kuru-cilt-bakim-kremi", "19077"]
+  },
+  {
+    "slug": "cilt-bakimi-cilt-tipine-gore-akneye-egilimli-cilt",
+    "ad": "Akneye Eğilimli Cilt",
+    "ustSlug": "cilt-bakimi-cilt-tipine-gore",
+    "aciklama": "Bu gruptaki ürünleri yerel bakım kataloğunda inceleyin.",
+    "etiketler": [],
+    "urunKodlari": ["19468", "19140", "19422", "33105"]
+  },
+  {
+    "slug": "cilt-bakimi-cilt-tipine-gore-yagli-cilt",
+    "ad": "Yağlı Cilt",
+    "ustSlug": "cilt-bakimi-cilt-tipine-gore",
+    "aciklama": "Bu gruptaki ürünleri yerel bakım kataloğunda inceleyin.",
+    "etiketler": [],
+    "urunKodlari": ["19468", "19140", "19422", "33105"]
+  },
+  {
+    "slug": "cilt-bakimi-cilt-tipine-gore-karma-cilt",
+    "ad": "Karma Cilt",
+    "ustSlug": "cilt-bakimi-cilt-tipine-gore",
+    "aciklama": "Bu gruptaki ürünleri yerel bakım kataloğunda inceleyin.",
+    "etiketler": [],
+    "urunKodlari": ["19468", "19140", "19422", "33105"]
+  },
+  {
+    "slug": "cilt-bakimi-cilt-tipine-gore-hassas-cilt",
+    "ad": "Hassas Cilt",
+    "ustSlug": "cilt-bakimi-cilt-tipine-gore",
+    "aciklama": "Bu gruptaki ürünleri yerel bakım kataloğunda inceleyin.",
+    "etiketler": [],
+    "urunKodlari": ["8023", "7996", "19062", "19591", "19800"]
+  },
+  {
+    "slug": "cilt-bakimi-cilt-tipine-gore-normal-cilt",
+    "ad": "Normal Cilt",
+    "ustSlug": "cilt-bakimi-cilt-tipine-gore",
+    "aciklama": "Bu gruptaki ürünleri yerel bakım kataloğunda inceleyin.",
+    "etiketler": [],
+    "urunKodlari": ["19045", "19178", "19077"]
+  },
+  {
+    "slug": "cilt-bakimi-seriye-gore",
+    "ad": "Seriye Göre",
+    "ustSlug": "cilt-bakimi",
+    "aciklama": "Yerel katalogdaki cilt bakımı serilerini inceleyin.",
+    "etiketler": [],
+    "urunKodlari": ["19045", "19178", "8023", "7996", "19062", "19077", "19800", "19591"]
+  },
+  {
+    "slug": "cilt-bakimi-seriye-gore-hydra-water-plump",
+    "ad": "Hydra Water Plump",
+    "ustSlug": "cilt-bakimi-seriye-gore",
+    "aciklama": "Bu gruptaki ürünleri yerel bakım kataloğunda inceleyin.",
+    "etiketler": [],
+    "urunKodlari": []
+  },
+  {
+    "slug": "cilt-bakimi-seriye-gore-pure-algue",
+    "ad": "Pure Algue",
+    "ustSlug": "cilt-bakimi-seriye-gore",
+    "aciklama": "Bu gruptaki ürünleri yerel bakım kataloğunda inceleyin.",
+    "etiketler": [],
+    "urunKodlari": ["19045", "19178", "8023", "7996", "19062", "19077", "19800", "19591"]
+  },
+  {
+    "slug": "cilt-bakimi-seriye-gore-sebo-active-clear",
+    "ad": "Sebo Active Clear",
+    "ustSlug": "cilt-bakimi-seriye-gore",
+    "aciklama": "Bu gruptaki ürünleri yerel bakım kataloğunda inceleyin.",
+    "etiketler": [],
+    "urunKodlari": []
+  },
+  {
+    "slug": "cilt-bakimi-seriye-gore-pure-menthe",
+    "ad": "Pure Menthe",
+    "ustSlug": "cilt-bakimi-seriye-gore",
+    "aciklama": "Bu gruptaki ürünleri yerel bakım kataloğunda inceleyin.",
+    "etiketler": [],
+    "urunKodlari": ["19468", "19140", "19422", "33105"]
+  },
+  {
+    "slug": "cilt-bakimi-seriye-gore-pure-algue-sensitive",
+    "ad": "Pure Algue Sensitive",
+    "ustSlug": "cilt-bakimi-seriye-gore",
+    "aciklama": "Bu gruptaki ürünleri yerel bakım kataloğunda inceleyin.",
+    "etiketler": [],
+    "urunKodlari": []
+  },
+  {
+    "slug": "cilt-bakimi-seriye-gore-bright-botanical",
+    "ad": "Bright Botanical",
+    "ustSlug": "cilt-bakimi-seriye-gore",
+    "aciklama": "Bu gruptaki ürünleri yerel bakım kataloğunda inceleyin.",
+    "etiketler": [],
+    "urunKodlari": ["44851"]
+  },
+  {
+    "slug": "cilt-bakimi-seriye-gore-glow-energie",
+    "ad": "Glow Energie",
+    "ustSlug": "cilt-bakimi-seriye-gore",
+    "aciklama": "Bu gruptaki ürünleri yerel bakım kataloğunda inceleyin.",
+    "etiketler": [],
+    "urunKodlari": []
+  },
+  {
+    "slug": "cilt-bakimi-seriye-gore-anti-age-global",
+    "ad": "Anti-Age Global",
+    "ustSlug": "cilt-bakimi-seriye-gore",
+    "aciklama": "Bu gruptaki ürünleri yerel bakım kataloğunda inceleyin.",
+    "etiketler": [],
+    "urunKodlari": []
+  },
+  {
+    "slug": "cilt-bakimi-seriye-gore-riche-creme",
+    "ad": "Riche Creme",
+    "ustSlug": "cilt-bakimi-seriye-gore",
+    "aciklama": "Bu gruptaki ürünleri yerel bakım kataloğunda inceleyin.",
+    "etiketler": [],
+    "urunKodlari": []
+  },
+  {
+    "slug": "cilt-bakimi-seriye-gore-lift-pro-collagene",
+    "ad": "Lift Pro Collagene",
+    "ustSlug": "cilt-bakimi-seriye-gore",
+    "aciklama": "Bu gruptaki ürünleri yerel bakım kataloğunda inceleyin.",
+    "etiketler": [],
+    "urunKodlari": ["product_64310"]
+  },
+  {
     "slug": "sac",
     "ad": "Saç",
     "aciklama": "Şampuan, saç kremi ve saç bakım ürünleri.",
     "etiketler": ["Saç"],
     "urunKodlari": ["35114", "49080", "02155"]
+  },
+  {
+    "slug": "sac-urune-gore",
+    "ad": "Saç · Ürüne Göre",
+    "ustSlug": "sac",
+    "aciklama": "Şampuan, saç kremi, maske ve uzman bakım ürünleri.",
+    "etiketler": [],
+    "urunKodlari": ["product_63158", "product_63005", "product_63098", "product_63218", "product_44242", "product_75587", "demo-kuzey-yulaf-sac-maskesi", "demo-ada-adacayi-sampuan", "demo-kuzey-sampuan", "demo-kuzey-sac-kremi", "demo-kuzey-kuru-sac-bakim-kremi"]
+  },
+  {
+    "slug": "sac-ihtiyaca-gore",
+    "ad": "Saç · İhtiyaca Göre",
+    "ustSlug": "sac",
+    "aciklama": "Saç bakım ihtiyaçlarına yönelik yerel katalog seçkisi.",
+    "etiketler": [],
+    "urunKodlari": ["product_63158", "product_63005", "product_63098", "product_63218", "product_44242", "product_75587", "demo-kuzey-kuru-sac-bakim-kremi"]
+  },
+  {
+    "slug": "sac-sac-tipine-gore",
+    "ad": "Saç Tipine Göre",
+    "ustSlug": "sac",
+    "aciklama": "Saç tipi belirtilen bakım ürünleri.",
+    "etiketler": [],
+    "urunKodlari": ["demo-kuzey-kuru-sac-bakim-kremi"]
+  },
+  {
+    "slug": "sac-erkek-sac-bakimi",
+    "ad": "Erkek Saç Bakımı",
+    "ustSlug": "sac",
+    "aciklama": "Erkek saç bakımı için yerel katalog seçkisi.",
+    "etiketler": [],
+    "urunKodlari": ["demo-kuzey-erkek-jel", "demo-kuzey-erkek-sampuan"]
   },
   {
     "slug": "makyaj",
@@ -67,18 +331,15 @@
   },
   {
     "slug": "yuz-temizleyiciler",
-    "ad": "Yüz Temizleyicileri",
+    "ad": "Yüz Temizleme Jeli ve Yağı",
     "aciklama": "Günlük yüz temizliği için jel ve köpük seçenekleri.",
     "ustSlug": "cilt-bakimi",
     "etiketler": [],
-    "urunKodlari": [
-      "demo-ada-yesil-cay-jel",
-      "demo-duru-yuz-kopugu"
-    ]
+    "urunKodlari": ["19468", "19045", "8023", "19422", "19062", "19140", "19178", "44851", "19077", "7996", "19800", "33105", "19591"]
   },
   {
     "slug": "yuz-nemlendiricileri",
-    "ad": "Yüz Nemlendiricileri",
+    "ad": "Nemlendirici Gündüz Kremi",
     "aciklama": "Günlük bakım kremlerini karşılaştır.",
     "ustSlug": "cilt-bakimi",
     "etiketler": [],
@@ -89,7 +350,7 @@
   },
   {
     "slug": "yuz-serumlari",
-    "ad": "Yüz Serumları",
+    "ad": "Cilt Bakım Serumu",
     "aciklama": "Bakım rutinine ekleyebileceğin serumlar.",
     "ustSlug": "cilt-bakimi",
     "etiketler": [],
@@ -99,13 +360,61 @@
   },
   {
     "slug": "yuz-maskeleri",
-    "ad": "Yüz Maskeleri",
+    "ad": "Yüz Maskesi ve Peeling",
     "aciklama": "Durulanan yüz maskelerini incele.",
     "ustSlug": "cilt-bakimi",
     "etiketler": [],
     "urunKodlari": [
       "demo-duru-yulaf-yuz-maskesi"
     ]
+  },
+  {
+    "slug": "goz-makyaj-temizleyici",
+    "ad": "Göz Makyaj Temizleyici",
+    "ustSlug": "cilt-bakimi",
+    "aciklama": "Göz makyajını temizlemeye yönelik ürünleri inceleyin.",
+    "etiketler": [],
+    "urunKodlari": []
+  },
+  {
+    "slug": "micellar-su-ve-tonik",
+    "ad": "Micellar Su ve Tonik",
+    "ustSlug": "cilt-bakimi",
+    "aciklama": "Micellar temizleyiciler ve tonikler.",
+    "etiketler": [],
+    "urunKodlari": ["7996", "19800", "19591"]
+  },
+  {
+    "slug": "nemlendirici-gece-kremi",
+    "ad": "Nemlendirici Gece Kremi",
+    "ustSlug": "cilt-bakimi",
+    "aciklama": "Gece bakımına yönelik nemlendiriciler ve bakım setleri.",
+    "etiketler": [],
+    "urunKodlari": ["9917227"]
+  },
+  {
+    "slug": "goz-kremi",
+    "ad": "Göz Kremi",
+    "ustSlug": "cilt-bakimi",
+    "aciklama": "Göz çevresi bakım ürünleri ve bunları içeren setler.",
+    "etiketler": [],
+    "urunKodlari": ["9917224", "9917225"]
+  },
+  {
+    "slug": "gunes-koruyucu-krem-ve-losyon",
+    "ad": "Güneş Koruyucu Krem ve Losyon",
+    "ustSlug": "cilt-bakimi",
+    "aciklama": "Güneş koruyucu krem ve losyonları inceleyin.",
+    "etiketler": [],
+    "urunKodlari": []
+  },
+  {
+    "slug": "bb-krem",
+    "ad": "BB Krem",
+    "ustSlug": "cilt-bakimi",
+    "aciklama": "Renkli bakım kremlerini inceleyin.",
+    "etiketler": [],
+    "urunKodlari": []
   },
   {
     "slug": "sampuanlar",

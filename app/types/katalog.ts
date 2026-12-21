@@ -45,6 +45,7 @@ export type KatalogGrupTuru = 'kategori' | 'marka' | 'kampanya'
 export type KatalogSiralama = '' | 'artan' | 'azalan'
 
 export interface KatalogFiltreleri {
+  kategori?: string
   ara: string
   minFiyat: string
   maxFiyat: string

@@ -1,3 +1,6 @@
+import { onerilenBBKrem } from '../app/data/onerilen-bb-krem'
+import tumCiltVerisi from '../app/data/urun-tipine-gore.json'
+import yuzTemizlemeKatalogVerisi from '../app/data/yuz-temizleyiciler-katalog.json'
 import adventGorselleri from '../app/data/advent-galeri.json'
 import bannerVerisi from '../app/data/bannerlar.json'
 import hediyeVerisi from '../app/data/hediye-setleri.json'
@@ -5,6 +8,7 @@ import kampanyaVerisi from '../app/data/kampanyalar.json'
 import kategoriVerisi from '../app/data/kategoriler.json'
 import markaVerisi from '../app/data/markalar.json'
 import ornekUrunVerisi from '../app/data/ornek-katalog-urunleri.json'
+import { yuzTemizlemeUrunleri } from '../app/data/yuz-temizleme-urunleri'
 import { yeniUrunler } from '../app/data/products'
 import yilbasiVerisi from '../app/data/yilbasi-koleksiyonu.json'
 import type { BannerYaniti, KampanyaOzeti, KatalogGrubu, KatalogGrubuBaglantisi, KatalogGrubuOzeti, KatalogKarti, KatalogUrunu } from '../app/types/katalog'
@@ -85,6 +89,16 @@ export const hediyeSetleri: KatalogUrunu[] = hediyeVerisi
 
 export { yeniUrunler }
 
+const eskiYuzTemizlemeKayitlari = new Map(yuzTemizlemeUrunleri.map(urun => [String(urun.id), urun]))
+const ciltTemizlemeKatalogu: KatalogUrunu[] = yuzTemizlemeKatalogVerisi.map(urun => {
+  const eskiKayit = eskiYuzTemizlemeKayitlari.get(urun.id)
+  return {
+    ...urun,
+    kategori: 'Cilt BakÄ±mÄ±',
+    galeri: eskiKayit?.gorseller?.map(src => ({ src, alt: urun.ad })),
+  }
+})
+
 interface KaynakKategori extends KatalogGrubu {
   etiketler: string[]
   urunKodlari?: string[]
@@ -107,8 +121,17 @@ export function urunKategoriEtiketleri(urun: KatalogKarti): string[] {
   return [...(urun.kategori ? [urun.kategori] : []), ...(urun.kategoriler ?? [])]
 }
 
+const kategorilerBySlug = new Map(kategoriler.map(kategori => [kategori.slug, kategori]))
+
 function kategoriBaglantilari(uyelikler: KaynakKategori[]): KatalogGrubuBaglantisi[] {
-  const sluglar = new Set(uyelikler.flatMap(({ slug, ustSlug }) => ustSlug ? [slug, ustSlug] : [slug]))
+  const sluglar = new Set<string>()
+  for (const uyelik of uyelikler) {
+    let kategori: KaynakKategori | undefined = uyelik
+    while (kategori && !sluglar.has(kategori.slug)) {
+      sluglar.add(kategori.slug)
+      kategori = kategori.ustSlug ? kategorilerBySlug.get(kategori.ustSlug) : undefined
+    }
+  }
   return kategoriler
     .filter(({ slug }) => sluglar.has(slug))
     .map(({ slug, ad }) => ({ slug, ad }))
@@ -144,7 +167,7 @@ const ornekUrunler: KatalogKarti[] = ornekUrunVerisi.map((urun) => {
 })
 
 const urunlerById = new Map<string, KatalogKarti>()
-for (const urun of [...yilbasiKoleksiyonu, ...hediyeSetleri, ...yeniUrunler]) {
+for (const urun of [...yilbasiKoleksiyonu, ...hediyeSetleri, ...yeniUrunler, ...ciltTemizlemeKatalogu]) {
   if (urunlerById.has(urun.id)) continue
   urunlerById.set(urun.id, {
     ...urun,
@@ -153,6 +176,23 @@ for (const urun of [...yilbasiKoleksiyonu, ...hediyeSetleri, ...yeniUrunler]) {
   })
 }
 for (const urun of ornekUrunler) urunlerById.set(urun.id, urun)
+
+const tipSlug = 'cilt-bakimi-urun-tipine-gore'
+const tipGruplari = kategoriBaglantilari(kategoriler.filter(kategori => kategori.slug === tipSlug))
+const tumCilt = tumCiltVerisi.map(urun => {
+  const eski = urunlerById.get(urun.id) ?? urunlerById.get('product_' + urun.urunKodu)
+  const gruplar = [...(eski?.katalogKategorileri ?? []), ...tipGruplari]
+  const kart: KatalogKarti = {
+    ...eski,
+    ...urun,
+    id: eski?.id ?? urun.id,
+    kategori: 'Cilt Bakımı',
+    katalogKategorileri: [...new Map(gruplar.map(kategori => [kategori.slug, kategori])).values()],
+    marka: markaBaglantilari.get('yves-rocher'),
+  }
+  urunlerById.set(kart.id, kart)
+  return kart
+})
 
 export const katalogUrunleri = [...urunlerById.values()]
 
@@ -169,6 +209,17 @@ function grupKataloglariniOlustur(
 export const kategoriKataloglari = grupKataloglariniOlustur(kategoriler, (urun, slug) =>
   urun.katalogKategorileri?.some(kategori => kategori.slug === slug) ?? false,
 )
+const tipKatalogu = kategoriKataloglari.get(tipSlug)
+if (tipKatalogu) {
+  tipKatalogu.urunler = tumCilt
+  tipKatalogu.bilgi.urunAdedi = tumCilt.length
+  tipKatalogu.bilgi.ad = 'ÜRÜN TİPİNE GÖRE'
+}
+const yuzTemizleyiciler = kategoriKataloglari.get('yuz-temizleyiciler')
+if (yuzTemizleyiciler) {
+  const sira = new Map(yuzTemizlemeKatalogVerisi.map((urun, index) => [urun.id, index]))
+  yuzTemizleyiciler.urunler.sort((a, b) => (sira.get(a.id) ?? Infinity) - (sira.get(b.id) ?? Infinity))
+}
 export const markaKataloglari = grupKataloglariniOlustur(markalar, (urun, slug) => urun.marka?.slug === slug)
 
 const hediyeSetiKodlari = new Set(hediyeSetleri.map(urun => urun.id))
@@ -200,5 +251,6 @@ export const kampanyaKataloglari = new Map(kampanyalar.map(({ kaynak, kategoriSl
 export const bannerlar: BannerYaniti = bannerVerisi
 
 export function katalogUrunuBul(id: string) {
+  if (id === onerilenBBKrem.id) return onerilenBBKrem as KatalogKarti
   return urunlerById.get(id) ?? katalogUrunleri.find(urun => urun.urunKodu === id)
 }

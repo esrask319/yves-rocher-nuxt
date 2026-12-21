@@ -77,6 +77,7 @@ magazaStore.koleksiyonlariAyarla(hediyeSetleri, yilbasiTumUrunler, [
 const yilbasiKesfetKartlari = [
   {
     gorsel: '/images/yilbasi-kesfet/yilbasi-koleksiyonu.jpeg',
+    hedef: '/yilbasi-ozel-koleksiyonu',
     video: {
       webm: 'https://medias.yves-rocher.fr/videos/XMAS26/hp_xmas_26-offre-1.mp4?twic=v1/cover=300x439/output=vp9',
       mp4: 'https://medias.yves-rocher.fr/videos/XMAS26/hp_xmas_26-offre-1.mp4?twic=v1/cover=300x439/output=h264',
@@ -85,10 +86,12 @@ const yilbasiKesfetKartlari = [
   },
   {
     gorsel: '/images/yilbasi-kesfet/hediye-setleri.jpeg',
+    hedef: '/yilbasi-ozel-koleksiyonu?seri=hediye-setleri',
     baslik: 'Hediye setleriyle sevdiklerini şımart!',
   },
   {
     gorsel: '/images/yilbasi-kesfet/yilbasi-firsatlari.jpeg',
+    hedef: '/kampanyalar/yilbasi',
     video: {
       webm: 'https://medias.yves-rocher.fr/videos/XMAS26/hp_xmas_26-offre-3.mp4?twic=v1/cover=300x439/output=vp9',
       mp4: 'https://medias.yves-rocher.fr/videos/XMAS26/hp_xmas_26-offre-3.mp4?twic=v1/cover=300x439/output=h264',
@@ -97,6 +100,7 @@ const yilbasiKesfetKartlari = [
   },
   {
     gorsel: '/images/yilbasi-kesfet/advent-calendar.jpeg',
+    hedef: '/urun/18722',
     baslik: 'Advent Calendar ile her gün yeni bir sürpriz!',
   },
 ]
@@ -584,11 +588,12 @@ onUnmounted(() => {
         <p class="yilbasi-kesfet-aciklamasi">
           Yılbaşına özel koleksiyonlar ve güzellik dolu sürprizler.
         </p>
-        <p class="kampanyalar-tumunu-gor">Tümünü Gör</p>
+        <NuxtLink class="kampanyalar-tumunu-gor" to="/yilbasi-ozel-koleksiyonu">Tümünü Gör</NuxtLink>
         <div class="yilbasi-kesfet-kartlari">
-          <article
+          <NuxtLink
             v-for="kart in yilbasiKesfetKartlari"
             :key="kart.gorsel"
+            :to="kart.hedef"
             class="yilbasi-kesfet-karti"
           >
             <div class="yilbasi-kesfet-gorsel-alani">
@@ -614,7 +619,7 @@ onUnmounted(() => {
                 <h3>{{ kart.baslik }}</h3>
               </div>
             </div>
-          </article>
+          </NuxtLink>
         </div>
       </div>
     </section>

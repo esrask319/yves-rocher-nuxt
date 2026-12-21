@@ -14,6 +14,7 @@ const props = withDefaults(defineProps<{
   baslikEtiketi?: string
   koleksiyonOzel?: boolean
   kompakt?: boolean
+  kompaktMiktarGoster?: boolean
   gorselAdresi?: string
   detayAdresi?: string
   favoriGoster?: boolean
@@ -32,6 +33,9 @@ const emit = defineEmits<{
 }>()
 
 const seriRenkleri: Record<string, string> = {
+  'PURE MENTHE': '#329c6d',
+  'PURE ALGUE': '#408daf',
+  'BRIGHT BOTANICAL': '#9a536e',
   'BOTANİK SAÇ BAKIMI': '#106031',
   'YILBAŞI ÖZEL KOLEKSİYONU': '#724455',
   'BOIS DE SAUGE': '#a44358',
@@ -76,7 +80,7 @@ const etiketRengi = computed(() => {
     >
       <div class="urun-gorseli">
         <UrunGorseli :src="gorselAdresi || urun.gorsel" :yedek-src="gorselAdresi ? urun.gorsel : urun.yedekGorsel" :alt="urun.kartAdi || urun.ad" />
-        <UrunEtiketi v-if="urun.yeni && yeniEtiketiGoster" class="yeni-etiketi" metin="YENİ" />
+        <UrunEtiketi v-if="(urun.yeni || urun.cokSatan) && yeniEtiketiGoster" class="yeni-etiketi" :metin="urun.yeni ? 'YENİ' : 'ÇOK SATAN'" />
       </div>
     </component>
 
@@ -103,12 +107,13 @@ const etiketRengi = computed(() => {
           </div>
           <component :is="baslikEtiketi" class="urun-basligi">
             <span>{{ urun.kartAdi || urun.ad }}</span>
+            <span v-if="!kompakt && urun.kartAciklamasi" class="urun-kart-aciklamasi"> {{ urun.kartAciklamasi }}</span>
           </component>
           <p v-if="urun.kartAltAciklamasi" class="urun-kart-alt-aciklamasi">{{ urun.kartAltAciklamasi }}</p>
         </div>
       </component>
 
-      <UrunKartiAltBilgisi :urun="urun" :miktari-gizle="kompakt" :puan-goster="puanGoster" @sepete-ekle="emit('sepete-ekle', urun)" />
+      <UrunKartiAltBilgisi :urun="urun" :miktari-gizle="kompakt && !kompaktMiktarGoster" :puan-goster="puanGoster" @sepete-ekle="emit('sepete-ekle', urun)" />
     </div>
 
     <div v-if="hizliInceleme || favoriGoster" class="urun-karti-eylemleri">
@@ -267,6 +272,8 @@ const etiketRengi = computed(() => {
   -webkit-line-clamp: 3;
   line-clamp: 3;
 }
+
+.urun-kart-aciklamasi { font-weight: 400; }
 
 .hizli-incele-dugmesi, .urun-karti-favorisi {
   display: inline-grid;

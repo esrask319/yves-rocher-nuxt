@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import { computed, ref, useId, watch } from 'vue'
 import UrunKarti from '~/components/molecules/UrunKarti.vue'
-import type { KatalogUrunu } from '~/types/katalog'
+import type { KatalogKarti } from '~/types/katalog'
 import type { UrunKartiVerisi } from '~/types/urun'
 import { urunDetayYolu } from '~/utils/katalog-yollari'
 
 const props = defineProps<{
-  kartlar: KatalogUrunu[]
+  kartlar: KatalogKarti[]
   favoriIdleri: ReadonlySet<string>
+  miktarGoster?: boolean
+  yesilTema?: boolean
 }>()
 const emit = defineEmits<{
   'sepete-ekle': [urun: UrunKartiVerisi]
@@ -84,7 +86,7 @@ watch(liste, (alan, _, temizle) => {
 </script>
 
 <template>
-  <section class="koleksiyon-one-cikanlar" :style="{ '--ok-dikey-konumu': okDikeyKonumu + 'px' }" :aria-labelledby="baslikId">
+  <section class="koleksiyon-one-cikanlar" :class="{ 'koleksiyon-one-cikanlar--yesil': yesilTema }" :style="{ '--ok-dikey-konumu': okDikeyKonumu + 'px' }" :aria-labelledby="baslikId">
     <h2 :id="baslikId">Kategorinin Öne Çıkanları</h2>
     <div :id="listeId" ref="liste" class="koleksiyon-one-cikanlar-listesi" role="group"
       aria-label="Öne çıkan ürünler" tabindex="0"
@@ -92,10 +94,10 @@ watch(liste, (alan, _, temizle) => {
       @scroll.passive="konumuGuncelle" @scrollend="elleKaydir" @wheel.passive="elleKaydir" @pointerdown="elleKaydir">
       <UrunKarti v-for="urun in gosterilenKartlar" :key="urun.id"
         class="yilbasi-karti yilbasi-karti--one-cikan"
-        :urun="urun" :detay-adresi="urunDetayYolu(urun.id)"
+        :urun="urun" :gorsel-adresi="urun.oneCikanGorseli" :detay-adresi="urunDetayYolu(urun.id)"
         :favoride="favoriIdleri.has(urun.id)" baslik-etiketi="h3"
         :favori-goster="false" :hizli-inceleme="false" :yeni-etiketi-goster="false"
-        koleksiyon-ozel
+        koleksiyon-ozel :kompakt-miktar-goster="miktarGoster"
         @sepete-ekle="emit('sepete-ekle', $event)"
       />
     </div>
@@ -261,6 +263,11 @@ watch(liste, (alan, _, temizle) => {
 .koleksiyon-one-cikanlar-oklari button:hover { background: #f6fbf6; }
 .koleksiyon-one-cikanlar-oklari button:is(:active, :focus-visible) { outline: 1px solid #014e2e; outline-offset: 2px; }
 .koleksiyon-one-cikanlar-oklari button:disabled { display: none; }
+
+.koleksiyon-one-cikanlar--yesil { padding: clamp(14px, 1.3vw, 20px); background: #dfede0; }
+.koleksiyon-one-cikanlar--yesil h2 { color: #014e2e; font: 700 24px/1.2 Montserrat, sans-serif; }
+.koleksiyon-one-cikanlar--yesil .koleksiyon-one-cikanlar-oklari button { border-color: #014e2e; background: #fff; color: #014e2e; }
+.koleksiyon-one-cikanlar--yesil .koleksiyon-one-cikanlar-oklari button:hover:not(:disabled) { background: #e8f1e7; }
 
 @media (max-width: 1160px) { .koleksiyon-one-cikanlar { --kart-sayisi: 4; } }
 @media (max-width: 800px) { .koleksiyon-one-cikanlar { --kart-sayisi: 3; } }

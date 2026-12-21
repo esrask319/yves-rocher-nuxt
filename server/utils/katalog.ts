@@ -3,9 +3,10 @@ import type { KatalogYaniti } from '../../app/types/katalog'
 
 export async function katalogYanitiniGetir<T>(event: H3Event, yol: string, bulunamadi = 'Product not found') {
   const { katalogApiUrl } = useRuntimeConfig(event)
+  const apiAdresi = process.env.NUXT_KATALOG_API_URL || katalogApiUrl
   try {
     return await $fetch<T>('/api/' + yol, {
-      baseURL: katalogApiUrl,
+      baseURL: apiAdresi,
       query: getQuery(event),
       timeout: 3500,
       retry: 0,

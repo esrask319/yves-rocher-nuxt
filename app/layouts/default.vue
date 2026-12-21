@@ -4,10 +4,12 @@ import AdetRozeti from '~/components/atoms/AdetRozeti.vue'
 import UrunAramaFormu from '~/components/molecules/UrunAramaFormu.vue'
 import GirisPenceresi from '~/components/organisms/GirisPenceresi.vue'
 import HizliUrunPenceresi from '~/components/organisms/HizliUrunPenceresi.vue'
+import MenuPaneli from '~/components/organisms/MenuPaneli.vue'
 import MiniSepet from '~/components/organisms/MiniSepet.vue'
+import { menuPaneliKategorileri } from '~/data/menu-paneli'
 import { magazaDuyurulari } from '~/data/magaza-duyurulari'
 import { useKimlikFormu } from '~/composables/useKimlikFormu'
-import { altKategoriBaglantilari, aramaMetniniAl } from '~/utils/katalog-yollari'
+import { aramaMetniniAl } from '~/utils/katalog-yollari'
 import { useArayuzStore } from '~/stores/arayuz'
 import { useFavorilerStore } from '~/stores/favoriler'
 import { useSepetStore } from '~/stores/sepet'
@@ -183,54 +185,7 @@ const rehberCiltTipi = ref('')
 const rehberOneriKaynagi = ref('')
 const menuAcik = ref(false)
 const menuDugmesi = ref<HTMLElement | null>(null)
-const menuKapatDugmesi = ref<HTMLElement | null>(null)
-const menuPanelGovde = ref<HTMLElement | null>(null)
-const acikAltMenu = ref('')
 let menuOncekiBodyOverflow = ''
-
-interface MenuBaglantisi {
-  ad: string
-  hedef: string
-  altBaglantilar?: ReturnType<typeof altKategoriBaglantilari>
-}
-
-function kategoriMenuBaglantisi(ad: string, slug: string): MenuBaglantisi {
-  return { ad, hedef: '/kategori/' + slug, altBaglantilar: altKategoriBaglantilari(slug) }
-}
-
-const menuKategorileri: MenuBaglantisi[] = [
-  {
-    ad: 'Yılbaşı Özel Koleksiyonu',
-    hedef: '/yilbasi-ozel-koleksiyonu',
-    altBaglantilar: [
-      ...altKategoriBaglantilari('yilbasi-koleksiyonu'),
-      { ad: 'Advent Calendar', yol: '/AdventCalendar' },
-      { ad: 'Hediye Önerileri', yol: '/HediyeOnerileri' },
-    ],
-  },
-  kategoriMenuBaglantisi('Cilt Bakımı', 'cilt-bakimi'),
-  kategoriMenuBaglantisi('Saç', 'sac'),
-  kategoriMenuBaglantisi('Makyaj', 'makyaj'),
-  kategoriMenuBaglantisi('Parfüm', 'parfum'),
-  kategoriMenuBaglantisi('Vücut & Banyo', 'vucut-banyo'),
-  kategoriMenuBaglantisi('Güneş & Monoï', 'gunes-monoi'),
-  kategoriMenuBaglantisi('Erkek', 'erkek'),
-  kategoriMenuBaglantisi('Setler', 'setler'),
-  { ad: 'Tüm kategoriler', hedef: '/kategori' },
-  { ad: 'Markalar', hedef: '/marka' },
-  { ad: 'Kampanyalar', hedef: '/kampanyalar' },
-  { ad: 'Green Impact Index', hedef: '/yesil-etki' },
-  {
-    ad: 'Markamız',
-    hedef: '/#markamiz-basligi',
-    altBaglantilar: [
-      { ad: 'Hakkımızda', yol: '/hakkimizda' },
-      { ad: 'Bitkisel Bakım Rehberi', yol: '/markamiz/dermo-botanik' },
-      { ad: 'Ambalaj ve Yeniden Kullanım', yol: '/markamiz/dogayi-koruma' },
-      { ad: 'Cilt Bakımı Rehberi', yol: '/cilt-analizi' },
-    ],
-  },
-]
 
 const altFooterUlkeMenusuAcik = ref(false)
 const altFooterUlkeSecici = ref<HTMLElement | null>(null)
@@ -378,11 +333,6 @@ async function menuAc() {
   menuOncekiBodyOverflow = document.body.style.overflow
   document.body.style.overflow = 'hidden'
   menuAcik.value = true
-  await nextTick()
-  if (menuPanelGovde.value) {
-    menuPanelGovde.value.scrollTop = 0
-  }
-  menuKapatDugmesi.value?.focus()
 }
 
 function menuKapat() {
@@ -391,7 +341,6 @@ function menuKapat() {
   }
 
   menuAcik.value = false
-  acikAltMenu.value = ''
   document.body.style.overflow = menuOncekiBodyOverflow
   nextTick(() => menuDugmesi.value?.focus())
 }
@@ -406,10 +355,6 @@ function menuKlavyeKisayolu(event: KeyboardEvent) {
 function menuKisayoluSec(yol: '/bildirimler' | '/magazalar' | '/siparislerim') {
   menuKapat()
   return navigateTo(yol)
-}
-
-function altMenuyuDegistir(hedef: string) {
-  acikAltMenu.value = acikAltMenu.value === hedef ? '' : hedef
 }
 
 function hediyeCevaplariniSifirla() {
@@ -759,160 +704,26 @@ onUnmounted(() => {
       </nav>
     </header>
 
-    <Transition name="menu-panel">
-      <div
-        v-if="menuAcik"
-        class="menu-panel-kaplama"
-        @click.self="menuKapat"
-      >
-        <aside
-          id="menu-paneli"
-          class="menu-panel-icerik"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Menü"
-          tabindex="-1"
-        >
-          <div class="menu-panel-ust">
-            <button
-              ref="menuKapatDugmesi"
-              type="button"
-              class="menu-panel-kapat"
-              aria-label="Menüyü kapat"
-              @click="menuKapat"
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="m6 6 12 12M18 6 6 18" />
-              </svg>
-            </button>
+    <MenuPaneli :acik="menuAcik" :kategoriler="menuPaneliKategorileri" @kapat="menuKapat">
+      <section class="menu-kisayollar" aria-labelledby="menu-kisayollar-basligi">
+        <h2 id="menu-kisayollar-basligi">Kısayollarım</h2>
+        <div class="menu-kisayol-hesap">
+          <span class="menu-kisayol-profil">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+          </span>
+          <div>
+            <p>Daha iyi bir alışveriş deneyimi için</p>
+            <button type="button" @click="hesabiGoster">{{ kimlikStore.oturumAcik ? 'Hesabım' : 'Giriş Yap / Üye Ol' }}</button>
           </div>
-
-          <div ref="menuPanelGovde" class="menu-panel-govde">
-            <nav aria-label="Ürün kategorileri">
-              <ul class="menu-kategori-listesi">
-                <li
-                  v-for="(kategori, index) in menuKategorileri"
-                  :key="kategori.ad"
-                  :class="{
-                    'menu-kategori-vurgulu': index === 0,
-                    'menu-kategori-guclu':
-                      kategori.ad === 'Kampanyalar' ||
-                      kategori.ad === 'Green Impact Index',
-                  }"
-                >
-                  <div class="menu-kategori-basligi">
-                    <NuxtLink
-                      :to="kategori.hedef"
-                      class="menu-kategori-satiri"
-                      @click="menuKapat"
-                    >
-                      <span>{{ kategori.ad }}</span>
-                    </NuxtLink>
-                    <button
-                      v-if="kategori.altBaglantilar?.length"
-                      type="button"
-                      class="menu-alt-dugmesi"
-                      :aria-label="kategori.ad + ' alt kategorileri'"
-                      :aria-expanded="acikAltMenu === kategori.hedef"
-                      :aria-controls="'menu-alt-' + index"
-                      @click="altMenuyuDegistir(kategori.hedef)"
-                    >
-                      <svg class="menu-satir-oku" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="m6 9 6 6 6-6" />
-                      </svg>
-                    </button>
-                  </div>
-                  <ul
-                    v-if="kategori.altBaglantilar?.length"
-                    v-show="acikAltMenu === kategori.hedef"
-                    :id="'menu-alt-' + index"
-                    class="menu-alt-baglantilar"
-                  >
-                    <li v-for="baglanti in kategori.altBaglantilar" :key="baglanti.yol">
-                      <NuxtLink :to="baglanti.yol" @click="menuKapat">{{ baglanti.ad }}</NuxtLink>
-                    </li>
-                  </ul>
-                </li>
-              </ul>
-            </nav>
-
-            <section class="menu-kisayollar" aria-labelledby="menu-kisayollar-basligi">
-              <h2 id="menu-kisayollar-basligi">Kısayollarım</h2>
-              <div class="menu-kisayol-hesap">
-                <span class="menu-kisayol-profil">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <circle cx="12" cy="8" r="4" />
-                    <path d="M4 21a8 8 0 0 1 16 0" />
-                  </svg>
-                </span>
-                <div>
-                  <p>Daha iyi bir alışveriş deneyimi için</p>
-                  <button type="button" @click="hesabiGoster">
-                    {{ kimlikStore.oturumAcik ? 'Hesabım' : 'Giriş Yap / Üye Ol' }}
-                  </button>
-                </div>
-              </div>
-              <ul class="menu-kisayol-listesi">
-                <li>
-                  <button type="button" @click="menuKisayoluSec('/bildirimler')">
-                    <svg
-                      class="menu-bildirim-zili"
-                      viewBox="0 0 24 24"
-                      aria-hidden="true"
-                    >
-                      <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
-                      <path d="M10 21h4" />
-                    </svg>
-                    <span>Bildirimlerim</span>
-                    <span
-                      v-if="okunmamisBildirimSayisi"
-                      class="bildirim-rozeti menu-bildirim-rozeti"
-                    >
-                      {{ okunmamisBildirimSayisi }}
-                    </span>
-                    <svg
-                      class="menu-bildirim-chevron"
-                      viewBox="0 0 24 24"
-                      aria-hidden="true"
-                    >
-                      <path d="m6 9 6 6 6-6" />
-                    </svg>
-                  </button>
-                </li>
-                <li>
-                  <button type="button" @click="favorileriGoster">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.8 4.8 0 0 1 12 6.5a4.8 4.8 0 0 1 8.8 2.3Z" />
-                    </svg>
-                    <span>Favorilerim</span>
-                  </button>
-                </li>
-                <li>
-                  <button type="button" @click="menuKisayoluSec('/siparislerim')">
-                    <svg class="menu-kamyon-simgesi" viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M2.5 6.5h11v10h-11z" />
-                      <path d="M13.5 10h4l4 4v2.5h-8z" />
-                      <circle cx="7" cy="18.5" r="1.8" />
-                      <circle cx="18" cy="18.5" r="1.8" />
-                    </svg>
-                    <span>Sipariş Takibi</span>
-                  </button>
-                </li>
-                <li>
-                  <button type="button" @click="menuKisayoluSec('/magazalar')">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M12 22s8-7.3 8-13a8 8 0 1 0-16 0c0 5.7 8 13 8 13Z" />
-                      <circle cx="12" cy="9" r="2.5" />
-                    </svg>
-                    <span>Tüm mağazalar</span>
-                  </button>
-                </li>
-              </ul>
-            </section>
-          </div>
-        </aside>
-      </div>
-    </Transition>
+        </div>
+        <ul class="menu-kisayol-listesi">
+          <li><button type="button" @click="menuKisayoluSec('/bildirimler')"><svg class="menu-bildirim-zili" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M10 21h4" /></svg><span>Bildirimlerim</span><span v-if="okunmamisBildirimSayisi" class="bildirim-rozeti menu-bildirim-rozeti">{{ okunmamisBildirimSayisi }}</span><svg class="menu-bildirim-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button></li>
+          <li><button type="button" @click="favorileriGoster"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.8 4.8 0 0 1 12 6.5a4.8 4.8 0 0 1 8.8 2.3Z" /></svg><span>Favorilerim</span></button></li>
+          <li><button type="button" @click="menuKisayoluSec('/siparislerim')"><svg class="menu-kamyon-simgesi" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 6.5h11v10h-11z" /><path d="M13.5 10h4l4 4v2.5h-8z" /><circle cx="7" cy="18.5" r="1.8" /><circle cx="18" cy="18.5" r="1.8" /></svg><span>Sipariş Takibi</span></button></li>
+          <li><button type="button" @click="menuKisayoluSec('/magazalar')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-7.3 8-13a8 8 0 1 0-16 0c0 5.7 8 13 8 13Z" /><circle cx="12" cy="9" r="2.5" /></svg><span>Tüm mağazalar</span></button></li>
+        </ul>
+      </section>
+    </MenuPaneli>
 
     <p v-if="arayuz.bildirim" class="bolum-mesaji" role="status">
       {{ arayuz.bildirim }}
@@ -1469,32 +1280,7 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-.menu-kategori-basligi { display: flex; align-items: stretch; }
-.menu-kategori-basligi .menu-kategori-satiri { flex: 1; min-width: 0; }
-.menu-kategori-basligi .menu-kategori-satiri > span { white-space: normal; }
-
-.menu-alt-dugmesi {
-  display: grid;
-  flex: 0 0 44px;
-  place-items: center;
-  min-height: 44px;
-  border: 0;
-  background: transparent;
-  color: #014e2e;
-  cursor: pointer;
-}
-
-.menu-alt-dugmesi:hover, .menu-alt-dugmesi:focus-visible { background: #e8f1e7; }
-.menu-alt-dugmesi[aria-expanded='true'] svg { transform: rotate(180deg); }
-.menu-alt-baglantilar { margin: 0; padding: 0 12px 8px 24px; list-style: none; }
-
-.menu-alt-baglantilar a, .site-footer-ulke-listesi a {
-  display: block;
-  padding: 9px 12px;
-  color: #014e2e;
-  text-underline-offset: 3px;
-}
-
-.menu-alt-baglantilar a:hover, .site-footer-ulke-listesi a:hover { background: #e8f1e7; }
+.site-footer-ulke-listesi a { display: block; padding: 9px 12px; color: #014e2e; text-underline-offset: 3px; }
+.site-footer-ulke-listesi a:hover { background: #e8f1e7; }
 .bulten-onayi { grid-column: 1 / -1; margin: 8px 0 0; }
 </style>

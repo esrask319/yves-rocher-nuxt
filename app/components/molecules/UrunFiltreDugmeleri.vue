@@ -8,9 +8,13 @@ withDefaults(defineProps<{
   kategoriSecili?: boolean
   kategoriAdedi?: number
   banner?: boolean
+  ekDugmeler?: { id: string, ad: string, secili: boolean }[]
 }>(), { acikFiltre: '', kategoriAdedi: 0 })
 
-const emit = defineEmits<{ sec: [panel: 'tumu' | 'fiyat' | 'kategori', event: MouseEvent] }>()
+const emit = defineEmits<{
+  sec: [panel: 'tumu' | 'fiyat' | 'kategori', event: MouseEvent]
+  'grup-sec': [panel: string]
+}>()
 </script>
 
 <template>
@@ -58,6 +62,7 @@ const emit = defineEmits<{ sec: [panel: 'tumu' | 'fiyat' | 'kategori', event: Mo
     <button
       type="button"
       class="filtre-dugmesi"
+      v-if="!ekDugmeler"
       :class="{ 'filtre-dugmesi--secili': kategoriSecili }"
       :aria-expanded="acikFiltre === 'kategori'"
       :aria-controls="panelId"
@@ -73,6 +78,14 @@ const emit = defineEmits<{ sec: [panel: 'tumu' | 'fiyat' | 'kategori', event: Mo
           stroke-linecap="round"
           stroke-linejoin="round"
         />
+      </svg>
+    </button>
+    <button v-for="dugme in ekDugmeler" :key="dugme.id" type="button" class="filtre-dugmesi"
+      :class="{ 'filtre-dugmesi--secili': dugme.secili }" :aria-expanded="acikFiltre === dugme.id"
+      :aria-controls="panelId" @click="emit('grup-sec', dugme.id)">
+      {{ dugme.ad }}
+      <svg class="filtre-oku" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="m3 6 5 5 5-5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
       </svg>
     </button>
   </div>

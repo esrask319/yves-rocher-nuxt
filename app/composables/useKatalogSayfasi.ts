@@ -9,7 +9,7 @@ const grupApiYollari: Record<KatalogGrupTuru, string> = {
   kampanya: '/api/kampanyalar',
 }
 
-export function useKatalogSayfasi<T extends KatalogGrubuOzeti = KatalogGrubuOzeti>(varsayilanBaslik: string, tur?: KatalogGrupTuru) {
+export function useKatalogSayfasi<T extends KatalogGrubuOzeti = KatalogGrubuOzeti>(varsayilanBaslik: string, tur?: KatalogGrupTuru, limit = sayfaBoyutu) {
   const route = useRoute()
   const slug = typeof route.params.slug === 'string' ? route.params.slug : ''
   const grupYolu = tur ? grupApiYollari[tur] + '/' + encodeURIComponent(slug) : ''
@@ -22,7 +22,7 @@ export function useKatalogSayfasi<T extends KatalogGrubuOzeti = KatalogGrubuOzet
   const sorgu = computed(() => ({
     ...katalogSorguParametreleri(filtreler.value),
     sayfa: sayfa.value,
-    limit: sayfaBoyutu,
+    limit,
   }))
 
   const istek = useAsyncData<KatalogSayfaYaniti<T>>(

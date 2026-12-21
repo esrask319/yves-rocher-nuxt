@@ -29,6 +29,7 @@ function temizle() {
 <template>
   <form :key="JSON.stringify(filtreler)" class="katalog-filtresi" aria-label="Ürün filtreleri"
     @submit.prevent="uygula" @reset="temizle">
+    <input v-if="filtreler.kategori" type="hidden" name="kategori" :value="filtreler.kategori">
     <label>
       Ürün ara
       <input name="ara" type="search" :maxlength="aramaMetniSiniri" :value="filtreler.ara">

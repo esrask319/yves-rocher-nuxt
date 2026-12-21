@@ -7,6 +7,7 @@ import KoleksiyonOneCikanlar from '~/components/organisms/KoleksiyonOneCikanlar.
 import { useArayuzStore } from '~/stores/arayuz'
 import { useFavorilerStore } from '~/stores/favoriler'
 import { useSepetStore } from '~/stores/sepet'
+import hediyeSetiVerisi from '~/data/hediye-setleri.json'
 import type { KatalogUrunu } from '~/types/katalog'
 import { urunDetayYolu } from '~/utils/katalog-yollari'
 
@@ -51,12 +52,33 @@ const siraliKoleksiyonUrunleri = computed(() => {
 
   return [...siraliUrunler, ...urunler.filter(urun => !siraliKodlar.has(urun.id))]
 })
-const koleksiyonUrunleri = computed(() => siraliKoleksiyonUrunleri.value.slice(0, 50))
+const seriUrunKodlari: Record<string, string[]> = {
+  'yaban-mersini-ormani': ['41728', '42678', '49727', '44436', '45979', '49080', '46576', '51614', '61652', '04456'],
+  'balli-armut': ['20710', '21816', '35672', '29131', '30226', '35114', '30692', '37508', '61592', '05523'],
+  'shea-kestane': ['01943', '02155', '58559'],
+}
+const hediyeSetiKodlari = new Set(hediyeSetiVerisi.map(urun => urun.id))
+const seriSorgusu = computed(() => typeof route.query.seri === 'string' ? route.query.seri : '')
+const koleksiyonUrunleri = computed(() => {
+  const urunler = siraliKoleksiyonUrunleri.value.slice(0, 50)
+  if (!seriSorgusu.value) return urunler
+  if (seriSorgusu.value === 'hediye-setleri') {
+    return urunler.filter(urun => hediyeSetiKodlari.has(urun.id))
+  }
+  const kodlar = seriUrunKodlari[seriSorgusu.value]
+  if (!kodlar) return urunler
+  const kodSeti = new Set(kodlar)
+  return urunler.filter(urun => kodSeti.has(urun.urunKodu ?? urun.id))
+})
 const filtrelenmisUrunler = shallowRef<KatalogUrunu[] | null>(null)
 const sonuclar = computed(() => filtrelenmisUrunler.value ?? koleksiyonUrunleri.value)
 const sayfaBoyutu = 48
 const tumUrunleriGoster = shallowRef(false)
 watch(() => route.query.sayfa, () => { tumUrunleriGoster.value = false })
+watch(seriSorgusu, () => {
+  filtrelenmisUrunler.value = null
+  tumUrunleriGoster.value = false
+})
 const sayfaSayisi = computed(() => Math.ceil(sonuclar.value.length / sayfaBoyutu))
 const gosterilenSayfa = computed(() => {
   const sorgu = route.query.sayfa
@@ -116,7 +138,7 @@ function ilkSayfayaDon() {
 <template>
   <main class="yilbasi-sayfasi" lang="tr">
     <div class="yilbasi-icerigi">
-      <KoleksiyonBanner :urunler="koleksiyonUrunleri"
+      <KoleksiyonBanner :key="seriSorgusu" :urunler="koleksiyonUrunleri"
         @filtre-degisti="filtreyiUygula" @filtre-uygulandi="ilkSayfayaDon" />
 
       <KoleksiyonOneCikanlar v-if="status === 'success' && oneCikanUrunler.length"
@@ -143,7 +165,7 @@ function ilkSayfayaDon() {
             @sepete-ekle="sepet.sepeteEkle" />
         </div>
 
-        <nav v-if="status === 'success'" class="yilbasi-sayfalama" aria-label="&#220;r&#252;n sayfalama">
+        <nav v-if="status === 'success' && sayfaSayisi > 1" class="yilbasi-sayfalama" aria-label="&#220;r&#252;n sayfalama">
           <p class="yilbasi-sayfalama-sayaci" role="status">{{ gorunenUrunSonu }} / {{ sonuclar.length }} &#252;r&#252;n</p>
           <button v-if="gosterilenSayfa === 1 && gorunenUrunler.length < sonuclar.length"
             class="yilbasi-daha-fazla" type="button" @click="tumUrunleriGoster = true">

@@ -1,5 +1,29 @@
 [
   {
+    "id": "demo-kuzey-kuru-sac-bakim-kremi",
+    "markaSlug": "kuzey-botanik",
+    "ad": "Kuru Saçlar İçin Besleyici Saç Kremi",
+    "miktar": "200 ml",
+    "fiyat": 349.9,
+    "kategoriSluglari": ["sac", "sac-kremleri", "sac-urune-gore", "sac-ihtiyaca-gore", "sac-sac-tipine-gore"]
+  },
+  {
+    "id": "demo-kuzey-erkek-sampuan",
+    "markaSlug": "kuzey-botanik",
+    "ad": "Erkek Günlük Bakım Şampuanı",
+    "miktar": "300 ml",
+    "fiyat": 299.9,
+    "kategoriSluglari": ["sac", "erkek", "sampuanlar", "sac-erkek-sac-bakimi"]
+  },
+  {
+    "id": "demo-duru-kuru-cilt-bakim-kremi",
+    "markaSlug": "duru-yaprak",
+    "ad": "Kuru Cilt İçin Nemlendirici Krem",
+    "miktar": "50 ml",
+    "fiyat": 329.9,
+    "kategoriSluglari": ["cilt-bakimi", "yuz-nemlendiricileri", "cilt-bakimi-ihtiyaca-gore", "cilt-bakimi-cilt-tipine-gore"]
+  },
+  {
     "id": "demo-duru-yulaf-yuz-maskesi",
     "markaSlug": "duru-yaprak",
     "ad": "Yulaflı Yüz Maskesi",
@@ -186,6 +210,7 @@
     "kategoriSluglari": [
       "erkek",
       "sac",
+      "sac-erkek-sac-bakimi",
       "vucut-banyo"
     ]
   },

@@ -38,6 +38,7 @@ export function katalogFiltreleriniAl(degerler: Readonly<Record<string, unknown>
   const siralama: KatalogSiralama = deger === 'artan' || deger === 'azalan' ? deger : ''
   return {
     ara: aramaMetniniAl(degerler.ara),
+    kategori: aramaMetniniAl(degerler.kategori) || undefined,
     minFiyat: katalogFiyatiniAl(degerler.minFiyat),
     maxFiyat: katalogFiyatiniAl(degerler.maxFiyat),
     siralama,
@@ -47,6 +48,7 @@ export function katalogFiltreleriniAl(degerler: Readonly<Record<string, unknown>
 export function katalogSorguParametreleri(filtreler: KatalogFiltreleri) {
   return {
     ara: filtreler.ara || undefined,
+    kategori: filtreler.kategori || undefined,
     minFiyat: filtreler.minFiyat || undefined,
     maxFiyat: filtreler.maxFiyat || undefined,
     siralama: filtreler.siralama || undefined,

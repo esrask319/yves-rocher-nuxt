@@ -66,9 +66,12 @@ export interface SepetKalemi {
 }
 
 export interface UrunKartiVerisi extends SepetUrunAdayi {
+  cokSatan?: boolean
   kategori?: string
   kartAdi?: string
   kartAltAciklamasi?: string
+  kartAciklamasi?: string
+  oneCikanGorseli?: string
   gorsel?: string
   yedekGorsel?: string
   urunAdresi?: string

@@ -83,156 +83,16 @@ body {
   stroke-width: 1.8;
 }
 
-.menu-panel-kaplama {
-  position: fixed;
-  z-index: 10000;
-  inset: 0;
-  display: flex;
-  background-color: rgb(0 0 0 / 38%);
-  transition: opacity 280ms ease;
-}
-
-.menu-panel-enter-from,
-.menu-panel-leave-to {
-  opacity: 0;
-}
-
-.menu-panel-icerik {
-  display: flex;
-  width: min(380px, 100vw);
-  height: 100vh;
-  height: 100dvh;
-  flex: 0 0 auto;
-  flex-direction: column;
-  overflow: hidden;
-  background-color: #fbfaf6;
-  box-shadow: 4px 0 22px rgb(0 0 0 / 16%);
-  transform: translateX(0);
-}
-
-.menu-panel-enter-active .menu-panel-icerik,
-.menu-panel-leave-active .menu-panel-icerik {
-  transition: transform 280ms ease;
-}
-
-.menu-panel-enter-from .menu-panel-icerik,
-.menu-panel-leave-to .menu-panel-icerik {
-  transform: translateX(-100%);
-}
-
-.menu-panel-ust {
-  display: flex;
-  min-height: 48px;
-  padding: 4px 16px;
-  align-items: center;
-  justify-content: flex-end;
-  background-color: #fbfaf6;
-}
-
-.menu-panel-kapat {
-  display: grid;
-  width: 40px;
-  height: 40px;
-  padding: 8px;
-  place-items: center;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: #262b25;
-  cursor: pointer;
-}
-
-.menu-panel-kapat:hover,
-.menu-panel-kapat:focus-visible {
-  background-color: #e8f1e7;
-}
-
-.menu-panel-kapat svg {
-  width: 24px;
-  height: 24px;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-width: 1.8;
-}
-
-.menu-panel-govde {
-  min-height: 0;
-  padding: 0;
-  flex: 1 1 auto;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  font-family: Montserrat, Arial, sans-serif;
-  scrollbar-gutter: stable;
-}
-
-.menu-kategori-listesi,
 .menu-kisayol-listesi {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.menu-kategori-listesi {
-  padding: 0 16px;
-  align-content: start;
-}
-
-.menu-kategori-listesi li.menu-kategori-vurgulu .menu-kategori-satiri {
-  background-color: #e2d59f;
-}
-
-.menu-kategori-satiri {
-  display: flex;
-  width: 100%;
-  min-height: 60px;
-  padding: 16px 15px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  border: 0;
-  background: transparent;
-  color: #000;
-  text-align: left;
-  text-decoration: none;
-  font-family: Montserrat, Arial, sans-serif;
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 1.3;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
-.menu-kategori-guclu .menu-kategori-satiri {
-  font-weight: 800;
-}
-
-.menu-kategori-vurgulu .menu-kategori-satiri > span {
-  white-space: nowrap;
-  letter-spacing: -0.02em;
-}
-
-.menu-kategori-satiri:hover,
-.menu-kategori-satiri:focus-visible {
-  background-color: #e8f1e7;
-  outline: none;
-}
-
-.menu-satir-oku {
-  width: 18px;
-  height: 18px;
-  flex: 0 0 auto;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.7;
-}
-
 .menu-kisayollar {
   margin: 16px 0 0;
-  padding: 18px 24px 20px;
+  padding: 32px 16px 40px;
+  flex: 1 0 auto;
   border-radius: 0;
   background-color: #dfede0;
 }
@@ -255,8 +115,8 @@ body {
 
 .menu-kisayol-profil {
   display: grid;
-  width: 40px;
-  height: 40px;
+  width: 70px;
+  height: 70px;
   flex: 0 0 auto;
   place-items: center;
   border-radius: 50%;
@@ -317,7 +177,7 @@ body {
   color: #262b25;
   text-align: left;
   font:
-    400 14px/1.4 Montserrat,
+    400 20px/1.4 Montserrat,
     Arial,
     sans-serif;
   cursor: pointer;
@@ -390,18 +250,6 @@ body {
   margin-left: auto;
   padding: 0 5px;
   line-height: 20px;
-}
-
-@media (max-width: 640px) {
-  .menu-panel-icerik {
-    width: 100vw;
-  }
-}
-
-@media (max-width: 380px) {
-  .menu-kategori-vurgulu .menu-kategori-satiri > span {
-    font-size: 16px;
-  }
 }
 
 .urun-arama {
