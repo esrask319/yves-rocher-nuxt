@@ -4,6 +4,7 @@ import CalismaSaatleri from '~/components/molecules/CalismaSaatleri.vue'
 import MagazaHaritasi from '~/components/molecules/MagazaHaritasi.vue'
 import KesifVeAvantajlar from '~/components/organisms/KesifVeAvantajlar.vue'
 import Simge from '~/components/atoms/Simge.vue'
+import { useBugun } from '~/composables/useBugun'
 import { magazalar } from '~/data/magazalar'
 import { magazaAra, manisaAramasiMi } from '~/utils/magaza'
 
@@ -12,6 +13,7 @@ const aciklama = 'Şehir, posta kodu ya da ilçe adıyla mağaza ara.'
 useSeoMeta({ title: baslik, description: aciklama, ogTitle: baslik, ogDescription: aciklama })
 
 const route = useRoute()
+const bugun = useBugun()
 const aranan = computed(() => typeof route.query.ara === 'string' ? route.query.ara.trim().slice(0, 80) : '')
 const tumu = computed(() => route.query.tumu === '1')
 const metin = ref(aranan.value)
@@ -83,7 +85,7 @@ function sec(slug: string) {
               <h2>{{ secili.ad }}</h2>
               <NuxtLink :to="'/magazalar/' + secili.slug">MAĞAZA SAYFASINA GİT</NuxtLink>
               <p v-if="secili.hizmet">{{ secili.hizmet }}</p>
-              <CalismaSaatleri :saatler="secili.saatler" />
+              <CalismaSaatleri :saatler="secili.saatler" :bugun="bugun" />
             </aside>
           </div>
         </div>

@@ -3,11 +3,13 @@ import Simge from '~/components/atoms/Simge.vue'
 import CalismaSaatleri from '~/components/molecules/CalismaSaatleri.vue'
 import MagazaHaritasi from '~/components/molecules/MagazaHaritasi.vue'
 import KesifVeAvantajlar from '~/components/organisms/KesifVeAvantajlar.vue'
+import { useBugun } from '~/composables/useBugun'
 import { magazalar } from '~/data/magazalar'
 import { yolTarifiAdresi } from '~/utils/magaza'
 
 definePageMeta({ key: route => route.path })
 
+const bugun = useBugun()
 const slug = useRoute().params.slug
 const magaza = magazalar.find(kayit => kayit.slug === slug)
 if (!magaza) throw createError({ statusCode: 404, statusMessage: 'Magaza bulunamadi' })
@@ -41,7 +43,7 @@ const kampanyalar = [
             </div>
             <div class="harita"><MagazaHaritasi :magaza="magaza" /></div>
             <a class="yol-tarifi" :href="yolTarifiAdresi(magaza)" target="_blank" rel="noopener">YOL TARİFİ</a>
-            <CalismaSaatleri :saatler="magaza.saatler" />
+            <CalismaSaatleri :saatler="magaza.saatler" :bugun="bugun" />
           </section>
           <section class="yr-kart">
             <img src="/images/magaza/yr-kart.webp" width="221" height="205" loading="lazy" alt="" />

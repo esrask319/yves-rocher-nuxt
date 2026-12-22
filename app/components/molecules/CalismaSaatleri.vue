@@ -1,8 +1,7 @@
 <script setup lang="ts">
-defineProps<{ saatler?: string[] }>()
+defineProps<{ saatler?: string[], bugun: string }>()
 
 const gunler = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar']
-const bugun = useState('bugunun-adi', () => new Intl.DateTimeFormat('tr-TR', { weekday: 'long', timeZone: 'Europe/Istanbul' }).format(new Date()))
 </script>
 
 <template>
