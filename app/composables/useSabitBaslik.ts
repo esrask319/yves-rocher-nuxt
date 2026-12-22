@@ -1,18 +1,20 @@
-import { computed, onBeforeUnmount, onMounted, reactive, ref, type Ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, toValue, type MaybeRefOrGetter } from 'vue'
+
+type Alan = MaybeRefOrGetter<HTMLElement | null | undefined>
 
 /**
  * Sayfa aşağı kaydırılırken başlığı tek satıra indirir, yukarı kaydırılınca menü satırını geri getirir.
  * Ölçüler CSS değişkeni olarak verilir; yapışkan filtre satırı `--baslik-alti` değerini kullanır.
  */
-export function useSabitBaslik(satir: Ref<HTMLElement | null>, menu: Ref<HTMLElement | null>) {
+export function useSabitBaslik(satir: Alan, menu: Alan) {
   const kucuk = ref(false)
   const olculer = reactive({ satir: 64, menu: 54 })
   let sonKonum = 0
   let gozlemci: ResizeObserver | undefined
 
   function olc() {
-    olculer.satir = satir.value?.offsetHeight ?? olculer.satir
-    olculer.menu = menu.value?.offsetHeight ?? olculer.menu
+    olculer.satir = toValue(satir)?.offsetHeight ?? olculer.satir
+    olculer.menu = toValue(menu)?.offsetHeight ?? olculer.menu
   }
 
   function kaydirildi() {
@@ -29,7 +31,7 @@ export function useSabitBaslik(satir: Ref<HTMLElement | null>, menu: Ref<HTMLEle
     window.addEventListener('scroll', kaydirildi, { passive: true })
     if (typeof ResizeObserver !== 'function') return
     gozlemci = new ResizeObserver(olc)
-    for (const alan of [satir.value, menu.value]) if (alan) gozlemci.observe(alan)
+    for (const alan of [toValue(satir), toValue(menu)]) if (alan) gozlemci.observe(alan)
   })
   onBeforeUnmount(() => {
     window.removeEventListener('scroll', kaydirildi)
