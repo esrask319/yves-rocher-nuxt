@@ -26,6 +26,6 @@ useSeoMeta({ title: baslik, description: aciklama, ogTitle: baslik, ogDescriptio
   <MarkaSayfasi v-if="markaSayfasi" :sayfa="markaSayfasi" />
   <BilgiSayfasi v-else :sayfa="kariyer">
     <p>Mağaza ekibi ürünleri düzenler, müşterilere katalogda yol gösterir ve örnek teslimat işlemlerini takip eder. Bu sayfa ders projesindeki mağaza görevlerini tanıtır.</p>
-    <p><NuxtLink to="/magazalar">Örnek mağazaları incele</NuxtLink></p>
+    <p><NuxtLink to="/magazalar">Mağazaları incele</NuxtLink></p>
   </BilgiSayfasi>
 </template>
