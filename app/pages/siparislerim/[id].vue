@@ -1,6 +1,9 @@
 <script setup lang="ts">
+import SiparisOzeti from '~/components/molecules/SiparisOzeti.vue'
+import SiparisUrunleri from '~/components/molecules/SiparisUrunleri.vue'
 import { useSiparisDetayi } from '~/composables/useSiparisDetayi'
-import { kargoSecenekleri, kurusuGoster } from '~/utils/siparis'
+import { adresMetni } from '~/utils/adres'
+import { kargoSecenekleri } from '~/utils/siparis'
 
 definePageMeta({ layout: 'hesap', middleware: 'auth' })
 useHead({ title: 'Sipariş detayı', meta: [{ name: 'robots', content: 'noindex' }] })
@@ -10,9 +13,8 @@ const tarihBicimi = new Intl.DateTimeFormat('tr-TR', { dateStyle: 'medium' })
 </script>
 
 <template>
-  <main class="icerik">
-    <NuxtLink to="/siparislerim">Siparişlerim</NuxtLink>
-    <h1>Sipariş detayı</h1>
+  <main>
+    <h1><NuxtLink to="/siparislerim" aria-label="Siparişlerime dön" />Sipariş detayı</h1>
     <p v-if="!kullanilabilir" role="status">Sipariş kaydını görmek için Firestore bağlantısı gerekli.</p>
     <p v-else-if="status === 'idle' || status === 'pending'" role="status">Sipariş yükleniyor…</p>
     <div v-else-if="status === 'error'" role="alert">
@@ -22,17 +24,16 @@ const tarihBicimi = new Intl.DateTimeFormat('tr-TR', { dateStyle: 'medium' })
     <template v-else-if="siparis">
       <p>Sipariş no {{ siparis.id }}</p>
       <p v-if="siparis.olusturulma">{{ tarihBicimi.format(siparis.olusturulma) }}</p>
-      <h2>Ürünler</h2>
-      <ul>
-        <li v-for="kalem in siparis.kalemler" :key="kalem.urunId">
-          {{ kalem.ad }} · {{ kalem.adet }} adet · {{ kurusuGoster(kalem.adet * kalem.birimKurus) }}
-        </li>
-      </ul>
       <h2>Teslimat</h2>
-      <p>{{ siparis.adres.alici }} · {{ siparis.adres.acikAdres }} · {{ siparis.adres.ilce }} / {{ siparis.adres.il }}</p>
-      <p>{{ kargoSecenekleri.find(secenek => secenek.kod === siparis?.kargoKodu)?.ad }} · {{ kurusuGoster(siparis.kargoKurus) }}</p>
-      <p><strong>Toplam {{ kurusuGoster(siparis.toplamKurus) }}</strong></p>
+      <p>{{ siparis.adres.alici }}<br>{{ adresMetni(siparis.adres) }}</p>
+      <p>{{ kargoSecenekleri.find(secenek => secenek.kod === siparis?.kargoKodu)?.ad }}</p>
+      <SiparisUrunleri class="siparis-kalemleri" :kalemler="siparis.kalemler" />
+      <SiparisOzeti :kalemler="siparis.kalemler" :ara-toplam-kurus="siparis.araToplamKurus" :kargo-kurus="siparis.kargoKurus" toplam-goster />
     </template>
     <p v-else>Sipariş bulunamadı.</p>
   </main>
 </template>
+
+<style scoped>
+.siparis-kalemleri { margin: 20px 0; }
+</style>

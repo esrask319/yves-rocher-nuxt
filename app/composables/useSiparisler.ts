@@ -77,7 +77,7 @@ export function useSiparisler() {
       })
       const adres = adresBilgileriniAl(adresBelgesi.data() as AdresBilgileri)
       const araToplamKurus = siparisAraToplamKurus(kalemler)
-      const gonderimKurus = kargoKurus(taslak.kargoKodu, araToplamKurus)
+      const gonderimKurus = kargoKurus(araToplamKurus)
       const siparis: SiparisBilgileri = {
         adres,
         adresId: taslak.adresId,
