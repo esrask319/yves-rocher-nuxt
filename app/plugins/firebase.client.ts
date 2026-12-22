@@ -7,9 +7,10 @@ import { useKimlikStore } from '~/stores/kimlik'
 import { useSepetStore } from '~/stores/sepet'
 import { firestoreHesapListesi } from '~/utils/firestore-hesap-listesi'
 import { favorileriOku } from '~/utils/favoriler'
+import { oturumKullanicisi } from '~/utils/oturum'
 import { sepetKalemleriniOku } from '~/utils/sepet'
 
-export default defineNuxtPlugin(() => {
+export default defineNuxtPlugin((nuxtApp) => {
   const ayarlar = useRuntimeConfig().public.firebase
   const kimlikStore = useKimlikStore()
   const authEmulator = ayarlar.authEmulatorUrl
@@ -42,10 +43,16 @@ export default defineNuxtPlugin(() => {
         }
       }
 
-      const aboneligiKapat = onAuthStateChanged(firebaseAuth, (user) => {
-        kimlikStore.oturumuAyarla(user ? { uid: user.uid, eposta: user.email } : null)
-      })
-      if (import.meta.hot) import.meta.hot.dispose(aboneligiKapat)
+      const auth = firebaseAuth
+      const oturumuDinle = () => {
+        const aboneligiKapat = onAuthStateChanged(auth, (user) => {
+          kimlikStore.oturumuAyarla(oturumKullanicisi(user))
+        })
+        if (import.meta.hot) import.meta.hot.dispose(aboneligiKapat)
+      }
+      // Sunucuda üretilen sayfa oturumu bilmez; oturum, sayfa etkinleştikten sonra okunur.
+      if (nuxtApp.payload.serverRendered) nuxtApp.hooks.hookOnce('app:suspense:resolve', oturumuDinle)
+      else oturumuDinle()
     } catch {
       firebaseAuth = null
       firestore = null
