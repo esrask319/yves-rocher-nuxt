@@ -65,7 +65,7 @@ function sec(slug: string) {
               <button type="button" :aria-pressed="magaza.slug === seciliSlug" @click="sec(magaza.slug)">
                 <span class="isaret">
                   <svg viewBox="0 0 24 30" aria-hidden="true"><path d="M12 0a12 12 0 0 0-12 12c0 7 12 18 12 18s12-11 12-18A12 12 0 0 0 12 0Z" /><circle cx="12" cy="12" r="7.5" /><text x="12" y="16" text-anchor="middle">{{ sira + 1 }}</text></svg>
-                  <span v-if="uzaklikGoster">{{ magaza.manisaUzakligi.toLocaleString('tr-TR', { minimumFractionDigits: 2 }) }} km</span>
+                  <span v-if="uzaklikGoster && magaza.manisaUzakligi">{{ magaza.manisaUzakligi.toLocaleString('tr-TR', { minimumFractionDigits: 2 }) }} km</span>
                 </span>
                 <span class="bilgi">
                   <strong>{{ magaza.ad }}</strong>

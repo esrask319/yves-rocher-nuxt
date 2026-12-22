@@ -215,5 +215,5 @@ Tüm koleksiyon 60 üründen oluşur. İlk sayfada 48 ürün, `?sayfa=2` adresin
 - Kupon, sosyal hesap bağlama ve SMS tercihi yoktur. Puanlar gösterilir, sepette kullanılamaz.
 - Ürün içerik listeleri katalogda bulunmaz, ürünlerin çoğunda tek fotoğraf vardır.
 - Filtrelerdeki ürün sayıları projedeki kataloğa göre hesaplanır, referans siteden farklı olabilir.
-- Mağaza bulucuda Manisa ve İzmir'den altı mağaza vardır. Çalışma saatleri yalnızca Magnesia için girilmiştir.
+- Mağaza bulucuda sekiz ilden 30 mağaza vardır. İzmir mağazalarının çalışma saatleri girilmemiştir. İller arası uzaklık hesaplanmaz.
 - Birim testi yazılmamıştır.
