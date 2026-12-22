@@ -3,14 +3,18 @@ import {
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut,
+  updateProfile,
+  type User,
 } from 'firebase/auth'
+import { doc, serverTimestamp, setDoc } from 'firebase/firestore'
 import { useFavorilerStore } from '~/stores/favoriler'
 import { useKimlikStore } from '~/stores/kimlik'
 import { useSepetStore } from '~/stores/sepet'
 import type { KimlikBilgileri, KimlikIslemi } from '~/types/kimlik'
+import { oturumKullanicisi } from '~/utils/oturum'
 
 export function useKimlik() {
-  const { $firebaseAuth: auth } = useNuxtApp()
+  const { $firebaseAuth: auth, $firestore: firestore } = useNuxtApp()
   const kimlikStore = useKimlikStore()
   const sepet = useSepetStore()
   const favoriler = useFavorilerStore()
@@ -23,7 +27,7 @@ export function useKimlik() {
     if (!auth) return
     await auth.authStateReady()
     const user = auth.currentUser
-    kimlikStore.oturumuAyarla(user ? { uid: user.uid, eposta: user.email } : null)
+    kimlikStore.oturumuAyarla(oturumKullanicisi(user))
   }
 
   async function kimlikIslemiYap(islem: KimlikIslemi, bilgiler: KimlikBilgileri) {
@@ -41,8 +45,17 @@ export function useKimlik() {
     const sonuc = islem === 'giris'
       ? await signInWithEmailAndPassword(auth, bilgiler.eposta, bilgiler.sifre)
       : await createUserWithEmailAndPassword(auth, bilgiler.eposta, bilgiler.sifre)
-    kimlikStore.oturumuAyarla({ uid: sonuc.user.uid, eposta: sonuc.user.email })
+    if (bilgiler.adSoyad) await adiKaydet(sonuc.user, bilgiler.adSoyad)
+    kimlikStore.oturumuAyarla(oturumKullanicisi(sonuc.user))
     await hesapKayitlariniBekle()
+  }
+
+  /** Hesap açıldıktan sonra ad kaydedilemezse kayıt geçerli kalır, ad Hesabım sayfasından eklenebilir. */
+  async function adiKaydet(user: User, ad: string) {
+    await Promise.allSettled([
+      updateProfile(user, { displayName: ad }),
+      ...(firestore ? [setDoc(doc(firestore, 'users', user.uid), { displayName: ad, updatedAt: serverTimestamp() })] : []),
+    ])
   }
 
   async function cikisYap() {

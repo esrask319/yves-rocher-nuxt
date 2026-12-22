@@ -10,7 +10,7 @@ const { kimlikStore, devamSorgusu, gonderiliyor, hata, bilgi, gonder } = useKiml
 
 <template>
   <section>
-    <h1>Şifre sıfırla</h1>
+    <h1>Şifre Sıfırla</h1>
     <p v-if="kimlikStore.durum === 'baglanti-yok'" role="status">
       Firebase Authentication bağlantısı henüz ayarlanmamış.
     </p>
