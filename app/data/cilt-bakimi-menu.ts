@@ -35,7 +35,7 @@ export const ciltUrunTipiGrubu = grup('Ürün tipine göre', 'urun-tipine-gore',
 function altKategoriliGrup(ad: string, slug: string) {
   const ustSlug = 'cilt-bakimi-' + slug
   return grup(ad, slug, kategoriVerisi
-    .filter(kategori => 'ustSlug' in kategori && kategori.ustSlug === ustSlug)
+    .filter(kategori => 'ustSlug' in kategori && kategori.ustSlug === ustSlug && !('menudeGizli' in kategori))
     .map(kategori => [kategori.ad, '/kategori/' + kategori.slug]))
 }
 

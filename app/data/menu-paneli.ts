@@ -1,30 +1,11 @@
 import type { MenuPaneliKategori, MenuPaneliTanitimKarti } from '~/types/menu-paneli'
 import { ciltBakimiGruplari, ciltBakimiYolu } from '~/data/cilt-bakimi-menu'
 import { sacGruplari, sacYolu } from '~/data/bakim-menu'
-
-const kategoriYolu = (slug: string) => `/kategori/${slug}`
-const mevcutKategoriSluglari = new Set(['cilt-bakimi', 'sac', 'makyaj', 'parfum', 'vucut-banyo', 'gunes-monoi', 'erkek', 'setler', 'el-bakimi', 'oda-kokusu'])
-const katalogdaDogrulananAramalar: Record<string, Set<string>> = {
-  'cilt-bakimi': new Set(['Cilt Bakım Serumu', 'Göz Kremi', 'Lift Pro Collagene']),
-  sac: new Set(['Şampuan', 'Saç Kremi']),
-  erkek: new Set(['Erkek Şampuan', 'Eau de Toilette - EDT', 'Erkek Parfüm Seti', 'Erkek Vücut Bakımı', 'Erkek Setleri']),
-  makyaj: new Set(['Allık', 'Ruj', 'Dudak Kalemi', 'Dudak Nemlendirici', 'Maskara', 'Oje']),
-  parfum: new Set(['Eau de Parfum - EDP', 'Eau de Toilette - EDT', 'Kadın Parfüm Setleri', 'Comme une Evidence', 'Pleines Natures', 'Bois de Sauge', 'Çiçeksi Kokular']),
-  'vucut-banyo': new Set(['Vücut Peelingleri ve Yağları', 'Vücut Peeling & Yağları']),
-  'gunes-monoi': new Set(['Güneş Setleri']),
-  setler: new Set(['Cilt Bakım Setleri', 'Saç Bakım Setleri', 'Parfüm Setleri', 'Makyaj Setleri', 'Vücut & Banyo Setleri', 'Güneş Bakım Setleri']),
-}
-const baglantilar = (parentSlug: string, adlar: string[]) => adlar.map(ad => ({
-  ad,
-  yol: katalogdaDogrulananAramalar[parentSlug]?.has(ad)
-    ? `${kategoriYolu(parentSlug)}?ara=${encodeURIComponent(ad)}`
-    : kategoriYolu(parentSlug),
-}))
-const grup = (ad: string, parentSlug: string, items: string[], knownSlug?: string) => ({
-  ad,
-  yol: kategoriYolu(knownSlug && mevcutKategoriSluglari.has(knownSlug) ? knownSlug : parentSlug),
-  baglantilar: baglantilar(parentSlug, items),
-})
+import {
+  erkekGruplari, erkekYolu, gunesGruplari, gunesYolu, setGruplari, setlerYolu, vucutGruplari, vucutYolu,
+} from '~/data/menu-bolumleri'
+import { parfumGruplari, parfumYolu } from '~/data/parfum-sayfalari'
+import { makyajGruplari, makyajYolu } from '~/data/makyaj-sayfalari'
 
 const yilbasiKartlari: MenuPaneliTanitimKarti[] = [
   { ad: 'Yılbaşı Özel Koleksiyonu', yol: '/yilbasi-ozel-koleksiyonu', gorsel: '/images/yilbasi-koleksiyonu-banner.webp' },
@@ -35,10 +16,12 @@ const yilbasiKartlari: MenuPaneliTanitimKarti[] = [
   { ad: 'Hediye Setleri', yol: '/yilbasi-ozel-koleksiyonu?seri=hediye-setleri', gorsel: '/images/yilbasi-kesfet/hediye-setleri.jpeg' },
 ]
 
-const makyajKartlari: MenuPaneliTanitimKarti[] = [
-  { ad: 'Ten Makyajı', yol: '/kategori/makyaj', gorsel: '/images/urun-onerileri/08-bb-krem-orta-acik-40ml.png' },
-  { ad: 'Göz Makyajı', yol: '/kategori/makyaj', gorsel: '/images/katalog/00797.jpg' },
-  { ad: 'Dudak Makyajı', yol: '/kategori/makyaj', gorsel: '/images/katalog/58559.jpg' },
+const marka = 'https://medias.yvesrocher.com.tr/medias/'
+const markaKartlari: MenuPaneliTanitimKarti[] = [
+  { ad: 'Biz Kimiz ?', yol: '/hakkimizda', gorsel: marka + 'D-HK-Brand-WhoAreWe-668x460.jpg?context=bWFzdGVyfGltYWdlc3wxMDEyNTJ8aW1hZ2UvanBlZ3xzeXNfbWFzdGVyL2ltYWdlcy9oMDIvaDlmLzk3MTI1NTY0NDE2MzAvRF9IS19CcmFuZF9XaG9BcmVXZV82Njh4NDYwLmpwZ3wzOGE2ODc4M2M2ZWNhNmZkMDZiMTQwN2Y2YjYzNTUzZGJhZTFiYTRhOTM4ZmEzZTJkYWFhNzEyNjQzNmQ1NThh' },
+  { ad: 'Botanik Uzmanlığımız', yol: '/markamiz/dermo-botanik', gorsel: marka + 'D-HK-Brand-OurBotanicalExpertise-668x460.jpg?context=bWFzdGVyfGltYWdlc3w5OTExOXxpbWFnZS9qcGVnfHN5c19tYXN0ZXIvaW1hZ2VzL2hkMi9oYTUvOTcxMjU1NjI0NTAyMi9EX0hLX0JyYW5kX091ckJvdGFuaWNhbEV4cGVydGlzZV82Njh4NDYwLmpwZ3xkNTUzOTYwZDc5ZThlNWM2M2YyZDMxNTg1ZmU4ZmYzYWEwYTk0NjJlYzYxYjA4OWY0MGU1MjNkNDBlM2Y0N2M5' },
+  { ad: 'Doğayı Koruma Sözümüz', yol: '/markamiz/dogayi-koruma', gorsel: marka + 'D-HK-Brand-OurCommitments-668x460.jpg?context=bWFzdGVyfGltYWdlc3w1NDQzM3xpbWFnZS9qcGVnfHN5c19tYXN0ZXIvaW1hZ2VzL2gxMi9oYTIvOTcxMjU1NjM3NjA5NC9EX0hLX0JyYW5kX091ckNvbW1pdG1lbnRzXzY2OHg0NjAuanBnfDI5YmFhMzczYzI1NWNmN2JiYzM1NmEwNWExZjJiNGJiY2Q0YmZmYTMzNzIwZjU0NzAxY2Y3ZDgyZTQ0YjllMmY' },
+  { ad: 'Yves Rocher Vakfı Toprağın Kadınları Ödülü Başvuruları Başladı!', yol: '/markamiz/topragin-kadinlari', gorsel: marka + 'D-HK-2026-TopraginKadinlari-668x460.jpg?context=bWFzdGVyfGltYWdlc3wxMzk5OTB8aW1hZ2UvanBlZ3xzeXNfbWFzdGVyL2ltYWdlcy9oZWYvaDM5LzEwMjIwMzU2MjA2NjIyL0QtSEtfMjAyNl9Ub3ByYWdpbkthZGlubGFyaV82Njh4NDYwLmpwZ3wxYzFkZWViZTI0Y2NjMDhiMzNjOGE0OTc4NjBiM2VlZDY0NmY2ZWY1Njg0ODVlYWJhYzQ3N2M2Yzc1OGJlMWJl' },
 ]
 
 export const menuPaneliKategorileri: MenuPaneliKategori[] = [
@@ -52,73 +35,30 @@ export const menuPaneliKategorileri: MenuPaneliKategori[] = [
     id: 'sac', ad: 'Saç', yol: sacYolu, gruplar: sacGruplari,
   },
   {
-    id: 'makyaj', ad: 'Makyaj', yol: kategoriYolu('makyaj'), tanitimKartlari: makyajKartlari,
-    gruplar: [
-      grup('TEN MAKYAJI', 'makyaj', ['Fondöten', 'Kapatıcı', 'Pudra ve Kontür', 'Allık', 'Aydınlatıcı', 'Makyaj Temizleyici', 'Makyaj Fırçası ve Aksesuar', 'Makyaj Bazı', 'BB Krem'], 'ten-makyaji'),
-      grup('DUDAK MAKYAJI', 'makyaj', ['Ruj', 'Dudak Parlatıcı', 'Dudak Kalemi', 'Dudak Nemlendirici'], 'dudak-makyaji'),
-      grup('GÖZ MAKYAJI', 'makyaj', ['Maskara', 'Göz Kalemi', 'Eyeliner', 'Göz Farı', 'Göz Makyaj Paleti', 'Kaş Kalemi ve Maskarası', 'Göz Makyaj Temizleyici', 'Fırça ve Aksesuar'], 'goz-makyaji'),
-      grup('TIRNAK MAKYAJI', 'makyaj', ['Oje', 'Oje Bazı & Tırnak Parlatıcısı', 'Tırnak Bakımı', 'Oje Çıkarıcı'], 'tirnak-makyaji'),
-    ],
+    id: 'makyaj', ad: 'Makyaj', yol: makyajYolu, gruplar: makyajGruplari,
   },
   {
-    id: 'parfum', ad: 'Parfüm', yol: kategoriYolu('parfum'), gruplar: [
-      grup('KADIN PARFÜM', 'parfum', ['Eau de Parfum - EDP', 'Eau de Toilette - EDT', 'Kadın Parfüm Setleri', 'Parfümlü Duş Jeli ve Vücut Sütü', 'Parfümlü Saç ve Vücut Spreyleri'], 'edp-parfumler'),
-      grup('PARFÜM SERİSİNE GÖRE', 'parfum', ['Comme une Evidence', 'Granit Bleu', 'Monoï', 'La Collection', 'Pleines Natures', 'Bois de Sauge', 'Hoggar']),
-      grup('KOKU AİLESİNE GÖRE', 'parfum', ['Ferahlık Veren Kokular', 'Çiçeksi Kokular', 'Meyveli Kokular', 'Duyusal Kokular', 'Odunsu Kokular']),
-      grup('ERKEK PARFÜM', 'erkek', ['Eau de Toilette - EDT', 'Erkek Parfüm Seti', 'Parfümlü Duş Jeli'], 'erkek-parfumleri'),
-    ],
+    id: 'parfum', ad: 'Parfüm', yol: parfumYolu, gruplar: parfumGruplari,
   },
   {
-    id: 'vucut-banyo', ad: 'Vücut & Banyo', yol: kategoriYolu('vucut-banyo'), gruplar: [
-      grup('VÜCUT BAKIMI', 'vucut-banyo', ['Vücut Sütleri ve Losyonları', 'Parfümlü Vücut ve Saç Spreyleri', 'Vücut Peelingleri ve Yağları', 'Nemlendirici El Kremleri', 'Ayak Bakım Kremi']),
-      grup('SELÜLİT KARŞITI VE SIKILAŞTIRICI BAKIM', 'vucut-banyo', ['Selülit Karşıtı ve İnceltici']),
-      grup('BANYO', 'vucut-banyo', ['Duş Jelleri', 'Duş Yağları ve Kremleri', 'Sıvı ve Katı Sabun', 'Roll-on & Deodorantlar', 'Vücut Peeling & Yağları', 'Konsantre Duş Jelleri', 'Katı Duş Jelleri'], 'dus-jelleri'),
-      grup('DOĞA İÇİN', 'vucut-banyo', ['Doğa İçin Ürünlerimiz']),
-    ],
+    id: 'vucut-banyo', ad: 'Vücut & Banyo', yol: vucutYolu, gruplar: vucutGruplari,
   },
   {
-    id: 'gunes-monoi', ad: 'Güneş & Monoï', yol: kategoriYolu('gunes-monoi'), gruplar: [
-      grup('ÜRÜNE GÖRE', 'gunes-monoi', ['Güneş Koruyucu Krem', 'Güneş Sonrası Krem', 'Güneş Setleri', 'Bronzlaştırıcılar']),
-      grup('İHTİYACA GÖRE', 'gunes-monoi', ['Yüz Güneş Kremi', 'Vücut Güneş Kremi'], 'gunes-sonrasi'),
-      grup('MONOÏ', 'gunes-monoi', ['Monoï Serisi'], 'monoi-bakimi'),
-    ],
+    id: 'gunes-monoi', ad: 'GÜNEŞ & MONOI', yol: gunesYolu, gruplar: gunesGruplari,
   },
   {
-    id: 'erkek', ad: 'Erkek', yol: kategoriYolu('erkek'), gruplar: [
-      grup('ERKEK CİLT BAKIMI', 'erkek', ['Erkek Cilt Bakımı']),
-      grup('ERKEK SAÇ BAKIMI', 'erkek', ['Erkek Şampuan', 'Erkekler İçin Uzman Saç Bakımı'], 'sac'),
-      grup('ERKEK PARFÜM', 'erkek', ['Eau de Toilette - EDT', 'Erkek Parfüm Seti', 'Parfümlü Duş Jeli'], 'erkek-parfumleri'),
-      grup('ERKEK VÜCUT BAKIMI', 'erkek', ['Erkek Vücut Bakımı']),
-      grup('ERKEK BANYO & DUŞ BAKIMI', 'erkek', ['Erkek Banyo ve Duş Bakımı'], 'dus-jelleri'),
-      grup('ERKEK GÜNEŞ BAKIMI', 'erkek', ['Erkek Güneş Bakımı'], 'gunes-sonrasi'),
-      grup('ERKEK SETLERİ', 'erkek', ['Erkek Setleri'], 'setler'),
-    ],
+    id: 'erkek', ad: 'Erkek', yol: erkekYolu, gruplar: erkekGruplari,
   },
   {
-    id: 'setler', ad: 'Setler', yol: kategoriYolu('setler'), gruplar: [
-      grup('CİLT', 'setler', ['Cilt Bakım Setleri'], 'cilt-bakim-setleri'),
-      grup('SAÇ', 'setler', ['Saç Bakım Setleri'], 'sac'),
-      grup('PARFÜM', 'setler', ['Parfüm Setleri'], 'parfum-setleri'),
-      grup('MAKYAJ', 'setler', ['Makyaj Setleri'], 'makyaj-setleri'),
-      grup('VÜCUT & BANYO', 'setler', ['Vücut & Banyo Setleri'], 'vucut-bakim-setleri'),
-      grup('GÜNEŞ', 'setler', ['Güneş Bakım Setleri'], 'gunes-monoi'),
-      grup('SEYAHAT BOYU TANIŞMA SETİ', 'setler', ['Seyahat Boyu Tanışma Seti']),
-    ],
+    id: 'setler', ad: 'Setler', yol: setlerYolu, gruplar: setGruplari,
   },
   {
     id: 'kampanyalar', ad: 'Kampanyalar', yol: '/kampanyalar', gruplar: [],
   },
   {
-    id: 'green-impact', ad: 'Green Impact Index', yol: '/yesil-etki', gruplar: [],
+    id: 'green-impact', ad: 'Green Impact Index', yol: '/kategori/green-impact-index', gruplar: [],
   },
   {
-    id: 'markamiz', ad: 'Markamız', yol: '/hakkimizda', gruplar: [
-      { ad: 'MARKAMIZ', yol: '/hakkimizda', baglantilar: [
-        { ad: 'Biz Kimiz?', yol: '/hakkimizda' },
-        { ad: 'Botanik Uzmanlığımız', yol: '/markamiz/dermo-botanik' },
-        { ad: 'Doğayı Koruma Sözümüz', yol: '/markamiz/dogayi-koruma' },
-        { ad: 'Yves Rocher Vakfı Toprağın Kadınları Ödülü Başvuruları Başladı!', pasif: true },
-      ] },
-    ],
+    id: 'markamiz', ad: 'Markamız', yol: '/hakkimizda', yilbasiKartlari: markaKartlari, gruplar: [],
   },
 ]

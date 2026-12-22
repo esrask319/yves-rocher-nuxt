@@ -15,6 +15,7 @@ const emit = defineEmits<{
 
 const seciliKategori = ref<MenuPaneliKategori | null>(null)
 const bakimMenusu = computed<BakimMenusu | undefined>(() => seciliKategori.value ? bakimMenuleri.get(seciliKategori.value.yol) : undefined)
+const tumUrunlerMetinleri: Record<string, string> = { 'cilt-bakimi': 'Tüm Cilt Bakım Ürünleri', sac: 'Tüm Saç Bakım Ürünleri', parfum: 'Tüm Parfümler', 'gunes-monoi': 'Tüm Güneş Ürünleri', setler: 'Tüm Set Ürünleri' }
 const acikGruplar = ref<Record<string, boolean>>({})
 const panel = ref<HTMLElement | null>(null)
 const kapatDugmesi = ref<HTMLButtonElement | null>(null)
@@ -86,7 +87,7 @@ function grupDurumunuDegistir(ad: string) {
               class="menu-panel-tum-urunler"
               :to="seciliKategori.yol"
               @click="emit('kapat')"
-            >Tüm {{ seciliKategori.ad === 'Cilt Bakımı' ? 'Cilt Bakım' : 'Saç Bakım' }} Ürünleri</NuxtLink>
+            >{{ tumUrunlerMetinleri[seciliKategori.id] ?? `Tüm ${seciliKategori.ad} Ürünleri` }}</NuxtLink>
           </div>
           <button v-if="seciliKategori" ref="kapatDugmesi" type="button" class="menu-panel-kapat" aria-label="Menüyü kapat" @click="emit('kapat')">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
@@ -102,7 +103,7 @@ function grupDurumunuDegistir(ad: string) {
                 </NuxtLink>
                 <button v-else type="button" class="menu-panel-ana-kategori" @click="kategoriAc(kategori)">
                   <span>{{ kategori.ad }}</span>
-                  <svg v-if="kategori.id !== 'markamiz'" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
                 </button>
               </li>
             </ul>
@@ -111,7 +112,7 @@ function grupDurumunuDegistir(ad: string) {
         </div>
 
         <div v-else :key="seciliKategori.id" class="menu-panel-govde menu-panel-detay" :class="{ 'menu-panel-detay-yilbasi': seciliKategori.yol === '/yilbasi-ozel-koleksiyonu', 'menu-panel-detay-bakim': bakimMenusu }">
-          <NuxtLink v-if="!bakimMenusu && seciliKategori.yol !== '/yilbasi-ozel-koleksiyonu'" class="menu-panel-tum-urunler" :to="seciliKategori.yol" @click="emit('kapat')">
+          <NuxtLink v-if="!bakimMenusu && !seciliKategori.yilbasiKartlari" class="menu-panel-tum-urunler" :to="seciliKategori.yol" @click="emit('kapat')">
             Tüm {{ seciliKategori.ad }} ürünleri
           </NuxtLink>
 
@@ -119,7 +120,15 @@ function grupDurumunuDegistir(ad: string) {
 
           <BakimMenuIcerigi v-else-if="bakimMenusu" :menu="bakimMenusu" @sec="emit('kapat')" />
 
-          <div v-else-if="seciliKategori.yilbasiKartlari?.length" class="menu-panel-yilbasi-kartlari" aria-label="Yılbaşı koleksiyonları">
+          <template v-else-if="seciliKategori.id === 'markamiz'">
+            <p class="menu-panel-marka-giris">1959'dan bu yana tutku ve kararlılıkla, tüm uzmanlarımız, çalışanlarımız ve sizlerle beraber doğa ile bağ kuruyor, bitkilerin gücüne inanıyoruz.</p>
+            <NuxtLink v-for="kart in seciliKategori.yilbasiKartlari" :key="kart.ad" :to="kart.yol" class="menu-panel-marka-karti" @click="emit('kapat')">
+              <img :src="kart.gorsel" alt="" width="668" height="460" />
+              <strong>{{ kart.ad }}</strong>
+            </NuxtLink>
+          </template>
+
+          <div v-else-if="seciliKategori.yilbasiKartlari?.length" class="menu-panel-yilbasi-kartlari" :aria-label="seciliKategori.ad">
             <NuxtLink v-for="kart in seciliKategori.yilbasiKartlari" :key="kart.ad" :to="kart.yol" class="menu-panel-yilbasi-karti" @click="emit('kapat')">
               <img :src="kart.gorsel" :alt="kart.ad" />
               <strong>{{ kart.ad }}</strong>
@@ -134,7 +143,7 @@ function grupDurumunuDegistir(ad: string) {
             </NuxtLink>
           </div>
 
-          <nav v-if="!bakimMenusu" class="menu-panel-gruplar" :aria-label="`${seciliKategori.ad} alt kategorileri`">
+          <nav v-if="!bakimMenusu && seciliKategori.gruplar.length" class="menu-panel-gruplar" :aria-label="`${seciliKategori.ad} alt kategorileri`">
             <section v-for="(grup, index) in seciliKategori.gruplar" :key="grup.ad" class="menu-panel-grup">
               <button
                 :id="`menu-panel-grup-${seciliKategori.id}-${index}-baslik`"
@@ -184,7 +193,7 @@ function grupDurumunuDegistir(ad: string) {
 .menu-panel-ana-liste, .menu-panel-grup ul { margin: 0; padding: 0; list-style: none; }
 .menu-panel-ana-kategori { display: flex; width: 100%; min-height: 58px; padding: 16px; align-items: center; justify-content: space-between; gap: 12px; border: 0; background: #fff; color: #000; font: 600 20px/1.3 Montserrat, Arial, sans-serif; text-align: left; text-decoration: none; text-transform: uppercase; cursor: pointer; }
 .menu-panel-ana-liste li:first-child .menu-panel-ana-kategori { background: #e2d59f; }
-.menu-panel-ana-liste li:nth-last-child(-n + 2) .menu-panel-ana-kategori { font-weight: 800; }
+.menu-panel-ana-liste li:nth-last-child(-n + 3):not(:last-child) .menu-panel-ana-kategori { font-weight: 800; }
 .menu-panel-ana-kategori:hover { background-color: #f3f7f4; }
 .menu-panel-ana-liste li:first-child .menu-panel-ana-kategori:hover { background-color: #e2d59f; }
 .menu-panel-ana-kategori svg { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.7; }
@@ -197,6 +206,12 @@ function grupDurumunuDegistir(ad: string) {
 .menu-panel-yilbasi-karti img { width: 150px; height: 105px; object-fit: cover; }
 .menu-panel-yilbasi-karti strong { font-size: 16px; font-weight: 750; line-height: 1.25; text-transform: uppercase; }
 .menu-panel-yilbasi-karti svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.menu-panel-marka-giris { margin: 0 0 24px; font-size: 14px; line-height: 20px; text-align: center; }
+.menu-panel-marka-karti { position: relative; display: block; margin: 0 -10px 28px; flex: none; color: #fff; }
+.menu-panel-marka-karti img { display: block; width: 100%; height: auto; }
+.menu-panel-marka-karti::after { position: absolute; inset: 50% 0 0; background: linear-gradient(180deg, transparent, rgb(0 0 0 / 70%)); content: ''; }
+.menu-panel-marka-karti strong { position: absolute; z-index: 1; right: 18px; bottom: 28px; left: 18px; font-size: 18px; font-weight: 700; line-height: 24px; }
+.menu-panel-marka-karti:hover strong { text-decoration: underline; text-underline-offset: 3px; }
 .menu-panel-tanitim-kaydirma { display: flex; margin: 0 -20px 24px; padding: 0 20px 8px; gap: 16px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: thin; }
 .menu-panel-tanitim-karti { position: relative; display: block; width: 205px; height: 295px; flex: 0 0 205px; overflow: hidden; color: #111; scroll-snap-align: start; text-decoration: none; }
 .menu-panel-tanitim-karti img { display: block; width: 100%; height: 100%; object-fit: cover; }

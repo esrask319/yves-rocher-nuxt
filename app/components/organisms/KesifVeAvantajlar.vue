@@ -5,8 +5,14 @@ import type { KesifBaglantisi } from '~/types/urun'
 withDefaults(defineProps<{
   baglantilar: KesifBaglantisi[]
   kesifGoster?: boolean
+  avantajGoster?: boolean
+  /** Sekiz bağlantıyı geniş ekranda beş ve üç olarak iki satıra böler. */
+  ikiSatir?: boolean
+  /** Avantaj yazılarını geniş ekranda tek satırda tutar. */
+  tekSatir?: boolean
 }>(), {
   kesifGoster: true,
+  avantajGoster: true,
 })
 
 const baslikId = useId()
@@ -56,18 +62,21 @@ const avantajlar = [
   <div class="magaza-alt-bolum">
     <section v-if="kesifGoster" class="magaza-kesif" :aria-labelledby="baslikId">
       <h2 :id="baslikId">Daha Fazlasını Keşfedin!</h2>
-      <ul class="kesif-baglantilari">
-        <li v-for="baglanti in baglantilar" :key="baglanti.yol">
-          <NuxtLink :to="kesifYolu(baglanti.yol)" :target="kesifYolu(baglanti.yol).startsWith('https://') ? '_blank' : undefined">
-            {{ baglanti.ad }}
-          </NuxtLink>
-        </li>
+      <ul class="kesif-baglantilari" :class="{ 'kesif-baglantilari--iki-satir': ikiSatir && baglantilar.length === 8 }">
+        <template v-for="(baglanti, index) in baglantilar" :key="baglanti.ad">
+          <li v-if="index === 5" class="kesif-satir-sonu" aria-hidden="true" />
+          <li>
+            <NuxtLink :to="kesifYolu(baglanti.yol)" :target="kesifYolu(baglanti.yol).startsWith('https://') ? '_blank' : undefined">
+              {{ baglanti.ad }}
+            </NuxtLink>
+          </li>
+        </template>
       </ul>
     </section>
 
     <slot />
 
-    <div class="avantaj-alani">
+    <div v-if="avantajGoster" class="avantaj-alani" :class="{ 'avantaj-alani--tek-satir': tekSatir }">
       <ul class="avantajlar" aria-label="Alışveriş avantajları">
         <li v-for="avantaj in avantajlar" :key="avantaj.ad">
           <img
@@ -136,15 +145,16 @@ const avantajlar = [
 }
 
 .kesif-baglantilari li:first-child a {
-  color: #480819;
+  color: var(--kesif-ilk-renk, #480819);
 }
 
 .kesif-baglantilari a:hover {
-  background: #e8f2e9;
+  background: #dfede0;
 }
 
 .avantaj-alani {
-  background: #e0ede2;
+  font-family: Montserrat, Arial, sans-serif;
+  background: #dfede0;
 }
 
 .avantajlar {
@@ -196,6 +206,24 @@ const avantajlar = [
 .magaza-alt-bolum a:focus-visible {
   outline: 2px solid #196547;
   outline-offset: 2px;
+}
+
+.kesif-satir-sonu { display: none; }
+
+@media (min-width: 1280px) {
+  .magaza-kesif:has(.kesif-baglantilari--iki-satir) { padding-inline: 0; }
+  .kesif-baglantilari--iki-satir { gap: 8px clamp(8px, .9vw, 16px); }
+  .kesif-baglantilari--iki-satir .kesif-satir-sonu { display: block; flex-basis: 100%; }
+  .kesif-baglantilari--iki-satir a { padding-inline: clamp(8px, .9vw, 16px); font-size: clamp(12.5px, .94vw, 16px); }
+
+  .avantaj-alani--tek-satir .avantajlar {
+    display: flex;
+    justify-content: space-around;
+    gap: 24px;
+    padding-inline: 38px;
+  }
+
+  .avantaj-alani--tek-satir .avantajlar li { width: auto; min-height: 60px; white-space: nowrap; }
 }
 
 @media (max-width: 727px) {
