@@ -3,8 +3,8 @@ import type { BilgiSayfasiIcerigi } from '~/types/bilgi'
 export const bilgiSayfalari = {
   hakkimizda: {
     yol: '/hakkimizda',
-    baslik: 'Hakkımızda',
-    aciklama: 'Kozmetik mağazası demosunu ve deneyebileceğin alışveriş adımlarını tanı.',
+    baslik: 'Biz Kimiz?',
+    aciklama: 'Markanın hikâyesini ve bu mağaza demosunda deneyebileceğin adımları tanı.',
   },
   sss: {
     yol: '/sss',
