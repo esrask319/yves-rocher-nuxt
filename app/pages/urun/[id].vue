@@ -1,19 +1,22 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import FavoriDugmesi from '~/components/atoms/FavoriDugmesi.vue'
+import YildizPuani from '~/components/atoms/YildizPuani.vue'
+import AcilirBolum from '~/components/molecules/AcilirBolum.vue'
 import DegerlendirmeFormu from '~/components/molecules/DegerlendirmeFormu.vue'
-import AdetSecici from '~/components/molecules/AdetSecici.vue'
-import UrunKarti from '~/components/molecules/UrunKarti.vue'
 import UrunGorselGalerisi from '~/components/molecules/UrunGorselGalerisi.vue'
+import KesifVeAvantajlar from '~/components/organisms/KesifVeAvantajlar.vue'
+import KoleksiyonOneCikanlar from '~/components/organisms/KoleksiyonOneCikanlar.vue'
 import { useDegerlendirmeler } from '~/composables/useDegerlendirmeler'
 import ornekUrunYorumlari from '~/data/ornek-urun-yorumlari.json'
 import type { DegerlendirmeFormu as FormBilgileri } from '~/types/hesap-verileri'
-import type { UrunDetayYaniti } from '~/types/katalog'
+import type { KatalogKarti, KatalogYaniti, UrunDetayYaniti } from '~/types/katalog'
 import { useArayuzStore } from '~/stores/arayuz'
 import { useFavorilerStore } from '~/stores/favoriler'
 import { useKimlikStore } from '~/stores/kimlik'
 import { useSepetStore } from '~/stores/sepet'
 import { urunDetayYolu } from '~/utils/katalog-yollari'
+import { kurusuGoster } from '~/utils/siparis'
 
 definePageMeta({ key: route => route.path })
 
@@ -46,21 +49,53 @@ const kimlik = useKimlikStore()
 const { yorumlar, yukleniyor, gonderiliyor, listeHatasi, islemHatasi, kullanilabilir, kaydet } = useDegerlendirmeler()
 const ornekler: Partial<Record<string, FormBilgileri[]>> = ornekUrunYorumlari
 const mevcutYorum = computed(() => yorumlar.value.find(yorum => yorum.urunId === kod))
+const yorumAcik = ref(false)
 const yorumKaydedildi = ref(false)
-const adet = ref(1)
-const sepeteEklendi = ref(false)
-const fiyatBicimi = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' })
-const puanBicimi = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1 })
 
-const sonrakiAdetUygun = computed(() => Boolean(urun.value && sepetStore.eklenebilir(urun.value, adet.value + 1)))
-const sepeteEklenir = computed(() => Boolean(urun.value && sepetStore.eklenebilir(urun.value, adet.value)))
+const ilkRenkAdedi = 7
+const tumRenkler = ref(false)
+const renkler = computed(() => data.value?.renkler ?? [])
+const seciliRenk = computed(() => renkler.value.find(renk => renk.id === (urun.value?.urunKodu ?? urun.value?.id)))
+const gorunenRenkler = computed(() => tumRenkler.value ? renkler.value
+  : renkler.value.filter((renk, sira) => sira < ilkRenkAdedi || renk === seciliRenk.value))
+const tamAd = computed(() => [urun.value?.kartAdi ?? urun.value?.ad, seciliRenk.value?.ad].filter(Boolean).join(' '))
 
-async function sepeteEkle() {
-  if (!urun.value || !sepeteEklenir.value) return
-  sepeteEklendi.value = false
-  if (!await sepetStore.sepeteEkle(urun.value, adet.value)) return
-  adet.value = 1
-  sepeteEklendi.value = true
+const fiyatGoster = (fiyat: number) => kurusuGoster(Math.round(fiyat * 100))
+const puanBicimi = new Intl.NumberFormat('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+const oncekiFiyat = computed(() => {
+  const onceki = urun.value?.fiyatKarsilastirmasi?.oncekiFiyat ?? 0
+  return urun.value?.fiyat && onceki > urun.value.fiyat ? onceki : undefined
+})
+const indirimOrani = computed(() => oncekiFiyat.value ? Math.round((1 - (urun.value?.fiyat ?? 0) / oncekiFiyat.value) * 100) : 0)
+const satista = computed(() => Boolean(urun.value?.stokta && urun.value.fiyat !== null))
+const sepeteEklenir = computed(() => Boolean(urun.value && sepetStore.eklenebilir(urun.value, 1)) && !sepetStore.kaydediliyor)
+
+/** Detay bölümünde yalnızca katalogda kayıtlı bilgiler gösterilir. */
+const ozellikler = computed(() => {
+  const bilgi = urun.value
+  if (!bilgi) return []
+  const satirlar: [string, string | null | undefined][] = [
+    ['Seri', bilgi.seri], ['Cilt / saç tipi', bilgi.ciltTipi], ['Renk', seciliRenk.value?.ad], ['Miktar', bilgi.miktar],
+    ['Ürün kodu', bilgi.urunKodu ?? bilgi.id],
+  ]
+  return satirlar.flatMap(([ad, deger]) => deger ? [{ ad, deger }] : [])
+})
+const kategoriYollari = computed(() => (urun.value?.katalogKategorileri ?? []).map(({ ad, slug }) => ({ ad, yol: '/kategori/' + slug })))
+
+const { data: populer } = useFetch<KatalogYaniti<KatalogKarti>>('/api/populer-urunler', { lazy: true, server: false })
+const beraberAlinanlar = computed(() => populer.value?.urunler.filter(aday => aday.id !== urun.value?.id) ?? [])
+
+// Ana düğme ekranın üstünde kalınca sepete ekleme satırı alta sabitlenir.
+const sepetSatiri = ref<HTMLElement | null>(null)
+const altSatirAcik = ref(false)
+function altSatiriGuncelle() {
+  altSatirAcik.value = Boolean(sepetSatiri.value && sepetSatiri.value.getBoundingClientRect().bottom < 60)
+}
+onMounted(() => window.addEventListener('scroll', altSatiriGuncelle, { passive: true }))
+onBeforeUnmount(() => window.removeEventListener('scroll', altSatiriGuncelle))
+
+function sepeteEkle() {
+  if (urun.value && sepeteEklenir.value) void sepetStore.sepeteEkle(urun.value)
 }
 
 async function yorumKaydet(bilgiler: FormBilgileri) {
@@ -70,138 +105,219 @@ async function yorumKaydet(bilgiler: FormBilgileri) {
 </script>
 
 <template>
-  <main class="icerik urun-detay-sayfasi">
-    <nav class="urun-detay-yolu" aria-label="Sayfa yolu">
-      <NuxtLink to="/">Ana sayfa</NuxtLink><span aria-hidden="true">/</span>
-      <NuxtLink to="/arama">Ürün ara</NuxtLink>
-    </nav>
-
-    <p v-if="status === 'pending' || status === 'idle'" role="status">Ürün yükleniyor…</p>
-    <section v-else-if="error?.statusCode === 404" role="alert">
+  <main class="urun-detay-sayfasi">
+    <p v-if="status === 'pending' || status === 'idle'" class="urun-detay-durumu" role="status">Ürün yükleniyor…</p>
+    <section v-else-if="error?.statusCode === 404" class="urun-detay-durumu" role="alert">
       <h1>Ürün bulunamadı</h1>
       <NuxtLink to="/arama">Katalogda başka bir ürün ara</NuxtLink>
     </section>
-    <section v-else-if="status === 'error'" role="alert">
+    <section v-else-if="status === 'error'" class="urun-detay-durumu" role="alert">
       <h1>Ürün bilgileri yüklenemedi</h1>
       <button type="button" class="urun-detay-dugmesi" @click="refresh()">Tekrar dene</button>
     </section>
 
     <template v-else-if="urun">
       <div class="urun-detay-ust">
-        <UrunGorselGalerisi :gorseller="galeri" />
+        <div class="urun-detay-galeri">
+          <UrunGorselGalerisi :gorseller="galeri" />
+          <a v-if="data?.benzerUrunler.length" class="benzerleri-incele" href="#benzer-urunler">BENZER ÜRÜNLERİ İNCELE</a>
+        </div>
 
         <section class="urun-detay-bilgi" aria-labelledby="urun-detay-baslik">
-          <p v-if="urun.seri" class="urun-detay-seri">{{ urun.seri }}</p>
-          <h1 id="urun-detay-baslik">{{ urun.ad }}</h1>
-          <FavoriDugmesi :urun-adi="urun.ad" :secili="favoriler.favoriIdleri.has(kod)"
+          <nav class="urun-detay-yolu" aria-label="Sayfa yolu">
+            <NuxtLink to="/">Anasayfa</NuxtLink>
+            <NuxtLink v-for="kategori in kategoriYollari.slice(0, 3)" :key="kategori.yol" :to="kategori.yol">{{ kategori.ad }}</NuxtLink>
+            <span aria-current="page">{{ urun.kartAdi ?? urun.ad }}</span>
+          </nav>
+          <FavoriDugmesi class="urun-detay-favorisi" :urun-adi="urun.ad" :secili="favoriler.favoriIdleri.has(kod)"
             @degistir="favoriler.favoriyiDegistir(urun)" />
-          <p v-if="urun.marka"><NuxtLink :to="'/marka/' + urun.marka.slug">{{ urun.marka.ad }}</NuxtLink></p>
-          <ul v-if="urun.katalogKategorileri?.length" class="urun-detay-kategoriler" aria-label="Ürün kategorileri">
-            <li v-for="kategori in urun.katalogKategorileri" :key="kategori.slug">
-              <NuxtLink :to="'/kategori/' + kategori.slug">{{ kategori.ad }}</NuxtLink>
-            </li>
-          </ul>
-          <p v-if="urun.miktar">{{ urun.miktar }}</p>
-          <p v-if="urun.ciltTipi">{{ urun.ciltTipi }}</p>
-          <p v-if="urun.puan != null && urun.yorumAdedi">
-            {{ puanBicimi.format(urun.puan) }} / 5 · {{ urun.yorumAdedi }} değerlendirme
+          <p v-if="urun.seri" class="urun-detay-seri">{{ urun.seri }}</p>
+          <h1 id="urun-detay-baslik">{{ urun.kartAdi ?? urun.ad }} <span v-if="seciliRenk">{{ seciliRenk.ad }}</span></h1>
+          <p class="urun-detay-puani">
+            <YildizPuani :puan="urun.puan ?? 0" />
+            <span v-if="urun.puan && urun.yorumAdedi">{{ puanBicimi.format(urun.puan) }}</span>
+            <a href="#degerlendirmeler">({{ urun.yorumAdedi ?? 0 }})</a>
+            <a href="#degerlendirmeler" @click="yorumAcik = true">Yorum Ekle</a>
           </p>
 
+          <div v-if="renkler.length" class="urun-detay-secenekler">
+            <p>Renk Seçin : <strong>{{ seciliRenk?.ad }}</strong></p>
+            <ul class="renk-listesi">
+              <li v-for="renk in gorunenRenkler" :key="renk.id">
+                <NuxtLink :to="urunDetayYolu(renk.id)" :style="{ '--renk': renk.renk }" :title="renk.ad" :aria-label="renk.ad"
+                  :aria-current="renk === seciliRenk ? 'true' : undefined" />
+              </li>
+              <li v-if="gorunenRenkler.length < renkler.length">
+                <button type="button" class="tum-renkler" aria-label="Bütün renkleri göster" @click="tumRenkler = true">+</button>
+              </li>
+            </ul>
+          </div>
           <div v-if="data?.secenekler.length" class="urun-detay-secenekler">
-            <span>Boyut</span>
-            <NuxtLink v-for="secenek in data.secenekler" :key="secenek.id" class="urun-detay-dugmesi"
-              :to="urunDetayYolu(secenek.id)" :aria-current="urun.id === secenek.id ? 'page' : undefined">
-              {{ secenek.miktar }}
-            </NuxtLink>
+            <p>Boyut Seçin : <strong>{{ urun.miktar }}</strong></p>
+            <div class="boyut-listesi">
+              <NuxtLink v-for="secenek in data.secenekler" :key="secenek.id" class="urun-detay-dugmesi"
+                :to="urunDetayYolu(secenek.id)" :aria-current="urun.id === secenek.id ? 'page' : undefined">{{ secenek.miktar }}</NuxtLink>
+            </div>
           </div>
 
-          <p v-if="urun.fiyat !== null" class="urun-detay-fiyat">{{ fiyatBicimi.format(urun.fiyat) }}</p>
-          <p v-else>Fiyat bilgisi yok.</p>
-          <p v-if="urun.koleksiyonKampanyasi" class="urun-detay-kampanya">
-            {{ urun.koleksiyonKampanyasi.metin }}
-            <template v-if="urun.koleksiyonKampanyasi.birimFiyat != null">
-              Ürün başına {{ fiyatBicimi.format(urun.koleksiyonKampanyasi.birimFiyat) }}.
-            </template>
+          <div ref="sepetSatiri" class="urun-detay-sepeti">
+            <button v-if="satista" type="button" class="sepet-satiri-dugmesi" :disabled="!sepeteEklenir" @click="sepeteEkle">
+              <span>Sepete Ekle</span>
+              <span><strong>{{ fiyatGoster(urun.fiyat!) }}</strong> <del v-if="oncekiFiyat">{{ fiyatGoster(oncekiFiyat) }}</del></span>
+            </button>
+            <p v-else>Bu ürün şu anda sepete eklenemiyor.</p>
+          </div>
+
+          <p v-if="urun.fiyat !== null" class="urun-detay-fiyat">
+            <strong>{{ fiyatGoster(urun.fiyat) }}</strong>
+            <template v-if="oncekiFiyat"><span>-{{ indirimOrani }}%</span><del>{{ fiyatGoster(oncekiFiyat) }}</del></template>
           </p>
-          <p v-else-if="urun.fiyatEtiketi" class="urun-detay-kampanya">{{ urun.fiyatEtiketi }}</p>
+          <p v-if="oncekiFiyat && urun.fiyatKarsilastirmasi?.not" class="urun-detay-notu">{{ urun.fiyatKarsilastirmasi.not.toLocaleUpperCase('tr-TR') }}</p>
+          <p v-if="urun.koleksiyonKampanyasi" class="urun-detay-notu">
+            {{ urun.koleksiyonKampanyasi.metin }}
+            <template v-if="urun.koleksiyonKampanyasi.birimFiyat != null">· Ürün başına {{ fiyatGoster(urun.koleksiyonKampanyasi.birimFiyat) }}</template>
+          </p>
+          <p v-else-if="urun.fiyatEtiketi" class="urun-detay-notu">{{ urun.fiyatEtiketi }}</p>
+          <p v-if="urun.miktar" class="urun-detay-notu">{{ urun.miktar }}</p>
+          <p v-if="urun.id === '18722'"><NuxtLink to="/AdventCalendar">Takvimin içeriğini ve yorumları incele</NuxtLink></p>
 
-          <template v-if="urun.stokta && urun.fiyat !== null">
-            <p>Stokta var</p>
-            <div class="urun-detay-islemler">
-              <AdetSecici :adet="adet" :artirabilir="sonrakiAdetUygun" @degistir="adet += $event" />
-              <button type="button" class="urun-detay-dugmesi urun-detay-dugmesi--birincil"
-                :disabled="!sepeteEklenir || sepetStore.kaydediliyor" @click="sepeteEkle">Sepete ekle</button>
-            </div>
-            <p v-if="sepeteEklendi" role="status">Ürün sepete eklendi. <NuxtLink to="/sepet">Sepeti aç</NuxtLink></p>
-          </template>
-          <p v-else>Bu ürün şu anda sepete eklenemiyor.</p>
+          <div class="urun-detay-guvence">
+            <p>
+              Güvenli Ödeme
+              <span aria-hidden="true"><img v-for="logo in ['visa', 'mastercard', 'maestro', 'american-express', 'troy']" :key="logo" :src="'/images/footer/' + logo + '.png'" alt=""></span>
+            </p>
+            <p>1.500TL ve üzeri alışverişlerde ücretsiz kargo</p>
+          </div>
+          <p class="urun-detay-sozlesme">Satış Sözleşmesi<br><NuxtLink to="/kullanim-kosullari">Görüntüleyin</NuxtLink></p>
 
-          <NuxtLink v-if="urun.id === '18722'" to="/AdventCalendar">Takvimin içeriğini ve yorumları incele</NuxtLink>
+          <AcilirBolum class="urun-detay-bolumu" baslik="Detay" kapali-basla>
+            <dl>
+              <div v-for="ozellik in ozellikler" :key="ozellik.ad"><dt>{{ ozellik.ad }}</dt><dd>{{ ozellik.deger }}</dd></div>
+              <div v-if="urun.marka"><dt>Marka</dt><dd><NuxtLink :to="'/marka/' + urun.marka.slug">{{ urun.marka.ad }}</NuxtLink></dd></div>
+            </dl>
+          </AcilirBolum>
         </section>
       </div>
 
-      <section id="degerlendirmeler" class="urun-detay-degerlendirmeler" aria-labelledby="degerlendirme-basligi">
-        <h2 id="degerlendirme-basligi">Değerlendirmeler</h2>
-        <template v-if="ornekler[kod]?.length">
-          <h3>Örnek ürün yorumları</h3>
-          <ul>
-            <li v-for="yorum in ornekler[kod]" :key="yorum.metin">
-              <strong>{{ yorum.puan }} / 5</strong> · {{ yorum.metin }}
-            </li>
-          </ul>
-        </template>
-        <h3>Değerlendirmem</h3>
-        <p v-if="!kimlik.oturumAcik">
-          Değerlendirme yazmak için <NuxtLink :to="{ path: '/giris', query: { devam: route.path } }">giriş yap</NuxtLink>.
-        </p>
-        <p v-else-if="!kullanilabilir" role="status">Değerlendirme kaydetmek için Firestore bağlantısı gerekli.</p>
-        <p v-else-if="yukleniyor" role="status">Değerlendirmen yükleniyor…</p>
-        <p v-else-if="listeHatasi" role="alert">{{ listeHatasi }}</p>
-        <template v-else>
-          <p>Bu değerlendirmeyi hesabından görüntüleyebilir ve düzenleyebilirsin.</p>
-          <DegerlendirmeFormu :mevcut="mevcutYorum" :kaydediliyor="gonderiliyor" @kaydet="yorumKaydet" />
-          <p v-if="islemHatasi" role="alert">{{ islemHatasi }}</p>
-          <p v-else-if="yorumKaydedildi" role="status">Değerlendirmen kaydedildi.</p>
-          <NuxtLink to="/yorumlarim">Yorumlarım</NuxtLink>
-        </template>
+      <section id="degerlendirmeler" class="urun-detay-yorumlari" aria-labelledby="degerlendirme-basligi">
+        <h2 id="degerlendirme-basligi">Yorumlar</h2>
+        <button type="button" class="yorum-yaz" :aria-expanded="yorumAcik" @click="yorumAcik = !yorumAcik">Yorum yazın</button>
+        <div v-if="yorumAcik" class="yorum-alani">
+          <p v-if="!kimlik.oturumAcik">
+            Yorum yazmak için <NuxtLink :to="{ path: '/giris', query: { devam: route.path } }">giriş yap</NuxtLink>.
+          </p>
+          <p v-else-if="!kullanilabilir" role="status">Yorum kaydetmek için Firestore bağlantısı gerekli.</p>
+          <p v-else-if="yukleniyor" role="status">Yorumun yükleniyor…</p>
+          <p v-else-if="listeHatasi" role="alert">{{ listeHatasi }}</p>
+          <template v-else>
+            <DegerlendirmeFormu :mevcut="mevcutYorum" :kaydediliyor="gonderiliyor" @kaydet="yorumKaydet" />
+            <p v-if="islemHatasi" role="alert">{{ islemHatasi }}</p>
+            <p v-else-if="yorumKaydedildi" role="status">Yorumun kaydedildi. <NuxtLink to="/yorumlarim">Yorumlarım</NuxtLink></p>
+          </template>
+        </div>
+        <ul v-if="mevcutYorum || ornekler[kod]?.length">
+          <li v-if="mevcutYorum"><YildizPuani :puan="mevcutYorum.puan" /> <small>Senin yorumun</small><br>{{ mevcutYorum.metin }}</li>
+          <li v-for="yorum in ornekler[kod]" :key="yorum.metin"><YildizPuani :puan="yorum.puan" /> <small>Örnek yorum</small><br>{{ yorum.metin }}</li>
+        </ul>
+        <p v-else-if="!urun.yorumAdedi" class="yorum-yok">Henüz hiç yorum gönderilmedi.<small>Ne düşündüğünü bize bildir</small></p>
       </section>
 
-      <section v-if="data?.benzerUrunler.length" class="urun-detay-benzer" aria-labelledby="benzer-urunler-baslik">
-        <h2 id="benzer-urunler-baslik">Benzer ürünler</h2>
-        <div class="benzer-urunler">
-          <UrunKarti v-for="oneri in data.benzerUrunler" :key="oneri.id" :urun="oneri" baslik-etiketi="h3"
-            :detay-adresi="urunDetayYolu(oneri.id)" koleksiyon-ozel
-            hizli-inceleme @hizli-incele="arayuz.urunuIncele"
-          favori-goster :favoride="favoriler.favoriIdleri.has(oneri.id)"
-            @favori-degistir="favoriler.favoriyiDegistir" @sepete-ekle="sepetStore.sepeteEkle" />
-        </div>
-      </section>
+      <div id="benzer-urunler">
+        <template v-for="sira in [{ baslik: 'Benzer Ürünler', urunler: data?.benzerUrunler ?? [] }, { baslik: 'Beraber Alınan Ürünler', urunler: beraberAlinanlar }]" :key="sira.baslik">
+          <KoleksiyonOneCikanlar v-if="sira.urunler.length" class="urun-detay-onerileri" :baslik="sira.baslik" :kartlar="sira.urunler"
+            miktar-goster yesil-tema :favori-idleri="favoriler.favoriIdleri" @sepete-ekle="sepetStore.sepeteEkle"
+            @favori-degistir="favoriler.favoriyiDegistir" @hizli-incele="arayuz.urunuIncele" />
+        </template>
+      </div>
+      <KesifVeAvantajlar class="urun-detay-kesfi" :baglantilar="kategoriYollari.slice(0, 7)" :kesif-goster="kategoriYollari.length > 0" tek-satir />
+
+      <div v-if="altSatirAcik && satista" class="urun-detay-alt-satiri">
+        <strong>{{ tamAd }}</strong>
+        <button type="button" class="sepet-satiri-dugmesi" :disabled="!sepeteEklenir" @click="sepeteEkle">
+          <span>Sepete Ekle</span>
+          <span><strong>{{ fiyatGoster(urun.fiyat!) }}</strong> <del v-if="oncekiFiyat">{{ fiyatGoster(oncekiFiyat) }}</del></span>
+        </button>
+      </div>
     </template>
   </main>
 </template>
 
 <style scoped>
-.urun-detay-sayfasi { max-width: 1240px; }
-.urun-detay-yolu, .urun-detay-islemler, .urun-detay-secenekler {
-  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
-}
-.urun-detay-yolu { font-size: 13px; margin-bottom: 24px; }
-.urun-detay-ust { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: clamp(20px, 5vw, 56px); }
-.urun-detay-bilgi h1 { margin: 4px 0 12px; font-size: clamp(22px, 3vw, 35px); }
-.urun-detay-seri { color: #285a41; font-size: 14px; margin: 0; }
-.urun-detay-kategoriler { display: flex; flex-wrap: wrap; column-gap: 24px; padding-left: 17px; }
-.urun-detay-fiyat { font-size: 25px; font-weight: 700; }
-.urun-detay-kampanya { padding: 10px 12px; border-radius: 4px; background: #e6f0e9; }
-.urun-detay-dugmesi { border: 1px solid #618571; border-radius: 5px; padding: 8px 14px; color: #123c27; background-color: #fff; font: inherit; text-decoration: none; cursor: pointer; }
-.urun-detay-dugmesi[aria-current='page'] { border-color: #014e2e; box-shadow: 0 0 0 1px #014e2e; }
-.urun-detay-dugmesi--birincil { background: #174835; color: #fff; }
-.urun-detay-dugmesi:disabled { opacity: .55; cursor: default; }
-.urun-detay-islemler .sepet-adet-secici { margin: 0; }
-.urun-detay-benzer, .urun-detay-degerlendirmeler { margin-top: 42px; }
-.urun-detay-degerlendirmeler { scroll-margin-top: 120px; }
-.benzer-urunler { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-@media (max-width: 700px) {
-  .urun-detay-ust { grid-template-columns: 1fr; }
-  .benzer-urunler { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+:global(body:has(.urun-detay-sayfasi)) { background-color: #fff; }
+.urun-detay-sayfasi { color: #000; font-family: Montserrat, Arial, sans-serif; font-size: 14px; }
+.urun-detay-sayfasi a { color: inherit; }
+.urun-detay-durumu { padding: 40px 5%; }
+.urun-detay-ust { display: grid; grid-template-columns: 30.5% minmax(0, 62%); align-items: start; gap: 2.7%; padding-block: 24px 60px; }
+.urun-detay-galeri { position: sticky; top: calc(var(--baslik-alti, 0px) + 16px); }
+.urun-detay-galeri :deep(.gorsel-alani) { border: 0; border-radius: 0; }
+.urun-detay-galeri :deep(.kucuk-gorseller) { padding-inline: 16px; }
+.benzerleri-incele { position: absolute; right: 0; bottom: 0; padding: 10px 16px; border-radius: 6px; background: #014e2e; font-size: 13px; font-weight: 500; text-decoration: none; }
+.urun-detay-sayfasi .benzerleri-incele { color: #fff; }
+.urun-detay-galeri:has(.kucuk-gorseller) .benzerleri-incele { position: static; display: inline-block; margin: 14px 16px 0; }
+.urun-detay-bilgi { position: relative; }
+.urun-detay-yolu { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 38px; color: #666; font-size: 12px; }
+.urun-detay-yolu a { text-decoration: none; }
+.urun-detay-yolu a::after { margin-left: 5px; content: '>'; }
+.urun-detay-favorisi { position: absolute; top: 24px; right: 0; width: 32px; height: 32px; border: 1px solid #014e2e; }
+.urun-detay-seri { margin: 0 0 6px; color: #05965a; font-size: 12px; font-weight: 700; text-transform: uppercase; }
+h1 { margin: 0 0 18px; font-size: 26px; line-height: 1.22; overflow-wrap: anywhere; }
+h1 span { margin-left: 8px; font-weight: 400; }
+.urun-detay-puani { display: flex; align-items: center; gap: 8px; margin: 0 0 26px; --yildiz-bos: #014e2e; }
+.urun-detay-secenekler { margin-bottom: 18px; }
+.urun-detay-secenekler p { margin: 0 0 20px; font-size: 13px; }
+.renk-listesi { display: flex; flex-wrap: wrap; align-items: center; gap: 11px; margin: 0; padding: 0; list-style: none; }
+.renk-listesi a { display: block; width: 64px; height: 64px; border: 1px solid #ddd; border-radius: 50%; background: var(--renk); box-sizing: border-box; }
+.renk-listesi a[aria-current] { margin: 0 4px; border: 2px solid #fff; outline: 2px solid #014e2e; }
+.renk-listesi a:hover { outline: 1px solid #014e2e; }
+.renk-listesi a[aria-current]:hover { outline-width: 2px; }
+.tum-renkler { display: grid; place-items: center; width: 25px; height: 25px; padding: 0 0 2px; border: 1px solid #014e2e; border-radius: 50%; background: #fff; color: #014e2e; font-size: 20px; line-height: 1; cursor: pointer; }
+.boyut-listesi { display: flex; flex-wrap: wrap; gap: 10px; }
+.urun-detay-dugmesi { padding: 10px 18px; border: 1px solid #999; background: #fff; color: #000; font: inherit; text-decoration: none; cursor: pointer; }
+.urun-detay-dugmesi[aria-current] { border: 2px solid #014e2e; padding: 9px 17px; font-weight: 700; }
+.urun-detay-sepeti { padding: 17px 0; border-top: 1px solid #ccc; }
+.sepet-satiri-dugmesi { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 55px; padding: 0 16px; border: 0; background: #014e2e; color: #fff; font: inherit; font-size: 16px; cursor: pointer; }
+.sepet-satiri-dugmesi:hover:not(:disabled) { background: #013a22; }
+.sepet-satiri-dugmesi:disabled { opacity: .55; cursor: default; }
+.sepet-satiri-dugmesi del { font-size: 12px; }
+.urun-detay-fiyat { display: flex; flex-wrap: wrap; align-items: center; gap: 11px; margin: 0 0 6px; }
+.urun-detay-fiyat strong { font-size: 23px; }
+.urun-detay-fiyat span { padding: 7px 12px; background: #d1ffd5; font-size: 16px; font-weight: 700; }
+.urun-detay-fiyat del { color: #555; font-size: 16px; }
+.urun-detay-notu { margin: 0 0 9px; font-size: 12px; font-weight: 700; }
+.urun-detay-guvence { margin-top: 26px; padding: 4px 34px; border: 1px solid #ccc; box-shadow: 0 -17px 0 #fff, 0 -18px 0 #ccc; font-size: 13px; }
+.urun-detay-guvence p { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; margin: 0; }
+.urun-detay-guvence p + p { border-top: 1px solid #ccc; }
+.urun-detay-guvence span { display: flex; gap: 10px; }
+.urun-detay-guvence img { width: 38px; height: 27px; object-fit: cover; }
+.urun-detay-sozlesme { margin: 12px 0 26px; font-size: 12px; line-height: 1.3; }
+.urun-detay-bolumu { --bolum-baslik-boyutu: 16px; padding: 18px 16px 4px; border-bottom: 1px solid #ccc; }
+.urun-detay-bolumu dl { margin: 0 0 14px; }
+.urun-detay-bolumu dl div { display: grid; grid-template-columns: 150px 1fr; padding: 6px 0; }
+.urun-detay-bolumu dd { margin: 0; font-weight: 600; }
+.urun-detay-yorumlari { display: grid; justify-items: center; gap: 20px; padding: 0 16px 50px; scroll-margin-top: 130px; text-align: center; }
+.urun-detay-yorumlari h2 { margin: 0; color: #014e2e; font-size: 25px; font-weight: 400; }
+.urun-detay-yorumlari p { margin: 0; }
+.yorum-yaz { width: 300px; min-height: 55px; border: 0; background: #014e2e; color: #fff; font: inherit; font-size: 16px; cursor: pointer; }
+.yorum-alani { width: min(520px, 100%); text-align: left; }
+.urun-detay-yorumlari ul { width: min(700px, 100%); margin: 0; padding: 0; list-style: none; text-align: left; }
+.urun-detay-yorumlari li { padding: 16px 0; border-bottom: 1px solid #ddd; line-height: 1.6; }
+.yorum-yok { color: #014e2e; font-size: 20px; }
+.yorum-yok small { display: block; margin-top: 22px; color: #000; font-size: 16px; }
+#benzer-urunler { scroll-margin-top: 130px; }
+.urun-detay-onerileri { --kart-sayisi: 4; width: min(1142px, calc(100% - 32px)); margin-bottom: 40px; background: none; }
+.urun-detay-kesfi { --kesif-alt-cizgisi: 0; --kesif-ilk-renk: #000; }
+.urun-detay-alt-satiri { position: fixed; z-index: 10; right: 0; bottom: 0; left: 0; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 16px; padding: 12px 16px; background: #fff; }
+.urun-detay-alt-satiri > strong { max-width: 420px; font-size: 14px; font-weight: 600; line-height: 1.2; }
+@media (max-width: 800px) {
+  .urun-detay-ust { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-inline: 16px; }
+  .urun-detay-galeri { position: relative; top: 0; }
+  h1 { font-size: 21px; }
+  .urun-detay-favorisi { position: static; float: right; }
+  .urun-detay-yolu { margin-bottom: 18px; }
+  .renk-listesi a { width: 46px; height: 46px; }
+  .urun-detay-guvence { padding-inline: 12px; }
+  .urun-detay-onerileri { --kart-sayisi: 2; }
+  .urun-detay-alt-satiri { grid-template-columns: 1fr; }
+  .urun-detay-alt-satiri > strong { display: none; }
 }
 </style>

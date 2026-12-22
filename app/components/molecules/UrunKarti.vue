@@ -24,6 +24,7 @@ const props = withDefaults(defineProps<{
   seriGoster?: boolean
   koleksiyonEtiketi?: string
   puanGoster?: boolean
+  bakimKarti?: boolean
 }>(), { baslikEtiketi: 'h2', yeniEtiketiGoster: true })
 
 const emit = defineEmits<{
@@ -31,6 +32,42 @@ const emit = defineEmits<{
   'favori-degistir': [urun: UrunKartiVerisi]
   'hizli-incele': [urun: UrunKartiVerisi, detayYolu?: string]
 }>()
+
+const bakimSeriRenkleri: Record<string, string> = {
+  'AMBRE NOIR': '#014e2e',
+  'ANTI-AGE GLOBAL': '#aa7900',
+  'BAIN DE NATURE': '#1843ce',
+  'BITKISEL AYAK BAKIMI': '#014e2e',
+  'BİTKİSEL VÜCUT BAKIMI': '#1843ce',
+  'BOIS DE SAUGE': '#db6f71',
+  'BOTANİK SAÇ BAKIMI': '#106031',
+  'BRIGHT BOTANICAL': '#a35377',
+  'COULEURS NATURE': '#05965a',
+  'DOĞA İÇİN': '#014e2e',
+  'COMME UNE EVIDENCE': '#db6f71',
+  'EAUX FRAICHES': '#db6f71',
+  'EL BAKIM ÜRÜNLERİ': '#014e2e',
+  'GLOW ENERGIE': '#fb8400',
+  GROOMING: '#014e2e',
+  'GÜNEŞ BAKIMI': '#1843ce',
+  HOGGAR: '#db6f71',
+  'HYDRA WATER PLUMP': '#3a8fd1',
+  'LIFT PRO COLLAGENE': '#d3240e',
+  'MAKYAJ AKSESUARLARI': '#05965a',
+  'MONOI DE TAHITI': '#1843ce',
+  'Moment de Bonheur': '#014e2e',
+  NATURELLE: '#014e2e',
+  'PLEINES NATURES': '#db6f71',
+  'PUR BLEUET': '#3b6db7',
+  'PURE ALGUE': '#3a8fd1',
+  'PURE MENTHE': '#329c6d',
+  'RICHE CREME': '#7e3026',
+  'SEBO ACTIVE CLEAR': '#00b377',
+  'YILBAŞI ÖZEL KOLEKSİYONU': '#601927',
+  'YÜZ TEMİZLEME AKSESUARLARI': '#3a8fd1',
+}
+
+const seriGorunur = computed(() => props.seriGoster || props.bakimKarti)
 
 const seriRenkleri: Record<string, string> = {
   'PURE MENTHE': '#329c6d',
@@ -54,6 +91,7 @@ const kategoriRenkleri: Record<string, string> = {
 
 const etiketRengi = computed(() => {
   const etiket = props.koleksiyonEtiketi || props.urun.seri || ''
+  if (props.bakimKarti) return bakimSeriRenkleri[etiket]
   if (props.koleksiyonOzel) {
     if (etiket === 'COMME UNE EVIDENCE' || etiket === 'PLEINES NATURES') return '#db6f71'
     return '#601927'
@@ -68,6 +106,7 @@ const etiketRengi = computed(() => {
     :class="{
       'urun-karti--koleksiyon': koleksiyonOzel,
       'urun-karti--kompakt': kompakt,
+      'urun-karti--bakim': bakimKarti,
     }"
   >
     <component
@@ -95,10 +134,10 @@ const etiketRengi = computed(() => {
       >
         <div class="urun-metni">
           <div
-            v-if="(seriGoster !== false && urun.seri) || koleksiyonOzel"
+            v-if="(seriGorunur && urun.seri) || koleksiyonOzel"
             class="urun-seri-satiri"
           >
-            <p v-if="seriGoster !== false && (koleksiyonEtiketi || urun.seri)" class="urun-serisi" :title="koleksiyonEtiketi || urun.seri || undefined" :style="{ color: etiketRengi }">
+            <p v-if="seriGorunur && (koleksiyonEtiketi || urun.seri)" class="urun-serisi" :title="koleksiyonEtiketi || urun.seri || undefined" :style="{ color: etiketRengi }">
               {{ koleksiyonEtiketi || urun.seri }}
             </p>
             <p v-if="koleksiyonOzel && urun.ciltTipi" class="urun-cilt-tipi">
@@ -113,7 +152,7 @@ const etiketRengi = computed(() => {
         </div>
       </component>
 
-      <UrunKartiAltBilgisi :urun="urun" :miktari-gizle="kompakt && !kompaktMiktarGoster" :puan-goster="puanGoster" @sepete-ekle="emit('sepete-ekle', urun)" />
+      <UrunKartiAltBilgisi :urun="urun" :miktari-gizle="kompakt && !kompaktMiktarGoster" :puan-goster="puanGoster || bakimKarti" :bakim="bakimKarti" @sepete-ekle="emit('sepete-ekle', urun)" />
     </div>
 
     <div v-if="hizliInceleme || favoriGoster" class="urun-karti-eylemleri">
@@ -316,6 +355,29 @@ const etiketRengi = computed(() => {
 
 .urun-karti--kompakt .urun-metni > .urun-seri-satiri {
   display: none;
+}
+
+.urun-karti--bakim {
+  --urun-gorsel-orani: 1 / 1.24;
+  --urun-metni-dolgu: 10px 0 0;
+  --urun-sepet-boyutu: 64px;
+  --urun-fiyat-boyutu: 20px;
+  --urun-fiyat-rengi: #000;
+  font-family: Montserrat, Arial, sans-serif;
+}
+
+.urun-karti--bakim .urun-gorseli { max-height: none; }
+.urun-karti--bakim .urun-seri-satiri { gap: 0 4px; margin-bottom: 13px; }
+.urun-karti--bakim .urun-serisi { line-height: 15px; text-transform: uppercase; }
+.urun-karti--bakim .urun-cilt-tipi { color: #000; font-weight: 300; line-height: 15px; }
+.urun-karti--bakim .urun-kart-aciklamasi { display: block; }
+.urun-karti--bakim .urun-basligi { margin-bottom: 0; min-height: 57.6px; }
+
+@media (max-width: 760px) {
+  .urun-karti--bakim {
+    --urun-gorsel-orani: 1 / 1.286;
+    --urun-sepet-boyutu: 48px;
+  }
 }
 
 </style>

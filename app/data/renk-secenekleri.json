@@ -1,0 +1,205 @@
+{
+  "14837": [
+    {"id": "14837", "ad": "Nude Pembe", "renk": "#c15257"},
+    {"id": "14567", "ad": "Frambuaz", "renk": "#c42b3b"},
+    {"id": "15773", "ad": "Mürdüm", "renk": "#9e3141"}
+  ],
+  "16741": [
+    {"id": "16741", "ad": "10. Nude Beyaz", "renk": "#fbfbfa"},
+    {"id": "16757", "ad": "11. Nude Pudra", "renk": "#f7ebeb"},
+    {"id": "16769", "ad": "12. Bej Pembe", "renk": "#e3c2bb"},
+    {"id": "16743", "ad": "20. İnci Pembesi", "renk": "#f6dcd4"},
+    {"id": "16875", "ad": "21. Kamelya Pembesi", "renk": "#f4dcda"},
+    {"id": "16891", "ad": "22. Nilüfer Pembesi", "renk": "#f2a4af"},
+    {"id": "16867", "ad": "23. Gül Pembesi", "renk": "#e55268"},
+    {"id": "16959", "ad": "24. Frambuaz Pembe", "renk": "#c75474"},
+    {"id": "16771", "ad": "25. Gül Kurusu", "renk": "#b96562"},
+    {"id": "16897", "ad": "30. Mercan Kırmızısı", "renk": "#e6555b"},
+    {"id": "16929", "ad": "31. Açık Kırmızı", "renk": "#e6555b"},
+    {"id": "16957", "ad": "32. Kırmızı", "renk": "#da3b44"},
+    {"id": "16998", "ad": "33. Bordo", "renk": "#b2555c"},
+    {"id": "16870", "ad": "34. Koyu Bordo", "renk": "#8c5474"},
+    {"id": "16841", "ad": "35. Mürdüm", "renk": "#8c5f6c"},
+    {"id": "17066", "ad": "40. Çikolata Kahve", "renk": "#855152"},
+    {"id": "16813", "ad": "50. Sümbül", "renk": "#be9ca0"},
+    {"id": "17067", "ad": "51. Leylak", "renk": "#b68997"},
+    {"id": "16906", "ad": "60. Orman Yeşili", "renk": "#527674"},
+    {"id": "17002", "ad": "61. Gece Mavisi", "renk": "#5c6b7c"},
+    {"id": "17058", "ad": "70. Gümüş", "renk": "#8a898d"},
+    {"id": "17014", "ad": "71. Bronz", "renk": "#b08064"}
+  ],
+  "17848": [
+    {"id": "17848", "ad": "101. Pembe", "renk": "#c76e6d"},
+    {"id": "18335", "ad": "102. Pembe Bej", "renk": "#c8646c"},
+    {"id": "19275", "ad": "104. Lila", "renk": "#b76887"},
+    {"id": "22874", "ad": "112. Bordo", "renk": "#851c1b"}
+  ],
+  "34244": [
+    {"id": "34244", "ad": "Siyah", "renk": "#1b1b1b"},
+    {"id": "48354", "ad": "Kahverengi", "renk": "#291b1a"},
+    {"id": "48666", "ad": "Lacivert", "renk": "#38436f"}
+  ],
+  "39435": [
+    {"id": "39435", "ad": "10. Kiraz Kahve", "renk": "#8c1e26"},
+    {"id": "37770", "ad": "20. Frambuaz Pembe", "renk": "#c5343c"},
+    {"id": "39043", "ad": "30. Nude Şeftali", "renk": "#d16251"},
+    {"id": "38444", "ad": "40. Egzotik Kırmızı", "renk": "#be4532"},
+    {"id": "37113", "ad": "45. Mercan Kırmızısı", "renk": "#ea592f"}
+  ],
+  "42067": [
+    {"id": "42067", "ad": "Pembe 050", "renk": "#f8d4bc"},
+    {"id": "42220", "ad": "Pembe 100", "renk": "#f6caaf"},
+    {"id": "42404", "ad": "Pembe 200", "renk": "#f3be9f"},
+    {"id": "42902", "ad": "Bej 100", "renk": "#edc5a2"},
+    {"id": "43181", "ad": "Bej 150", "renk": "#e6bc92"}
+  ],
+  "50787": [
+    {"id": "50791", "ad": "01. Bej Kahve", "renk": "#ce6f59"},
+    {"id": "50787", "ad": "02. Gül Kurusu", "renk": "#df7b8b"},
+    {"id": "50784", "ad": "03. Mercan", "renk": "#ef7a72"},
+    {"id": "50777", "ad": "05. Pembe", "renk": "#ed6589"},
+    {"id": "50747", "ad": "08. Frambuaz", "renk": "#d13747"},
+    {"id": "50740", "ad": "09. Eflatun", "renk": "#9a3958"}
+  ],
+  "51820": [
+    {"id": "51775", "ad": "Sedefli Kahve", "renk": "#8a5749"},
+    {"id": "51794", "ad": "06. Dore", "renk": "#d29e7e"},
+    {"id": "51820", "ad": "Mat Bej", "renk": "#ebbfae"},
+    {"id": "51824", "ad": "Sedefli Pembe", "renk": "#c9998e"},
+    {"id": "51793", "ad": "12. Metalik Pembe", "renk": "#e88f8d"},
+    {"id": "51839", "ad": "Sedefli Fuşya", "renk": "#ac5c7b"},
+    {"id": "51874", "ad": "Sedefli Bebek Mavisi", "renk": "#94b7d8"},
+    {"id": "51877", "ad": "Metalik Zümrüt Yeşil", "renk": "#6c736b"},
+    {"id": "51900", "ad": "27. Metalik Beyaz", "renk": "#e1dbd4"}
+  ],
+  "55968": [
+    {"id": "54092", "ad": "Pembe 075", "renk": "#f3d0bc"},
+    {"id": "54337", "ad": "Pembe 100", "renk": "#f2d0b6"},
+    {"id": "54557", "ad": "Pembe 200", "renk": "#f1c9ad"},
+    {"id": "55968", "ad": "Bej 100", "renk": "#ebc7a7"},
+    {"id": "56192", "ad": "Bej 150", "renk": "#ecc7a0"},
+    {"id": "56441", "ad": "Bej 200", "renk": "#e6b78a"}
+  ],
+  "56447": [
+    {"id": "56447", "ad": "Siyah", "renk": "#150103"},
+    {"id": "56748", "ad": "Kahve", "renk": "#431b0f"},
+    {"id": "57013", "ad": "Antrasit", "renk": "#444444"},
+    {"id": "94458", "ad": "Lacivert", "renk": "#151c53"}
+  ],
+  "57765": [
+    {"id": "57765", "ad": "Siyah", "renk": "#010101"},
+    {"id": "20990", "ad": "Granit Gri", "renk": "#858585"},
+    {"id": "21395", "ad": "Kahve", "renk": "#663d37"},
+    {"id": "58772", "ad": "Yeşil", "renk": "#006c61"}
+  ],
+  "59328": [
+    {"id": "59328", "ad": "Granit Pembe", "renk": "#be908b"},
+    {"id": "34263", "ad": "Sıcak Zambak", "renk": "#cdbbab"},
+    {"id": "59325", "ad": "Siyah İris", "renk": "#81828a"},
+    {"id": "34265", "ad": "Manolya Pudra", "renk": "#c8bfbb"}
+  ],
+  "60028": [
+    {"id": "60028", "ad": "Sedefli Pembe", "renk": "#ca9a97"},
+    {"id": "51678", "ad": "Nude Pembe", "renk": "#eab7b4"},
+    {"id": "40878", "ad": "Dore", "renk": "#e5bcaa"},
+    {"id": "52250", "ad": "Bronz", "renk": "#b98a68"},
+    {"id": "53440", "ad": "Vizon", "renk": "#956456"},
+    {"id": "53708", "ad": "08. Kahve", "renk": "#9b6b53"},
+    {"id": "53929", "ad": "Parlak Gri", "renk": "#5d5d5d"},
+    {"id": "53136", "ad": "Mürdüm", "renk": "#7d4e5a"},
+    {"id": "52560", "ad": "Haki", "renk": "#6e6f4a"},
+    {"id": "52806", "ad": "Lacivert", "renk": "#365679"}
+  ],
+  "70328": [
+    {"id": "70328", "ad": "Transparan", "renk": "#eae0d3"}
+  ],
+  "75755": [
+    {"id": "75755", "ad": "Kahve", "renk": "#d1b5a8"},
+    {"id": "75979", "ad": "Pembe", "renk": "#dfafa4"},
+    {"id": "76260", "ad": "Kırmızı", "renk": "#e98b99"},
+    {"id": "76471", "ad": "04. Mercan", "renk": "#f18d93"},
+    {"id": "94456", "ad": "Eflatun", "renk": "#e394a3"},
+    {"id": "77357", "ad": "08. İris Moru", "renk": "#cc8883"}
+  ],
+  "81962": [
+    {"id": "81962", "ad": "01. Şeffaf Kristal", "renk": "#f4f4f4"},
+    {"id": "88817", "ad": "02. Bej", "renk": "#ab655d"},
+    {"id": "89123", "ad": "03. Gül Kurusu", "renk": "#bf6d71"},
+    {"id": "89353", "ad": "04. Mercan", "renk": "#da515a"}
+  ],
+  "84815": [
+    {"id": "84815", "ad": "Pembe 050", "renk": "#ecc3a0"},
+    {"id": "84911", "ad": "Naturel 100", "renk": "#e3b78d"},
+    {"id": "84826", "ad": "Pembe 100", "renk": "#e3b38d"},
+    {"id": "84919", "ad": "Naturel 200", "renk": "#d8a173"},
+    {"id": "84837", "ad": "Pembe 200", "renk": "#daa67e"},
+    {"id": "84953", "ad": "Gold 250", "renk": "#dfa671"},
+    {"id": "84926", "ad": "Naturel 300", "renk": "#cf9c6f"}
+  ],
+  "89238": [
+    {"id": "89238", "ad": "Kestane", "renk": "#623c2f"},
+    {"id": "89025", "ad": "Küllü", "renk": "#70534d"},
+    {"id": "48274", "ad": "Kahve", "renk": "#66402d"},
+    {"id": "48465", "ad": "Koyu Kahve", "renk": "#482a1f"}
+  ],
+  "89289": [
+    {"id": "89289", "ad": "Gül Pembesi", "renk": "#cc7d6d"},
+    {"id": "89631", "ad": "Pembe", "renk": "#e17767"},
+    {"id": "89891", "ad": "Akaju Kahve", "renk": "#b35d43"}
+  ],
+  "97080": [
+    {"id": "97080", "ad": "01. Doğal", "renk": "#cd9770"},
+    {"id": "84803", "ad": "02. Yoğun", "renk": "#b37d57"}
+  ],
+  "03023": [
+    {"id": "03023", "ad": "100. Nude Kahve", "renk": "#a0564b"},
+    {"id": "03027", "ad": "110. Nude Pembe", "renk": "#954c46"},
+    {"id": "03029", "ad": "120. Nude Gülkurusu", "renk": "#bb5559"},
+    {"id": "03030", "ad": "130. Nude Gülağacı", "renk": "#9c3947"},
+    {"id": "03031", "ad": "140. Nude Açelya Çiçeği", "renk": "#9d3a45"},
+    {"id": "03035", "ad": "150. Nude Kirazçiçeği", "renk": "#99353b"},
+    {"id": "03043", "ad": "200. Pembe Mercan", "renk": "#d84d51"},
+    {"id": "03048", "ad": "220. Frambuaz Pembesi", "renk": "#cc163a"},
+    {"id": "03050", "ad": "230. Lavanta Pembesi", "renk": "#a52350"},
+    {"id": "03056", "ad": "240. Fuşya Pembesi", "renk": "#bb244b"},
+    {"id": "03061", "ad": "300. Safran Kırmızısı", "renk": "#dc4b49"},
+    {"id": "03062", "ad": "310. Mercan Kırmızısı", "renk": "#dd2e37"},
+    {"id": "03063", "ad": "320. Açık Kırmızı", "renk": "#bc1b1f"},
+    {"id": "03064", "ad": "330. Gelincik Kırmızısı", "renk": "#a81b1f"},
+    {"id": "03067", "ad": "340. Yoğun Kırmızı", "renk": "#802827"},
+    {"id": "03076", "ad": "400. Bordo Kahve", "renk": "#793a35"},
+    {"id": "03100", "ad": "410. İncir Kahve", "renk": "#7c2826"},
+    {"id": "03105", "ad": "420. Sıcak Kahve", "renk": "#773c36"}
+  ],
+  "03152": [
+    {"id": "03152", "ad": "10. Nude", "renk": "#c37161"},
+    {"id": "03160", "ad": "20. Sakura Pembesi", "renk": "#f9a6a7"},
+    {"id": "03178", "ad": "25. Kamelya Pembesi", "renk": "#d37589"},
+    {"id": "03183", "ad": "30. Mercan Kırmızısı", "renk": "#f59189"},
+    {"id": "03186", "ad": "35. Gelincik Kırmızısı", "renk": "#ef7065"},
+    {"id": "03195", "ad": "40. Kahve", "renk": "#ae7469"}
+  ],
+  "06862": [
+    {"id": "06862", "ad": "Dore", "renk": "#e3c7aa"},
+    {"id": "07165", "ad": "Bronz", "renk": "#cea288"}
+  ],
+  "03011": [
+    {"id": "03011", "ad": "Siyah", "renk": "#1b1b1b"}
+  ],
+  "03117": [
+    {"id": "03117", "ad": "105. Nude", "renk": "#aa6451"},
+    {"id": "03120", "ad": "115. Nude Şeftali", "renk": "#ab5a57"},
+    {"id": "03125", "ad": "125. Nude Hibisküs", "renk": "#b12d3c"},
+    {"id": "03135", "ad": "306. Gelincik Kırmızısı", "renk": "#9d0c0d"},
+    {"id": "03138", "ad": "315. Canlı Kırmızı", "renk": "#a90811"},
+    {"id": "03143", "ad": "325. Nar Kırmızısı", "renk": "#b4032a"},
+    {"id": "03149", "ad": "415. Sandal Kahvesi", "renk": "#8c403c"},
+    {"id": "03150", "ad": "425. Kahve", "renk": "#822829"}
+  ],
+  "08162": [
+    {"id": "08162", "ad": "Pembe 50", "renk": "#f6d2bc"},
+    {"id": "08482", "ad": "Pembe 100", "renk": "#f3ccb3"},
+    {"id": "09767", "ad": "Bej 100", "renk": "#eac1a0"},
+    {"id": "10391", "ad": "Bej 200", "renk": "#e4b389"}
+  ]
+}

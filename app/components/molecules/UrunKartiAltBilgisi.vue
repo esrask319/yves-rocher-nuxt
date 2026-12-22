@@ -9,6 +9,7 @@ const props = defineProps<{
   miktariGizle?: boolean
   sepetDevreDisi?: boolean
   puanGoster?: boolean
+  bakim?: boolean
 }>()
 
 const emit = defineEmits<{ 'sepete-ekle': [] }>()
@@ -18,10 +19,10 @@ const fiyatBicimi = new Intl.NumberFormat('en-US', {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 })
-const puanBicimi = new Intl.NumberFormat('tr-TR', {
+const puanBicimi = computed(() => new Intl.NumberFormat(props.bakim ? 'en-US' : 'tr-TR', {
   minimumFractionDigits: 1,
   maximumFractionDigits: 1,
-})
+}))
 
 const puan = computed(() => {
   const deger = props.urun.puan
@@ -69,8 +70,8 @@ const sepetEngeli = computed(() => {
 </script>
 
 <template>
-  <div class="urun-alt" :class="{ 'urun-alt--set': setFiyati, 'urun-alt--kampanyasiz': !dogrudanIndirim && !setFiyati && !urun.kampanya && !urun.kampanyaliFiyat && !urun.fiyatEtiketi }">
-    <p v-if="!miktariGizle && urun.miktar" class="urun-ek-bilgi urun-miktari">{{ urun.miktar }}</p>
+  <div class="urun-alt" :class="{ 'urun-alt--bakim': bakim, 'urun-alt--set': setFiyati, 'urun-alt--kampanyasiz': !dogrudanIndirim && !setFiyati && !urun.kampanya && !urun.kampanyaliFiyat && !urun.fiyatEtiketi }">
+    <p v-if="!miktariGizle && urun.miktar" class="urun-ek-bilgi urun-miktari">{{ urun.miktar }}<template v-if="urun.renkEtiketi"> - {{ urun.renkEtiketi }}</template></p>
     <p v-if="puanGoster !== false && puan != null" class="urun-puani" role="img"
       :aria-label="`5 üzerinden ${puanBicimi.format(puan)} puan${urun.yorumAdedi ? ', ' + urun.yorumAdedi + ' yorum' : ''}`">
       <YildizPuani :puan="puan" />
@@ -235,6 +236,16 @@ const sepetEngeli = computed(() => {
 .urun-sepet-dugmesi:hover:not(:disabled) { filter: brightness(.83); }
 .urun-sepet-dugmesi:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
 .urun-sepet-dugmesi:disabled { background: #e2ebe4; color: #46564b; cursor: default; }
+
+.urun-alt--bakim {
+  column-gap: 0;
+  padding-block-start: 10px;
+  --yildiz-dolu: #014e2e;
+}
+.urun-alt--bakim .urun-ek-bilgi, .urun-alt--bakim .urun-puani { color: #000; }
+.urun-alt--bakim .urun-puani { font-weight: 300; }
+.urun-alt--bakim .urun-indirim-satiri del { font-weight: 300; }
+.urun-alt--bakim .urun-fiyat-notu { text-transform: uppercase; }
 
 @media (max-width: 600px) {
   .urun-alt:not(.urun-alt--set) { column-gap: 5px; }
