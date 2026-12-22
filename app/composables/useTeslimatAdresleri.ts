@@ -2,7 +2,7 @@ import { computed, ref, watch } from 'vue'
 import { addDoc, collection, deleteDoc, doc, onSnapshot, orderBy, query, updateDoc } from 'firebase/firestore'
 import { useKimlikStore } from '~/stores/kimlik'
 import type { AdresBilgileri, TeslimatAdresi } from '~/types/siparis'
-import { adresHatalari, adresiDuzelt } from '~/utils/adres'
+import { adresBilgileriniAl, adresGecerli } from '~/utils/adres'
 
 export function useTeslimatAdresleri() {
   const { $firestore: firestore } = useNuxtApp()
@@ -33,17 +33,17 @@ export function useTeslimatAdresleri() {
     temizle(aboneligiKapat)
   }, { immediate: true })
 
-  async function kaydet(adres: AdresBilgileri, id?: string) {
+  async function kaydet(adres: AdresBilgileri, id?: string): Promise<string> {
     const oturumId = uid.value
     if (!firestore || !oturumId) throw new Error('Adres kaydetmek için Firestore ve açık oturum gerekli.')
-    const duzeltilen = adresiDuzelt(adres)
-    if (Object.keys(adresHatalari(duzeltilen)).length) throw new Error('Adres alanlarını kontrol edin.')
+    const duzeltilen = adresBilgileriniAl(adres)
+    if (!adresGecerli(duzeltilen)) throw new Error('Adres alanlarını kontrol edin.')
 
     if (id) {
       await updateDoc(doc(firestore, 'users', oturumId, 'addresses', id), { ...duzeltilen })
-    } else {
-      await addDoc(collection(firestore, 'users', oturumId, 'addresses'), duzeltilen)
+      return id
     }
+    return (await addDoc(collection(firestore, 'users', oturumId, 'addresses'), duzeltilen)).id
   }
 
   async function sil(id: string) {

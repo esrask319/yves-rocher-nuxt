@@ -65,9 +65,8 @@ service cloud.firestore {
         && siparis.araToplamKurus is int
         && siparis.araToplamKurus >= 0
         && siparis.kargoKurus is int
-        && ((siparis.kargoKodu == 'standart'
-          && siparis.kargoKurus == (siparis.araToplamKurus >= 150000 ? 0 : 5900))
-          || (siparis.kargoKodu == 'hizli' && siparis.kargoKurus == 9900))
+        && siparis.kargoKodu == 'standart'
+        && siparis.kargoKurus == (siparis.araToplamKurus >= 150000 ? 0 : 6990)
         && siparis.toplamKurus is int
         && siparis.toplamKurus == siparis.araToplamKurus + siparis.kargoKurus
         && siparis.odemeTuru == 'demo'

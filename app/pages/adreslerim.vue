@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import AdresPenceresi from '~/components/organisms/AdresPenceresi.vue'
 import { useTeslimatAdresleri } from '~/composables/useTeslimatAdresleri'
 import type { AdresBilgileri, TeslimatAdresi } from '~/types/siparis'
+import { adresMetni } from '~/utils/adres'
 
 definePageMeta({ layout: 'hesap', middleware: 'auth' })
 useHead({ title: 'Adreslerim', meta: [{ name: 'robots', content: 'noindex' }] })
@@ -52,24 +53,23 @@ async function adresSil(adres: TeslimatAdresi) {
 </script>
 
 <template>
-  <main class="icerik">
-    <NuxtLink to="/hesabim">Hesabım</NuxtLink>
-    <h1>Adreslerim</h1>
+  <main>
+    <h1><NuxtLink to="/hesabim" aria-label="Hesabıma dön" />Adreslerim</h1>
     <p v-if="!kullanilabilir" role="status">Adresleri yönetmek için Firestore bağlantısı gerekli.</p>
     <template v-else>
-      <button type="button" @click="pencereyiAc()">Adres ekle</button>
+      <button type="button" class="hesap-dugmesi" @click="pencereyiAc()">+ YENİ ADRES EKLE</button>
       <p v-if="yukleniyor" role="status">Adresler yükleniyor…</p>
       <p v-else-if="listeHatasi" role="alert">{{ listeHatasi }}</p>
       <p v-else-if="!adresler.length">Kayıtlı adresiniz yok.</p>
 
-      <ul v-else class="adres-listesi">
-        <li v-for="adres in adresler" :key="adres.id">
+      <ul v-else class="hesap-kartlari adres-listesi">
+        <li v-for="adres in adresler" :key="adres.id" class="hesap-karti">
           <h2>{{ adres.baslik }}</h2>
           <p>{{ adres.alici }}</p>
-          <p>{{ adres.acikAdres }} · {{ adres.ilce }} / {{ adres.il }}</p>
+          <p>{{ adresMetni(adres) }}</p>
           <p>{{ adres.telefon }}</p>
-          <button type="button" :aria-label="adres.baslik + ' adresini düzenle'" @click="pencereyiAc(adres)">Düzenle</button>
-          <button type="button" :aria-label="adres.baslik + ' adresini sil'" :disabled="Boolean(silinenAdresId)"
+          <button type="button" class="hesap-islemi" :aria-label="adres.baslik + ' adresini düzenle'" @click="pencereyiAc(adres)">Düzenle</button>
+          <button type="button" class="hesap-islemi" :aria-label="adres.baslik + ' adresini sil'" :disabled="Boolean(silinenAdresId)"
             @click="adresSil(adres)">Sil</button>
         </li>
       </ul>
@@ -82,10 +82,5 @@ async function adresSil(adres: TeslimatAdresi) {
 </template>
 
 <style scoped>
-.adres-listesi { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 12px; padding: 0; list-style: none; }
-li { padding: 14px; border: 1px solid #d1ddd3; }
-h2 { margin: 0 0 10px; font-size: 19px; }
-p { overflow-wrap: anywhere; }
-button { padding: 7px; font: inherit; cursor: pointer; }
-li button + button { margin-left: 8px; }
+.adres-listesi { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); margin-top: 20px; }
 </style>
