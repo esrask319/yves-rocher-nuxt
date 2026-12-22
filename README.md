@@ -32,6 +32,7 @@ Nuxt varsayılan olarak `http://localhost:3000` adresinde, Express `http://127.0
 | `app/data/` | Örnek katalog dosyaları |
 | `app/plugins/firebase.client.ts` | Firebase istemci bağlantısı |
 | `app/middleware/` | Oturum, misafir ve dolu sepet rota korumaları |
+| `tests/` | Vitest birim testleri |
 | `server-api/` | Express REST API ve sorgu doğrulama |
 | `server/api/` | Tarayıcının Nuxt üzerinden Express kataloğuna eriştiği uçlar |
 
@@ -54,6 +55,7 @@ Nuxt varsayılan olarak `http://localhost:3000` adresinde, Express `http://127.0
 | `/hakkimizda`, `/sss`, `/iletisim` | SSG | Proje açıklaması, yardım ve iletişim içerikleri build sırasında HTML olarak üretilir. |
 | `/gizlilik-politikasi`, `/iade-ve-degisim`, `/kullanim-kosullari` | SSG | Mağaza demosu için hazırlanan bilgilendirme metinleri önceden üretilir. |
 | `/firma-bilgileri`, `/islem-rehberi`, `/yesil-etki` | SSG | Proje bilgileri ve rehber metinleri önceden üretilir. |
+| `/yr-club` | SSG | Üyelik seviyeleri ve soru-cevap metinleri nadiren değişir. |
 | `/bildirimler`, `/cilt-analizi` | SSG | Örnek duyurular ve rehberin başlangıcı ilk HTML'de gelir. Okunma durumu ve seçenekler tarayıcıda yönetilir. |
 | `/markamiz/dermo-botanik`, `/markamiz/dogayi-koruma`, `/markamiz/topragin-kadinlari`, `/markamiz/kariyer` | SSG | Marka hakkındaki örnek içerikler önceden üretilir. |
 | `/magazalar`, `/magazalar/:slug` | SSR | Mağazalar şehir, ilçe veya posta koduyla aranır. Harita Google Haritalar'dan gelir, detay rotası mağaza kaydını sunucuda doğrular. |
@@ -110,7 +112,7 @@ http://127.0.0.1:3001/api/kategoriler/vucut-banyo/urunler?minFiyat=100&maxFiyat=
 
 Birleşik katalogda 504 benzersiz kayıt bulunur. `app/data/kategoriler.json` 183 kategori, `app/data/markalar.json` 8 marka tanımlar. Yedi kurgusal markaya ait 35 örnek ürün `app/data/ornek-katalog-urunleri.json` içindedir. Önceki katalog ürünleri kaynak kategori etiketleri ve ürün koduyla eşleştirilir. Örnek ürünler kategori ve markalarını doğrudan JSON'da belirtir.
 
-`npm run typecheck` Nuxt kodunda, `npm run api:check` Express kodunda TypeScript kontrolü yapar.
+`npm run typecheck` Nuxt kodunda, `npm run api:check` Express kodunda TypeScript kontrolü yapar. `npm test`, `tests/` klasöründeki sepet, kargo, kart ve mağaza arama testlerini Vitest ile çalıştırır.
 
 ## Kampanyalar ve bannerlar
 
@@ -216,4 +218,4 @@ Tüm koleksiyon 60 üründen oluşur. İlk sayfada 48 ürün, `?sayfa=2` adresin
 - Ürün içerik listeleri katalogda bulunmaz, ürünlerin çoğunda tek fotoğraf vardır.
 - Filtrelerdeki ürün sayıları projedeki kataloğa göre hesaplanır, referans siteden farklı olabilir.
 - Mağaza bulucuda sekiz ilden 30 mağaza vardır. İzmir mağazalarının çalışma saatleri girilmemiştir. İller arası uzaklık hesaplanmaz.
-- Birim testi yazılmamıştır.
+- Birim testleri hesaplama ve doğrulama fonksiyonlarını kapsar, bileşen testi yoktur.

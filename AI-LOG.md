@@ -1,5 +1,20 @@
 # Yapay zekâ kullanım günlüğü
 
+## 2026-12-22 · Kullanılan araçlar
+
+- İlk aşamada ChatGPT ile ilerlendi. Kullanıcı site kodlarını ve istediği görünümü anlattı, ChatGPT bunlardan Codex'e verilecek istemleri hazırladı, kodu Codex yazdı.
+- Yazı boyutu, renk, margin, gap ve padding değerleri bu dönemde tek tek ayarlandı. Yöntem çok zaman aldı ve elle düzeltmeye yakındı.
+- Codex kullanım hakkı bittiğinde GitHub Copilot ve Antigravity de kullanıldı, sonra Codex'e dönüldü.
+- Sonraki aşamada Claude ile agentic coding yöntemine geçildi. Kullanıcı orijinal ekranları ve kararları verdi, Claude kodu yazdı, testleri çalıştırdı ve commit'leri hazırladı. Sonuçları kullanıcı tarayıcıda kontrol etti.
+
+## 2026-12-22 · Gereksinim incelemesi ve son düzeltmeler
+
+- Araç: ChatGPT ve Claude. Kullanıcı projeyi ve gereksinim belgesini ChatGPT'ye incelettirdi, Claude bulguları kodla karşılaştırıp doğru olanları düzeltti.
+- 1306 satırlık `default.vue` başlık, alt bilgi, asistan ve pencere bileşenlerine ayrıldı. Layout 33 satıra indi, yalnızca yerleşimi kuruyor.
+- Kullanılmayan atom ve eski JavaScript veri kopyaları silindi. Eksik sayfa üretim kuralları, Open Graph etiketleri ve sayfa geçişi eklendi. Hesaplama ve doğrulama fonksiyonları için 16 Vitest testi yazıldı.
+- Doğrulama: ayırmadan önceki ve sonraki sürüm masaüstü ve telefon genişliğinde 18 sayfada öğe öğe karşılaştırıldı.
+- Hata: raporda adresin de sipariş işleminde yazıldığı söylenmişti. İşlem adresi yalnızca okur, siparişi ve sepeti yazar. ChatGPT'nin uyarısıyla düzeltildi.
+
 ## 2026-12-22 · Sipariş akışının emülatörde denenmesi
 
 - Kullanıcı kayıt, sepet, adres, deneme kartı ve sipariş adımlarını kendi bilgisayarındaki Authentication ve Firestore emülatöründe denedi, akışın doğru çalıştığını bildirdi.
