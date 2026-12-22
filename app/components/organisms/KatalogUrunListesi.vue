@@ -90,7 +90,7 @@ function sayfaYolu(numara: number) {
 
 <template>
   <div class="katalog-kapsayici">
-  <main class="icerik katalog-urun-sayfasi" :class="{ 'katalog-urun-sayfasi--bakim': bakimKatalogu, 'katalog-urun-sayfasi--banner': banner }">
+  <main class="icerik katalog-urun-sayfasi" :class="{ 'katalog-urun-sayfasi--bakim': bakimKatalogu, 'katalog-urun-sayfasi--banner': banner, 'katalog-urun-sayfasi--etiketsiz': banner && !banner.etiketler.length }">
     <img v-if="banner" class="katalog-banner-gorseli" :src="banner.gorsel" alt="" fetchpriority="high" />
     <nav class="katalog-yolu" aria-label="Sayfa yolu">
       <NuxtLink to="/">{{ bakimKatalogu ? 'Anasayfa' : 'Ana sayfa' }}</NuxtLink>
@@ -195,6 +195,9 @@ function sayfaYolu(numara: number) {
 .katalog-etiketleri .katalog-etiketi--gorselli:is(:hover, .katalog-etiketi--secili) { background: #c4dcc6; }
 .katalog-etiketi--gorselli img { display: block; width: 61px; height: 60px; object-fit: cover; }
 @media (min-width: 761px) {
+  /* Kısa yolu olmayan banner filtre satırından sonra da sürer, ürünler görselin altında başlar. */
+  .katalog-urun-sayfasi--etiketsiz .katalog-banner-gorseli { height: 250px; }
+  .katalog-urun-sayfasi--etiketsiz .katalog-sonuc { margin-block-start: 98px; }
   .bakim-katalog-kontrolleri--saydam::before { display: none; }
 }
 @media (max-width: 760px) {
