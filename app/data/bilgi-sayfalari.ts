@@ -19,7 +19,7 @@ export const bilgiSayfalari = {
   magazalar: {
     yol: '/magazalar',
     baslik: 'Mağaza Bulucu',
-    aciklama: 'Örnek mağazaları şehre göre filtrele, adres ve çalışma saatlerini incele.',
+    aciklama: 'Şehir, posta kodu ya da ilçe adıyla mağaza ara.',
   },
   islemRehberi: {
     yol: '/islem-rehberi',

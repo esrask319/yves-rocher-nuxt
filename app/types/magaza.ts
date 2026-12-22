@@ -1,9 +1,15 @@
 export interface MagazaKaydi {
   slug: string
   ad: string
-  sehir: string
+  il: string
   ilce: string
-  adres: string
-  calismaSaatleri: string
-  hizmetler: string[]
+  postaKodu: string
+  /** Adresin ekrandaki satırları. */
+  adres: string[]
+  telefon: string
+  /** 45050 Şehzadeler aramasına göre uzaklık. */
+  manisaUzakligi: number
+  hizmet?: string
+  /** Pazartesiden pazara; bilinmiyorsa boş bırakılır. */
+  saatler?: string[]
 }
