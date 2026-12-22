@@ -4,6 +4,8 @@ import KesifVeAvantajlar from '~/components/organisms/KesifVeAvantajlar.vue'
 useSeoMeta({
   title: 'Kampanyalar',
   description: 'Yves Rocher yılbaşı kampanyalarını keşfedin.',
+  ogTitle: 'Kampanyalar',
+  ogDescription: 'Yves Rocher yılbaşı kampanyalarını keşfedin.',
 })
 
 const medyaAdresi = 'https://medias.yvesrocher.com.tr/medias/'
@@ -43,42 +45,44 @@ function responsiveSrcset(src: string) {
 </script>
 
 <template>
-  <main class="kampanya-sayfasi">
-    <nav class="kampanya-ekmek" aria-label="Sayfa yolu">
-      <NuxtLink to="/">Anasayfa</NuxtLink>
-      <span aria-hidden="true">&gt;</span>
-      <span aria-current="page">Kampanyalar</span>
-    </nav>
+  <div>
+    <main class="kampanya-sayfasi">
+      <nav class="kampanya-ekmek" aria-label="Sayfa yolu">
+        <NuxtLink to="/">Anasayfa</NuxtLink>
+        <span aria-hidden="true">&gt;</span>
+        <span aria-current="page">Kampanyalar</span>
+      </nav>
 
-    <section class="kampanya-alani" :style="{ '--kampanya-yildiz-dokusu': `url('${yildizDokusu}')` }" aria-label="Yılbaşı kampanyaları">
-      <NuxtLink class="kampanya-banner kampanya-cerceve" :to="banner.hedef" :aria-label="banner.alt">
-        <img :src="banner.src" :srcset="responsiveSrcset(banner.src)" sizes="calc(100vw - 96px)" :alt="banner.alt">
-      </NuxtLink>
+      <section class="kampanya-alani" :style="{ '--kampanya-yildiz-dokusu': `url('${yildizDokusu}')` }" aria-label="Yılbaşı kampanyaları">
+        <NuxtLink class="kampanya-banner kampanya-cerceve" :to="banner.hedef" :aria-label="banner.alt">
+          <img :src="banner.src" :srcset="responsiveSrcset(banner.src)" sizes="calc(100vw - 96px)" :alt="banner.alt">
+        </NuxtLink>
 
-      <div class="kampanya-kartlari">
-        <article v-for="kart in kartlar" :key="kart.hedef" class="kampanya-karti">
-          <NuxtLink class="kampanya-karti-baglantisi" :to="kart.hedef">
-            <span class="kampanya-cerceve"><img :src="kart.src" :srcset="responsiveSrcset(kart.src)" sizes="(max-width: 768px) calc(100vw - 48px), 30vw" :alt="kart.alt"></span>
-            <span class="kampanya-karti-baslik">{{ kart.baslik }}</span>
-            <span class="kampanya-karti-indirim">%40 İndirim!</span>
-          </NuxtLink>
-        </article>
-      </div>
+        <div class="kampanya-kartlari">
+          <article v-for="kart in kartlar" :key="kart.hedef" class="kampanya-karti">
+            <NuxtLink class="kampanya-karti-baglantisi" :to="kart.hedef">
+              <span class="kampanya-cerceve"><img :src="kart.src" :srcset="responsiveSrcset(kart.src)" sizes="(max-width: 768px) calc(100vw - 48px), 30vw" :alt="kart.alt"></span>
+              <span class="kampanya-karti-baslik">{{ kart.baslik }}</span>
+              <span class="kampanya-karti-indirim">%40 İndirim!</span>
+            </NuxtLink>
+          </article>
+        </div>
 
-      <div class="kampanya-kosullari">
-        <p>
-          *Belirtilen genel kampanyalar
-          <span class="kampanya-tarih">18 Aralık 2026 - 31 Aralık 2026</span>
-          tarihleri arasında internet sitemiz ve mobil uygulamamızda geçerlidir.
-        </p>
-        <p class="kampanya-dahil-degil">**Paketleme ürünleri, çantalar ve setler kampanyaya dahil değildir.</p>
-        <p>***Kişiye özel kampanyalar, giriş yapıldıktan sonra <strong>sepet sayfasının 2. adımında</strong> gösterilmektedir.</p>
-        <p>Hediyeler stoklarla sınırlıdır. İnternet sitemiz ve mobil uygulamamızda geçerli olan kampanyalara ait hediyelerde değişiklik yapma hakkını saklı tutarız.</p>
-      </div>
-    </section>
-  </main>
+        <div class="kampanya-kosullari">
+          <p>
+            *Belirtilen genel kampanyalar
+            <span class="kampanya-tarih">18 Aralık 2026 - 31 Aralık 2026</span>
+            tarihleri arasında internet sitemiz ve mobil uygulamamızda geçerlidir.
+          </p>
+          <p class="kampanya-dahil-degil">**Paketleme ürünleri, çantalar ve setler kampanyaya dahil değildir.</p>
+          <p>***Kişiye özel kampanyalar, giriş yapıldıktan sonra <strong>sepet sayfasının 2. adımında</strong> gösterilmektedir.</p>
+          <p>Hediyeler stoklarla sınırlıdır. İnternet sitemiz ve mobil uygulamamızda geçerli olan kampanyalara ait hediyelerde değişiklik yapma hakkını saklı tutarız.</p>
+        </div>
+      </section>
+    </main>
 
-  <KesifVeAvantajlar :baglantilar="[]" :kesif-goster="false" />
+    <KesifVeAvantajlar :baglantilar="[]" :kesif-goster="false" />
+  </div>
 </template>
 
 <style scoped>

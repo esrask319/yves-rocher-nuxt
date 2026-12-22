@@ -49,6 +49,8 @@ export default defineNuxtConfig({
     '/markamiz/dermo-botanik': { prerender: true },
     '/markamiz/dogayi-koruma': { prerender: true },
     '/markamiz/kariyer': { prerender: true },
+    '/markamiz/topragin-kadinlari': { prerender: true },
+    '/yr-club': { prerender: true },
     '/magazalar': { ssr: true },
     '/magazalar/**': { ssr: true },
     '/yilbasi-ozel-koleksiyonu': { ssr: true },
@@ -81,6 +83,7 @@ export default defineNuxtConfig({
   },
 
   app: {
+    pageTransition: { name: 'sayfa', mode: 'out-in' },
     head: {
       htmlAttrs: { lang: 'tr' },
       title: 'Yves Rocher',

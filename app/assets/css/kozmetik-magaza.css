@@ -3598,3 +3598,14 @@ h1 {
   }
 
 }
+
+/* Sayfalar arası yumuşak geçiş */
+.sayfa-enter-active,
+.sayfa-leave-active { transition: opacity 120ms ease; }
+.sayfa-enter-from,
+.sayfa-leave-to { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sayfa-enter-active,
+  .sayfa-leave-active { transition: none; }
+}

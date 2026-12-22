@@ -23,39 +23,41 @@ async function bolumAc(id: string, soru = '') {
 </script>
 
 <template>
-  <main class="sss-sayfasi">
-    <nav class="sss-yolu" aria-label="Sayfa yolu"><NuxtLink to="/">Anasayfa</NuxtLink><span aria-current="page">{{ sayfa.baslik }}</span></nav>
-    <h1>Yardıma mı ihtiyacınız var?</h1>
-    <div class="sss-duzeni">
-      <ul class="sss-kartlari">
-        <li v-for="kart in sikSorulanBolumler" :key="kart.id">
-          <button type="button" :aria-pressed="seciliBolum === kart.id" @click="bolumAc(kart.id)"><Simge :ad="kart.simge" />{{ kart.ad }}</button>
-        </li>
-      </ul>
-      <aside>
-        <section class="bize-ulasin">
-          <h2>BİZE ULAŞIN</h2>
-          <NuxtLink to="/iletisim" aria-label="İletişim formu"><Simge ad="eposta" /></NuxtLink>
-          <NuxtLink to="/magazalar" aria-label="Mağazalar"><Simge ad="konum" /></NuxtLink>
-          <a href="tel:+908507551959" aria-label="Müşteri İletişim Merkezi, 0850 755 19 59"><Simge ad="telefon" /></a>
-        </section>
-        <section class="one-cikan-sorular">
-          <h2>Sıkça sorulan soruların yanıtları</h2>
-          <ul>
-            <li v-for="{ bolumId, soru } in oneCikanlar" :key="soru"><button type="button" @click="bolumAc(bolumId, soru)">{{ soru }}</button></li>
-          </ul>
-        </section>
-      </aside>
-    </div>
-    <section v-if="bolum" ref="yanitlar" class="sss-yanitlari" aria-live="polite">
-      <h2>{{ bolum.ad }}</h2>
-      <details v-for="{ soru, cevap, baglanti } in sorular" :key="soru" :open="acikSoru === soru || sorular.length === 1">
-        <summary>{{ soru }}</summary>
-        <p>{{ cevap }} <NuxtLink v-if="baglanti" :to="baglanti.yol">{{ baglanti.ad }}</NuxtLink></p>
-      </details>
-    </section>
-  </main>
-  <KesifVeAvantajlar :baglantilar="[]" :kesif-goster="false" tek-satir />
+  <div>
+    <main class="sss-sayfasi">
+      <nav class="sss-yolu" aria-label="Sayfa yolu"><NuxtLink to="/">Anasayfa</NuxtLink><span aria-current="page">{{ sayfa.baslik }}</span></nav>
+      <h1>Yardıma mı ihtiyacınız var?</h1>
+      <div class="sss-duzeni">
+        <ul class="sss-kartlari">
+          <li v-for="kart in sikSorulanBolumler" :key="kart.id">
+            <button type="button" :aria-pressed="seciliBolum === kart.id" @click="bolumAc(kart.id)"><Simge :ad="kart.simge" />{{ kart.ad }}</button>
+          </li>
+        </ul>
+        <aside>
+          <section class="bize-ulasin">
+            <h2>BİZE ULAŞIN</h2>
+            <NuxtLink to="/iletisim" aria-label="İletişim formu"><Simge ad="eposta" /></NuxtLink>
+            <NuxtLink to="/magazalar" aria-label="Mağazalar"><Simge ad="konum" /></NuxtLink>
+            <a href="tel:+908507551959" aria-label="Müşteri İletişim Merkezi, 0850 755 19 59"><Simge ad="telefon" /></a>
+          </section>
+          <section class="one-cikan-sorular">
+            <h2>Sıkça sorulan soruların yanıtları</h2>
+            <ul>
+              <li v-for="{ bolumId, soru } in oneCikanlar" :key="soru"><button type="button" @click="bolumAc(bolumId, soru)">{{ soru }}</button></li>
+            </ul>
+          </section>
+        </aside>
+      </div>
+      <section v-if="bolum" ref="yanitlar" class="sss-yanitlari" aria-live="polite">
+        <h2>{{ bolum.ad }}</h2>
+        <details v-for="{ soru, cevap, baglanti } in sorular" :key="soru" :open="acikSoru === soru || sorular.length === 1">
+          <summary>{{ soru }}</summary>
+          <p>{{ cevap }} <NuxtLink v-if="baglanti" :to="baglanti.yol">{{ baglanti.ad }}</NuxtLink></p>
+        </details>
+      </section>
+    </main>
+    <KesifVeAvantajlar :baglantilar="[]" :kesif-goster="false" tek-satir />
+  </div>
 </template>
 
 <style scoped>

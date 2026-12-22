@@ -11,6 +11,10 @@ import { useSepetStore } from '~/stores/sepet'
 import type { DegerlendirmeFormu as YorumBilgileri } from '~/types/hesap-verileri'
 import gorseller from '~/data/advent-galeri.json'
 
+const sayfaBasligi = 'Advent Calendar'
+const sayfaAciklamasi = 'Yılbaşına özel Advent Calendar setinin içeriği, fiyatı ve yorumları.'
+useSeoMeta({ title: sayfaBasligi, description: sayfaAciklamasi, ogTitle: sayfaBasligi, ogDescription: sayfaAciklamasi })
+
 const props = defineProps({
   favoride: { type: Boolean, default: undefined },
 })

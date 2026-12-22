@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import KesifVeAvantajlar from '~/components/organisms/KesifVeAvantajlar.vue'
-useSeoMeta({ title: 'YR Kart Avantajları', description: 'YR Club üyelik seviyeleri ve avantajları.' })
+const baslik = 'YR Kart Avantajları'
+const aciklama = 'YR Club üyelik seviyeleri ve avantajları.'
+useSeoMeta({ title: baslik, description: aciklama, ogTitle: baslik, ogDescription: aciklama })
 
 const gorseller = [
   {
@@ -86,27 +88,29 @@ const sorular = [
 </script>
 
 <template>
-  <main class="yr-club-sayfasi">
-    <nav class="yr-club-ekmek" aria-label="Sayfa yolu">
-      <NuxtLink to="/">Anasayfa</NuxtLink>
-      <span aria-hidden="true">&gt;</span>
-      <span aria-current="page">YR Kart Avantajları</span>
-    </nav>
-    <h1>YR CLUB</h1>
-    <div class="yr-club-gorseller">
-      <img v-for="(gorsel, index) in gorseller" :key="gorsel.alt" :src="gorsel.adres" :alt="gorsel.alt" :loading="index === 0 ? 'eager' : 'lazy'">
-    </div>
-    <section class="yr-club-sorular" aria-label="YR Kart ve YR Club hakkında sıkça sorulan sorular">
-      <details v-for="(item, index) in sorular" :key="item.soru" class="yr-club-soru">
-        <summary>
-          <span>{{ item.soru }}</span>
-          <span class="yr-club-soru-simge" aria-hidden="true"></span>
-        </summary>
-        <div class="yr-club-cevap" v-html="item.cevap"></div>
-      </details>
-    </section>
-  </main>
-  <KesifVeAvantajlar :baglantilar="[]" :kesif-goster="false" />
+  <div>
+    <main class="yr-club-sayfasi">
+      <nav class="yr-club-ekmek" aria-label="Sayfa yolu">
+        <NuxtLink to="/">Anasayfa</NuxtLink>
+        <span aria-hidden="true">&gt;</span>
+        <span aria-current="page">YR Kart Avantajları</span>
+      </nav>
+      <h1>YR CLUB</h1>
+      <div class="yr-club-gorseller">
+        <img v-for="(gorsel, index) in gorseller" :key="gorsel.alt" :src="gorsel.adres" :alt="gorsel.alt" :loading="index === 0 ? 'eager' : 'lazy'">
+      </div>
+      <section class="yr-club-sorular" aria-label="YR Kart ve YR Club hakkında sıkça sorulan sorular">
+        <details v-for="(item, index) in sorular" :key="item.soru" class="yr-club-soru">
+          <summary>
+            <span>{{ item.soru }}</span>
+            <span class="yr-club-soru-simge" aria-hidden="true"></span>
+          </summary>
+          <div class="yr-club-cevap" v-html="item.cevap"></div>
+        </details>
+      </section>
+    </main>
+    <KesifVeAvantajlar :baglantilar="[]" :kesif-goster="false" />
+  </div>
 </template>
 
 <style scoped>
