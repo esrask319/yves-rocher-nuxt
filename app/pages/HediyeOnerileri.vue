@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import Dugme from '~/components/atoms/Dugme.vue'
 import PanelPenceresi from '~/components/molecules/PanelPenceresi.vue'
 import { useEkranEslesmesi } from '~/composables/useEkranEslesmesi'
@@ -28,54 +28,12 @@ const { data, status, refresh } = await useFetch<KatalogUrunu[]>('/api/hediye-se
 })
 const urunler = computed(() => data.value ?? [])
 const anaSayfaAdresi = import.meta.env.BASE_URL
-const sayfaAlani = shallowRef<HTMLElement | null>(null)
-const ustMenuYuksekligi = ref(0)
 const acikFiltre = ref('')
 const mobil = useEkranEslesmesi('(max-width: 760px)')
 watch(mobil, () => { acikFiltre.value = '' })
 const kategori = ref('')
 const fiyatAraligi = ref('')
 const siralama = ref('liste')
-
-let sabitUstMenu: HTMLElement | undefined
-let ustMenuGozlemcisi: ResizeObserver | undefined
-
-onMounted(() => {
-  const sayfa = sayfaAlani.value
-  const uygulama = sayfa?.closest('#app')
-  if (!sayfa || !uygulama) return
-
-  const adaylar = uygulama.querySelectorAll<HTMLElement>(
-    '[data-site-header], #site-header, .site-header, .main-header, .ust-bolum, header, [role="banner"]',
-  )
-  const ustMenu = [...adaylar].find((aday) =>
-    !aday.contains(sayfa) &&
-    !sayfa.contains(aday) &&
-    (aday.compareDocumentPosition(sayfa) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
-  )
-  if (!ustMenu) return
-
-  sabitUstMenu = ustMenu
-  while (sabitUstMenu.parentElement && !sabitUstMenu.parentElement.contains(sayfa)) {
-    sabitUstMenu = sabitUstMenu.parentElement
-  }
-
-  sabitUstMenu.classList.add('hediye-sabit-ust-menu')
-  const yuksekligiGuncelle = () => {
-    ustMenuYuksekligi.value = sabitUstMenu?.getBoundingClientRect().height ?? 0
-  }
-  yuksekligiGuncelle()
-
-  if (typeof ResizeObserver === 'function') {
-    ustMenuGozlemcisi = new ResizeObserver(yuksekligiGuncelle)
-    ustMenuGozlemcisi.observe(sabitUstMenu)
-  }
-})
-
-onBeforeUnmount(() => {
-  ustMenuGozlemcisi?.disconnect()
-  sabitUstMenu?.classList.remove('hediye-sabit-ust-menu')
-})
 
 const koleksiyonAciklamasi = `Yılbaşı Özel Koleksiyon hediye setleri; küre ve ev şeklindeki metal kutularıyla
 romantik, koleksiyonluk bir görünüm sunuyor. Koku ailesinin tüm ürün çeşitlerini bir araya getiren
@@ -124,9 +82,7 @@ function filtrePaneliniDegistir(panel: string) {
 
 <template>
   <section
-    ref="sayfaAlani"
     class="hediye-sayfasi"
-    :style="{ '--hediye-ust-menu-yuksekligi': ustMenuYuksekligi + 'px' }"
     aria-labelledby="hediye-baslik"
     lang="tr"
   >
@@ -259,18 +215,10 @@ function filtrePaneliniDegistir(panel: string) {
   padding-inline: 44px;
 }
 
-:global(#app .hediye-sabit-ust-menu) {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  border-bottom: 2px solid #014e2e;
-  background-color: #fff;
-}
-
 .hediye-filtre-alani {
   position: sticky;
-  top: var(--hediye-ust-menu-yuksekligi, 0px);
-  z-index: 20;
+  top: var(--baslik-alti, 0px);
+  z-index: 9;
   background-color: #fff;
 }
 

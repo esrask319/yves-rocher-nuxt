@@ -394,8 +394,6 @@ const gorunenYorumlar = computed(() => {
 })
 
 let ustMenu: HTMLElement | undefined
-let kisaMenuParcalari: ReturnType<typeof kisaMenuParcalariniBul>
-let kargoBandi: Element | undefined
 let oncekiKaydirmaY = 0
 let altBilgiImzasi: Element | undefined
 let altBilgiCizgisi: Element | undefined
@@ -405,11 +403,10 @@ let kaydirmaKaresi: number | null = null
 
 function kaydirmaDurumunuGuncelle() {
   kaydirmaKaresi = null
-  kisaMenuKonumunuOlc()
   if (!urunAlani.value || !galeriAlani.value) return
   const { top, bottom } = urunAlani.value.getBoundingClientRect()
   const galeriBoyu = galeriAlani.value.getBoundingClientRect().height
-  const ustMenuAlti = Math.max(0, ustMenu?.getBoundingClientRect().bottom ?? 0)
+  const ustMenuAlti = Math.max(0, ustMenu?.lastElementChild?.getBoundingClientRect().bottom ?? 0)
 
   // Galeri uzun olduğunda alt kontroller ekranın altına kadar kayabilir.
   galeriUst.value = Math.min(ustMenuAlti, window.innerHeight - galeriBoyu)
@@ -451,89 +448,6 @@ function onerileriKaydir(id: string, yon: number) {
     left: yon * adim,
     behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
   })
-}
-
-function kisaMenuParcalariniBul() {
-  if (!ustMenu) return
-
-  const arama = ustMenu.querySelector<HTMLElement>('input[type="search"], input[placeholder^="Ara" i]')
-  const dugme = [...ustMenu.querySelectorAll<HTMLElement>('button, a, [role="button"]')].find((eleman) =>
-    eleman.offsetWidth > 0 &&
-    [eleman.textContent, eleman.getAttribute('aria-label')].some((metin) =>
-      metin?.trim().toLocaleLowerCase('tr') === 'menü',
-    ),
-  )
-  if (!arama || !dugme) return
-
-  let satir = dugme
-  while (satir.parentElement && !satir.parentElement.contains(arama)) {
-    satir = satir.parentElement
-  }
-  if (satir === dugme || satir.contains(arama) || !satir.parentElement) return
-
-  const ortakKapsayici = satir.parentElement
-  let aramaKutusu: HTMLElement | undefined
-  for (let alan = arama; alan.parentElement && alan.parentElement !== ortakKapsayici; alan = alan.parentElement) {
-    const kapsayici = alan.parentElement
-    const stil = getComputedStyle(kapsayici)
-    const yatay = /grid/.test(stil.display)
-      ? stil.gridTemplateColumns.trim().split(/\s+/).length > 1
-      : /flex/.test(stil.display) && stil.flexDirection.startsWith('row')
-    if (yatay && kapsayici.children.length >= 2) aramaKutusu = alan
-  }
-  if (!aramaKutusu) return
-
-  const gizlenecekler: Element[] = []
-  for (let eleman = dugme; eleman !== satir && eleman.parentElement; eleman = eleman.parentElement) {
-    gizlenecekler.push(...[...eleman.parentElement.children].filter((kardes) => {
-      const stil = getComputedStyle(kardes)
-      return kardes !== eleman &&
-        stil.display !== 'none' &&
-        !['absolute', 'fixed'].includes(stil.position) &&
-        !kardes.matches('[role="menu"], [role="dialog"]')
-    }))
-  }
-
-  ustMenu.classList.add('advent-ust-menu-uyumlu')
-  satir.classList.add('advent-ust-menu-alt-satir')
-  aramaKutusu.classList.add('advent-ust-menu-arama')
-  for (const eleman of gizlenecekler) eleman.classList.add('advent-ust-menu-kisa-gizli')
-  return { satir, aramaKutusu, dugme, gizlenecekler }
-}
-
-function kisaMenuKonumunuOlc() {
-  if (!kisaMenuParcalari || !ustMenu?.classList.contains('advent-ust-menu-kisa')) return
-
-  const { aramaKutusu, dugme, satir } = kisaMenuParcalari
-  const dugmeGenisligi = Math.ceil(dugme.getBoundingClientRect().width)
-  const aralik = 16
-  ustMenu.style.setProperty('--advent-ust-menu-ara-boslugu', dugmeGenisligi + aralik + 'px')
-  const arama = aramaKutusu.getBoundingClientRect()
-  const referans = satir.offsetParent ?? ustMenu
-  const ust = referans.getBoundingClientRect()
-  const solKenar = ust.left + referans.clientLeft - referans.scrollLeft
-  const ustKenar = ust.top + referans.clientTop - referans.scrollTop
-  const satirOlcusu = satir.getBoundingClientRect()
-  const dugmeOlcusu = dugme.getBoundingClientRect()
-  const dugmeSolPayi = dugmeOlcusu.left - satirOlcusu.left
-  const dugmeDikeyPayi = dugmeOlcusu.top + dugmeOlcusu.height / 2 - satirOlcusu.top - satirOlcusu.height / 2
-  ustMenu.style.setProperty('--advent-ust-menu-sol', arama.left - solKenar - dugmeGenisligi - aralik - dugmeSolPayi + 'px')
-  ustMenu.style.setProperty('--advent-ust-menu-ust', arama.top - ustKenar + arama.height / 2 - dugmeDikeyPayi + 'px')
-}
-
-function kargoBandiniBul() {
-  if (!ustMenu) return
-  const metin = (eleman: Element) => (eleman.textContent ?? '').replace(/\s+/g, ' ').trim().toLocaleUpperCase('tr')
-  const adaylar = [...ustMenu.querySelectorAll('div, p, span, aside, section, a')]
-  let bant = adaylar.findLast((eleman) =>
-    /^1[. ]?500\s*TL\s*VE\s*ÜZERİ\s*ALIŞVERİŞLERDE\s*ÜCRETSİZ\s*KARGO!?$/.test(metin(eleman)),
-  )
-  if (!bant) return
-  while (bant.parentElement && bant.parentElement !== ustMenu && metin(bant.parentElement) === metin(bant)) {
-    bant = bant.parentElement
-  }
-  bant.classList.add('advent-ust-menu-kargo')
-  return bant
 }
 
 function sayfaKaydirildi() {
@@ -585,19 +499,8 @@ onMounted(() => {
   const alan = urunAlani.value
   if (!alan) return
   const uygulama = alan.closest('#app') ?? document
-  const menuAdaylari = uygulama.querySelectorAll<HTMLElement>(
-    '[data-site-header], #site-header, .site-header, .main-header, .ust-bolum, header, [role="banner"]',
-  )
-  ustMenu = [...menuAdaylari].find((menu) =>
-    !menu.contains(alan) &&
-    (menu.compareDocumentPosition(alan) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
-  )
-  while (ustMenu?.parentElement && !ustMenu.parentElement.contains(alan)) {
-    ustMenu = ustMenu.parentElement
-  }
+  ustMenu = document.querySelector<HTMLElement>('.ust-bolum') ?? undefined
   ustMenu?.classList.add('advent-ust-menu-ayirici')
-  kisaMenuParcalari = kisaMenuParcalariniBul()
-  kargoBandi = kargoBandiniBul()
   oncekiKaydirmaY = window.scrollY
   altBilgiyiDuzenle(uygulama, alan)
 
@@ -625,17 +528,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('scroll', sayfaKaydirildi)
   window.removeEventListener('resize', kaydirmaGuncellemesiniPlanla)
   document.removeEventListener('click', siralamaDisinaTikla)
-  ustMenu?.classList.remove('advent-ust-menu-ayirici', 'advent-ust-menu-uyumlu', 'advent-ust-menu-kisa')
-  kargoBandi?.classList.remove('advent-ust-menu-kargo')
-  if (kisaMenuParcalari) {
-    const { satir, aramaKutusu, gizlenecekler } = kisaMenuParcalari
-    satir.classList.remove('advent-ust-menu-alt-satir')
-    aramaKutusu.classList.remove('advent-ust-menu-arama')
-    for (const eleman of gizlenecekler) eleman.classList.remove('advent-ust-menu-kisa-gizli')
-    for (const ad of ['ara-boslugu', 'sol', 'ust']) {
-      ustMenu?.style.removeProperty('--advent-ust-menu-' + ad)
-    }
-  }
+  ustMenu?.classList.remove('advent-ust-menu-ayirici', 'advent-ust-menu-kisa')
   altBilgiImzasi?.classList.remove('advent-alt-bilgi-imza')
   altBilgiCizgisi?.classList.remove('advent-alt-bilgi-ust-cizgisi', 'advent-alt-bilgi-onceki-cizgi')
   boyutGozlemcisi?.disconnect()
@@ -1208,44 +1101,19 @@ async function yorumEkle(bilgiler: YorumBilgileri) {
 </template>
 
 <style scoped>
-:global(.advent-ust-menu-ayirici) {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  border-bottom: 2px solid #014e2e;
-  background-color: #fff;
-}
-
-@media (min-width: 761px) {
-  :global(html:has(.advent-ust-menu-uyumlu)) {
-    overflow-anchor: none;
+/* Geniş ekranda ortak sabit başlık kullanılır, bu kurallar yalnızca mobil içindir. */
+@media (max-width: 760px) {
+  :global(.advent-ust-menu-ayirici) {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    border-bottom: 2px solid #014e2e;
+    background-color: #fff;
   }
 
-  :global(.advent-ust-menu-kisa .advent-ust-menu-arama) {
-    min-width: 0;
-    margin-inline-start: var(--advent-ust-menu-ara-boslugu, 120px);
-  }
-
-  :global(.advent-ust-menu-kisa .advent-ust-menu-alt-satir) {
-    position: absolute;
-    inset: var(--advent-ust-menu-ust, 28px) auto auto var(--advent-ust-menu-sol, 0);
-    z-index: 1;
-    width: max-content;
-    min-height: 0;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    transform: translateY(-50%);
-  }
-
-  :global(.advent-ust-menu-kisa .advent-ust-menu-kisa-gizli) {
+  :global(.advent-ust-menu-kisa .duyuru-seridi) {
     display: none;
   }
-}
-
-:global(.advent-ust-menu-kisa .advent-ust-menu-kargo) {
-  display: none;
 }
 
 :global(.advent-alt-bilgi-imza) {

@@ -51,14 +51,14 @@ function responsiveSrcset(src: string) {
     </nav>
 
     <section class="kampanya-alani" :style="{ '--kampanya-yildiz-dokusu': `url('${yildizDokusu}')` }" aria-label="Yılbaşı kampanyaları">
-      <NuxtLink class="kampanya-banner" :to="banner.hedef" :aria-label="banner.alt">
-        <img :src="banner.src" :srcset="responsiveSrcset(banner.src)" sizes="(max-width: 760px) calc(100vw - 32px), min(1200px, calc(100vw - 64px))" :alt="banner.alt">
+      <NuxtLink class="kampanya-banner kampanya-cerceve" :to="banner.hedef" :aria-label="banner.alt">
+        <img :src="banner.src" :srcset="responsiveSrcset(banner.src)" sizes="calc(100vw - 96px)" :alt="banner.alt">
       </NuxtLink>
 
       <div class="kampanya-kartlari">
         <article v-for="kart in kartlar" :key="kart.hedef" class="kampanya-karti">
           <NuxtLink class="kampanya-karti-baglantisi" :to="kart.hedef">
-            <img :src="kart.src" :srcset="responsiveSrcset(kart.src)" sizes="(max-width: 760px) calc(100vw - 48px), (max-width: 1100px) 30vw, 24vw" :alt="kart.alt">
+            <span class="kampanya-cerceve"><img :src="kart.src" :srcset="responsiveSrcset(kart.src)" sizes="(max-width: 768px) calc(100vw - 48px), 30vw" :alt="kart.alt"></span>
             <span class="kampanya-karti-baslik">{{ kart.baslik }}</span>
             <span class="kampanya-karti-indirim">%40 İndirim!</span>
           </NuxtLink>
@@ -106,45 +106,38 @@ function responsiveSrcset(src: string) {
 .kampanya-alani {
   box-sizing: border-box;
   width: 100%;
-  padding: clamp(20px, 4vw, 56px) 16px 40px;
+  padding: 40px 46px;
   background-color: #581323;
   background-image: var(--kampanya-yildiz-dokusu), linear-gradient(180deg, #42041B 0%, #530C1C 49.52%, #64141C 55.49%, #581323 88.94%, #581323 100%);
-  background-position: center top, center;
-  background-repeat: repeat, no-repeat;
-  background-size: 480px auto, 100% 100%;
 }
 
-.kampanya-banner {
+.kampanya-cerceve {
   display: block;
-  width: min(1200px, 100%);
-  margin-inline: auto;
-  padding: 5px;
-  border: 1px solid #CB8E40;
-  outline: 1px solid #FAE1B0;
-  outline-offset: 3px;
+  box-sizing: border-box;
+  padding: 10px;
+  border: 3px solid;
+  border-image: linear-gradient(91deg, #CB8E40 0.99%, #FAE1B0 98.6%) 1;
+  background-color: #4B081B;
 }
 
-.kampanya-banner img,
-.kampanya-karti img {
+.kampanya-cerceve img {
   display: block;
+  box-sizing: border-box;
   width: 100%;
   height: auto;
+  border: 3px solid;
+  border-image: linear-gradient(180deg, #FAE1B0 0%, #C79E56 38.94%, #AF7F2E 100%) 1;
 }
 
 .kampanya-kartlari {
   display: grid;
-  width: min(1200px, 100%);
-  margin: clamp(28px, 5vw, 64px) auto 0;
+  margin-top: 106px;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(16px, 3vw, 40px);
+  gap: 44px;
 }
 
 .kampanya-karti-baglantisi {
   display: block;
-  padding: 4px;
-  border: 1px solid #CB8E40;
-  outline: 1px solid #FAE1B0;
-  outline-offset: 3px;
   color: inherit;
   text-decoration: none;
 }
@@ -158,28 +151,28 @@ function responsiveSrcset(src: string) {
 .kampanya-karti-baslik,
 .kampanya-karti-indirim {
   display: block;
+  padding-inline: 10px;
   text-align: left;
   font-family: Montserrat, Arial, sans-serif;
   font-weight: 700;
 }
 
 .kampanya-karti-baslik {
-  margin-top: 12px;
+  margin-top: 10px;
   color: #FAE1B0;
   font-size: 15px;
-  line-height: 1.35;
+  line-height: 17.25px;
 }
 
 .kampanya-karti-indirim {
-  margin-top: 4px;
+  margin-top: 11px;
   color: #fff;
   font-size: 20px;
-  line-height: 1.25;
+  line-height: 23px;
 }
 
 .kampanya-kosullari {
-  width: min(1200px, 100%);
-  margin: clamp(28px, 5vw, 56px) auto 0;
+  margin-top: 57px;
   color: #fff;
   font-family: Montserrat, Arial, sans-serif;
   font-size: 13px;
@@ -207,12 +200,11 @@ function responsiveSrcset(src: string) {
   font-weight: 700;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 768px) {
   .kampanya-ekmek { padding-block: 12px; }
-  .kampanya-alani { padding: 24px 16px 32px; }
-  .kampanya-banner { padding: 3px; }
+  .kampanya-alani { padding: 24px 12px; }
+  .kampanya-cerceve { padding: 6px; }
   .kampanya-kartlari {
-    width: calc(100% - 8px);
     margin-top: 32px;
     grid-template-columns: minmax(0, 1fr);
     gap: 28px;

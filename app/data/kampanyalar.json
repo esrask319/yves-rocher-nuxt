@@ -4,26 +4,27 @@
     "ad": "Banyo ve vücut kampanyası",
     "aciklama": "Seçili duş jelleri, vücut losyonları ve bakım setleri.",
     "gorsel": { "src": "/images/slider/banyo-vucut.jpeg", "alt": "Banyo ve vücut kampanyasının ürünleri" },
-    "kaynak": "adet-indirimi",
+    "kaynak": "indirimli",
     "kategoriSluglari": ["vucut-banyo"],
-    "kosullar": ["Sepette aynı üründen iki veya daha fazla olduğunda o ürünün kampanyalı birim fiyatı uygulanır."]
+    "kosullar": ["Kartlarda indirimli fiyat ve son 10 günün en düşük fiyatı birlikte gösterilir.", "İndirimli fiyat tek ürün alımında da geçerlidir."]
   },
   {
     "slug": "parfum-makyaj",
     "ad": "Parfüm ve makyaj kampanyası",
     "aciklama": "Seçili parfüm setleri ve makyaj ürünleri.",
     "gorsel": { "src": "/images/slider/parfum-makyaj.jpeg", "alt": "Parfüm ve makyaj kampanyasının ürünleri" },
-    "kaynak": "adet-indirimi",
+    "kaynak": "indirimli",
     "kategoriSluglari": ["parfum", "makyaj"],
-    "kosullar": ["Sepette aynı üründen iki veya daha fazla olduğunda o ürünün kampanyalı birim fiyatı uygulanır."]
+    "kosullar": ["Kartlarda indirimli fiyat ve son 10 günün en düşük fiyatı birlikte gösterilir.", "İndirimli fiyat tek ürün alımında da geçerlidir."]
   },
   {
     "slug": "yilbasi",
     "ad": "Yılbaşı kampanyası",
-    "aciklama": "Yılbaşı koleksiyonunda adet indirimi bulunan ürünler.",
+    "aciklama": "Yılbaşı koleksiyonunda indirimli ürünler.",
     "gorsel": { "src": "/images/slider/yilbasi-koleksiyonu.jpeg", "alt": "Yılbaşı kampanyasının ürünleri" },
-    "kaynak": "adet-indirimi",
-    "kosullar": ["Sepette aynı üründen iki veya daha fazla olduğunda o ürünün kampanyalı birim fiyatı uygulanır."]
+    "kaynak": "indirimli",
+    "urunKodlari": ["18722", "05523", "04456", "02577", "02538", "02765", "30855", "61592", "61652", "37508", "51614", "21816", "20710", "42678", "41728", "35672", "49727", "35114", "49080", "02155", "30226", "45979", "01943", "29131", "44436", "30692", "46576", "58559", "9917217", "9917234", "9917223", "9917224", "9917225", "9917221", "9917227", "9917229", "9917228", "9917230", "9917237", "9917239", "9917222", "9917220", "9917219", "9917236", "9917238", "9917218", "9999741", "9917232", "9916865", "00797", "9917125", "9916915", "9917031", "9999295", "9917150", "31088", "9917231", "9917235", "9917233", "33344"],
+    "kosullar": ["Kartlarda indirimli fiyat ve son 10 günün en düşük fiyatı birlikte gösterilir.", "İndirimli fiyat tek ürün alımında da geçerlidir."]
   },
   {
     "slug": "favorini-kesfet",
