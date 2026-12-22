@@ -1,19 +1,25 @@
 <script setup lang="ts">
-import { ref, useId, watch } from 'vue'
+import { useId, useTemplateRef } from 'vue'
+import Simge from '~/components/atoms/Simge.vue'
 import { aramaMetniniAl, aramaMetniSiniri } from '~/utils/katalog-yollari'
 
-const props = defineProps<{ arama: string }>()
-const emit = defineEmits<{ ara: [metin: string] }>()
+defineProps<{ panelAcik: boolean, panelId: string }>()
+const emit = defineEmits<{ ac: [], ara: [metin: string] }>()
+const metin = defineModel<string>({ required: true })
 
 const alanId = useId()
-const metin = ref(props.arama)
-watch(() => props.arama, (arama) => {
-  metin.value = arama
-})
+const alan = useTemplateRef<HTMLInputElement>('alan')
 
 function gonder() {
   const arama = aramaMetniniAl(metin.value)
-  if (arama) emit('ara', arama)
+  if (!arama) return
+  alan.value?.blur()
+  emit('ara', arama)
+}
+
+function temizle() {
+  metin.value = ''
+  alan.value?.focus()
 }
 </script>
 
@@ -26,7 +32,9 @@ function gonder() {
       </svg>
     </button>
     <label :for="alanId" class="sr-only">Ürün ara</label>
-    <input :id="alanId" v-model="metin" type="search" placeholder="Ara" :maxlength="aramaMetniSiniri">
+    <input :id="alanId" ref="alan" v-model="metin" type="text" inputmode="search" enterkeyhint="search" placeholder="Ara" autocomplete="off"
+      :maxlength="aramaMetniSiniri" :aria-expanded="panelAcik" :aria-controls="panelId" @focus="emit('ac')" @click="emit('ac')" @input="emit('ac')">
+    <button v-if="metin" type="button" aria-label="Arama metnini temizle" @click="temizle"><Simge ad="kapat" /></button>
   </form>
 </template>
 
@@ -41,7 +49,6 @@ button {
   cursor: pointer;
 }
 .urun-arama:focus-within {
-  outline: 2px solid #416353;
-  outline-offset: 2px;
+  outline: 1px solid #000;
 }
 </style>
