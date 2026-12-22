@@ -1,5 +1,12 @@
 # Yapay zekâ kullanım günlüğü
 
+## 2026-12-23 · Bilgilendirme sayfalarının görünümü ve README düzeltmeleri
+
+- Araç: Claude ve ChatGPT. Kullanıcı İletişim sayfasının sitenin genel stiline uymadığını söyledi ve kaldırılmasını istedi. Sayfa gereksinim belgesinde zorunlu olduğu için silinmedi, kullanıcının onayıyla yeniden düzenlendi.
+- `BilgiSayfasi.vue` Sıkça Sorulan Sorular sayfasının, `IletisimFormu.vue` adres formunun görünümüne getirildi. Aynı düzeni kullanan diğer bilgilendirme sayfaları da değişti.
+- Hata: README'de örnek ürün sayısı 35 yazıyordu, doğrusu 41. ChatGPT'nin incelemesinde bulundu, JSON dosyası sayılarak doğrulandı. Adres adımı ve test açıklaması da düzeltildi, telefonla girişin olmadığı eksiklere eklendi.
+- Doğrulama: yedi sayfa 1440 ve 390 piksel genişlikte açıldı, taşma ve konsol hatası görülmedi, mesaj önizlemesi denendi. `typecheck`, `api:check`, 16 test ve `build` başarılı.
+
 ## 2026-12-22 · Kullanılan araçlar
 
 - İlk aşamada ChatGPT ile ilerlendi. Kullanıcı site kodlarını ve istediği görünümü anlattı, ChatGPT bunlardan Codex'e verilecek istemleri hazırladı, kodu Codex yazdı.

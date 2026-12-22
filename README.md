@@ -110,7 +110,7 @@ Menüdeki bölümlerin sayfa ayarları `app/data/bakim-bolumleri.ts` içinde bir
 http://127.0.0.1:3001/api/kategoriler/vucut-banyo/urunler?minFiyat=100&maxFiyat=900&siralama=artan&sayfa=2&limit=5
 ```
 
-Birleşik katalogda 504 benzersiz kayıt bulunur. `app/data/kategoriler.json` 183 kategori, `app/data/markalar.json` 8 marka tanımlar. Yedi kurgusal markaya ait 35 örnek ürün `app/data/ornek-katalog-urunleri.json` içindedir. Önceki katalog ürünleri kaynak kategori etiketleri ve ürün koduyla eşleştirilir. Örnek ürünler kategori ve markalarını doğrudan JSON'da belirtir.
+Birleşik katalogda 504 benzersiz kayıt bulunur. `app/data/kategoriler.json` 183 kategori, `app/data/markalar.json` 8 marka tanımlar. Yedi kurgusal markaya ait 41 örnek ürün `app/data/ornek-katalog-urunleri.json` içindedir. Önceki katalog ürünleri kaynak kategori etiketleri ve ürün koduyla eşleştirilir. Örnek ürünler kategori ve markalarını doğrudan JSON'da belirtir.
 
 `npm run typecheck` Nuxt kodunda, `npm run api:check` Express kodunda TypeScript kontrolü yapar. `npm test`, `tests/` klasöründeki sepet, kargo, kart ve mağaza arama testlerini Vitest ile çalıştırır.
 
@@ -172,7 +172,7 @@ Gerçek Firebase projesinde Web App oluştur, Authentication içinde **Email/Pas
 ## Teslimat adresleri ve deneme siparişi
 
 1. Bir ürünü sepete ekle. **Sepet → 2. Adıma Geçin → Sepeti Onayla** adımlarını izle. Oturum gerekiyorsa giriş yaptıktan veya hesap oluşturduktan sonra ödeme sayfası açılır. Sepet boşken `sepet-dolu` kuralı sepet sayfasına yönlendirir.
-2. **Yeni adres ekle** düğmesiyle ödeme sayfasından ayrılmadan bir örnek teslimat adresi kaydet. Adresler, Hesabım içinden de yönetilebilir.
+2. Kayıtlı adresin yoksa adres formu kendiliğinden açılır, varsa **Yeni adres ekle** düğmesini kullan. Ödeme sayfasından ayrılmadan bir örnek teslimat adresi kaydet. Adresler, Hesabım içinden de yönetilebilir.
 3. Teslimat adresini seç ve **Sepeti Onayla** düğmesine bas. Ödeme adımında **Deneme kartını doldur** düğmesini kullan ve **Sepeti Onayla** ile siparişi tamamla. Kart formu, Mesafeli Satış Sözleşmesi onaylanınca açılır. Kargo 69,90 TL, 1.500 TL ve üzerindeki sepetlerde ücretsizdir. Tutarlar eğitim amaçlı örnek değerlerdir.
 4. Sipariş onayını aç ve **Siparişlerim** sayfasından siparişi tekrar görüntüle. Kart formu yalnızca `4242 4242 4242 4242` deneme kartını kabul eder. Kart alanları `KartFormu.vue` içinde kalır, kaydedilmez ve hiçbir yere gönderilmez. Ödeme sağlayıcısı kullanılmaz.
 
@@ -214,8 +214,9 @@ Tüm koleksiyon 60 üründen oluşur. İlk sayfada 48 ürün, `?sayfa=2` adresin
 ## Bilinen eksikler
 
 - Fatura adresi teslimat adresiyle aynıdır. 3D Secure, kart saklama ve Iyzico seçenekleri kapalıdır.
+- Giriş e-posta ve şifreyle yapılır. Referans sitedeki telefon numarasıyla giriş yoktur.
 - Kupon, sosyal hesap bağlama ve SMS tercihi yoktur. Puanlar gösterilir, sepette kullanılamaz.
 - Ürün içerik listeleri katalogda bulunmaz, ürünlerin çoğunda tek fotoğraf vardır.
 - Filtrelerdeki ürün sayıları projedeki kataloğa göre hesaplanır, referans siteden farklı olabilir.
 - Mağaza bulucuda sekiz ilden 30 mağaza vardır. İzmir mağazalarının çalışma saatleri girilmemiştir. İller arası uzaklık hesaplanmaz.
-- Birim testleri hesaplama ve doğrulama fonksiyonlarını kapsar, bileşen testi yoktur.
+- Birim testleri sepet işlemlerini, kargo hesabını, kart doğrulamasını ve mağaza aramasını kapsar, bileşen testi yoktur.
