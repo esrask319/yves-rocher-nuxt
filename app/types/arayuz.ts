@@ -1,5 +1,6 @@
-import type { HizliUrun } from './urun'
+import type { HizliUrun, SepeteEklenenUrun } from './urun'
 
 export type MagazaPenceresi =
-  | { tur: 'sepet' | 'giris' }
+  | { tur: 'giris' }
+  | { tur: 'sepet', urun: SepeteEklenenUrun }
   | { tur: 'urun', urun: HizliUrun, detayYolu?: string }

@@ -52,12 +52,21 @@ export interface SepetUrunAdayi {
   id: Urun['id']
   ad: string
   fiyat: number | null
+  gorsel?: string
+  miktar?: string
+  fiyatKarsilastirmasi?: { oncekiFiyat: number, not?: string }
   stok?: number
   stokta?: boolean
   kampanyaAdedi?: number
   kampanyaliFiyat?: number
   kampanya?: UrunKampanya
   koleksiyonKampanyasi?: KoleksiyonKampanya
+}
+
+/** Sepete ekleme panelinde gösterilen ürün */
+export interface SepeteEklenenUrun extends SepetUrunAdayi {
+  hacim?: string
+  yedekGorsel?: string
 }
 
 export interface SepetKalemi {
@@ -72,15 +81,13 @@ export interface UrunKartiVerisi extends SepetUrunAdayi {
   kartAltAciklamasi?: string
   kartAciklamasi?: string
   oneCikanGorseli?: string
-  gorsel?: string
   yedekGorsel?: string
   urunAdresi?: string
   yeni?: boolean
   seri?: string | null
   ciltTipi?: string | null
-  miktar?: string
+  renkEtiketi?: string
   fiyatEtiketi?: string | null
-  fiyatKarsilastirmasi?: { oncekiFiyat: number, not?: string }
   puan?: number | null
   yorumAdedi?: number | null
 }

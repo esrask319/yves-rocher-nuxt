@@ -27,7 +27,8 @@ export interface MenuPaneliKategori {
 }
 
 export interface BakimMenusu {
-  gorselDizini: string
+  /** Verilmediğinde kart görselleri tam adrestir ve üzerine başlık yazılır. */
+  gorselDizini?: string
   etiket: string
   gruplar: MenuPaneliGrubu[]
   kartlar: Array<{ ad: string, gorsel: string, yol: string }>

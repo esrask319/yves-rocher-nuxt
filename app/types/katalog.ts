@@ -10,10 +10,26 @@ export interface KatalogGrubuBaglantisi {
   ad: string
 }
 
+export interface FiltreGrubu {
+  id: string
+  ad: string
+  secenekler: FiltreSecenegi[]
+  /** Seçenekler ad yerine ürün sayısına göre sıralanır. */
+  adeteGore?: boolean
+}
+
+/** `kategori` sorgusuna gönderilen filtre seçeneği. */
+export interface FiltreSecenegi {
+  ad: string
+  kategori: string
+  renk?: string
+}
+
 export interface KatalogGrubu extends KatalogGrubuBaglantisi {
   aciklama: string
   ornek?: boolean
   ustSlug?: string
+  menudeGizli?: boolean
 }
 
 export interface KatalogGrubuOzeti extends KatalogGrubu {
@@ -42,10 +58,11 @@ export interface BannerYaniti {
 
 export type KatalogGrupTuru = 'kategori' | 'marka' | 'kampanya'
 
-export type KatalogSiralama = '' | 'artan' | 'azalan'
+export type KatalogSiralama = '' | 'begeni' | 'ad-artan' | 'ad-azalan' | 'artan' | 'azalan'
 
 export interface KatalogFiltreleri {
-  kategori?: string
+  /** Her öğe bir filtre grubundaki seçimleri `|` ile ayırarak tutar. Gruplar birlikte, gruptaki seçimler ayrı ayrı aranır. */
+  kategori: string[]
   ara: string
   minFiyat: string
   maxFiyat: string
@@ -62,6 +79,8 @@ export interface KatalogKarti extends UrunKartiVerisi {
   kategori?: string
   kategoriler?: string[]
   katalogKategorileri?: KatalogGrubuBaglantisi[]
+  /** "Renk: Pembe" biçiminde, kategori dışındaki filtre değerleri. */
+  ozellikler?: string[]
   marka?: KatalogGrubuBaglantisi
 }
 
@@ -75,6 +94,11 @@ export interface KatalogYaniti<T extends KatalogKarti = KatalogUrunu> {
   toplam: number
   sayfa: number
   limit: number
+  /** Filtre uygulanmadan önceki ürünlerde her seçeneğin ürün sayısı ve fiyat sınırları */
+  secenekSayilari: Record<string, number>
+  fiyatAraligi: { enAz: number, enCok: number }
+  /** Yalnızca arama yanıtında bulunur. */
+  ilgiliKategoriler?: KatalogGrubuBaglantisi[]
 }
 
 export interface KatalogSayfaYaniti<T extends KatalogGrubuOzeti = KatalogGrubuOzeti> {
@@ -87,8 +111,16 @@ export interface UrunSecenegi {
   miktar: string
 }
 
+/** Aynı ürünün renk çeşidi */
+export interface RenkSecenegi {
+  id: string
+  ad: string
+  renk: string
+}
+
 export interface UrunDetayYaniti {
   urun: KatalogKarti
+  renkler: RenkSecenegi[]
   secenekler: UrunSecenegi[]
   benzerUrunler: KatalogKarti[]
 }
