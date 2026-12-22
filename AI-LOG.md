@@ -1,5 +1,10 @@
 # Yapay zekâ kullanım günlüğü
 
+## 2026-12-22 · Sipariş akışının emülatörde denenmesi
+
+- Kullanıcı kayıt, sepet, adres, deneme kartı ve sipariş adımlarını kendi bilgisayarındaki Authentication ve Firestore emülatöründe denedi, akışın doğru çalıştığını bildirdi.
+- Yapay zekâ aynı akışı daha önce yalnızca sahte bir veritabanıyla test edebilmişti; Firestore kurallarının denemesi kullanıcıya kaldı.
+
 ## 2026-12-22 · Mağaza bulucu
 
 - Araç: Claude. Kullanıcı orijinal mağaza arama, harita ve mağaza sayfalarının ekran görüntülerini ve bağlantılarını verdi.
