@@ -3,7 +3,7 @@ import express, { type ErrorRequestHandler, type Request, type RequestHandler } 
 import type { KatalogDizinYaniti, KatalogKarti, KatalogYaniti, UrunDetayYaniti } from '../app/types/katalog'
 import {
   bannerlar, hediyeSetleri, kampanyaKataloglari, katalogUrunleri, katalogUrunuBul, kategoriKataloglari, markaKataloglari,
-  urunKategoriEtiketleri, yeniUrunler, yilbasiKoleksiyonu,
+  populerUrunler, renkSecenekleriBul, urunKategoriEtiketleri, yeniUrunler, yilbasiKoleksiyonu,
 } from './veriler'
 
 const app = express()
@@ -54,8 +54,57 @@ function aramaIcinDuzelt(metin: string) {
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
     .replaceAll('ı', 'i')
-    .replace(/\s+/g, ' ')
+    .replace(/[^a-z0-9]+/g, ' ')
     .trim()
+}
+
+const turkceEk = /^(?:[iu]|s[iu]|l[ea]ri?)$/
+
+/** Aranan sözcük metindeki bir sözcüğün başıyla eşleşmeli. Ekler için "kremi" yazınca "krem" de bulunur. */
+function sozcukPuani(aranan: string, sozcukler: string[]): number {
+  if (sozcukler.includes(aranan)) return 3
+  if (sozcukler.some(sozcuk => sozcuk.startsWith(aranan))) return 2
+  return sozcukler.some(sozcuk => sozcuk.length > 2 && aranan.startsWith(sozcuk) && turkceEk.test(aranan.slice(sozcuk.length))) ? 1 : 0
+}
+
+/** Ürün adındaki eşleşme, kategori ve seri eşleşmesinden değerlidir. `eslesen` bulunan sözcük sayısıdır. */
+function aramaSonucu(urun: KatalogKarti, digerAlanlar: unknown[], arananSozcukler: string[]) {
+  const ad = aramaIcinDuzelt(urun.ad)
+  const adSozcukleri = ad.split(' ')
+  const digerSozcukler = aramaIcinDuzelt(digerAlanlar.filter(Boolean).join(' ')).split(' ')
+  let eslesen = 0
+  let puan = (' ' + ad).includes(' ' + arananSozcukler.join(' ')) ? 20 : 0
+  for (const sozcuk of arananSozcukler) {
+    const sozcukDegeri = sozcukPuani(sozcuk, adSozcukleri) * 4 || sozcukPuani(sozcuk, digerSozcukler)
+    if (sozcukDegeri) eslesen += 1
+    puan += sozcukDegeri
+  }
+  return { eslesen, puan }
+}
+
+/** Sonuçlardaki ürünlerin ana kategorileri, en çok ürün içerenden başlayarak */
+function ilgiliKategorileriBul(urunler: KatalogKarti[]) {
+  const adetler = new Map<string, number>()
+  for (const { slug } of urunler.flatMap(urun => urun.katalogKategorileri ?? [])) {
+    adetler.set(slug, (adetler.get(slug) ?? 0) + 1)
+  }
+  return [...kategoriKataloglari.values()]
+    .filter(({ bilgi }) => !bilgi.ustSlug && bilgi.slug !== 'green-impact-index' && adetler.has(bilgi.slug))
+    .sort((a, b) => adetler.get(b.bilgi.slug)! - adetler.get(a.bilgi.slug)!)
+    .slice(0, 5)
+    .map(({ bilgi }) => ({ slug: bilgi.slug, ad: bilgi.ad }))
+}
+
+/** Bir ürünün `kategori` sorgusuyla bulunabildiği değerler */
+function filtreDegerleri(urun: KatalogKarti): string[] {
+  return [
+    ...urunKategoriEtiketleri(urun),
+    ...(urun.katalogKategorileri ?? []).flatMap(({ ad, slug }) => [ad, slug]),
+    ...(urun.ozellikler ?? []),
+    ...(urun.cokSatan ? ['Etiket: En Çok Satan'] : []),
+    ...(urun.yeni ? ['Etiket: Yeni ürün'] : []),
+    ...((urun.puan ?? 0) >= 4.5 ? ['Etiket: En Yüksek Puan'] : []),
+  ]
 }
 
 function katalogSorgula<T extends KatalogKarti>(
@@ -68,38 +117,63 @@ function katalogSorgula<T extends KatalogKarti>(
     throw new KatalogSorguHatasi('Arama metni 1 ile 100 karakter arasında olmalı.')
   }
   const arananSozcukler = arama ? aramaIcinDuzelt(arama).split(' ').filter(Boolean) : []
-  const kategori = metinParametresi(sorgu.kategori, 'kategori')
-  const duzKategori = kategori ? aramaIcinDuzelt(kategori) : undefined
+  const kategoriGruplari = [sorgu.kategori ?? []].flat().map(grup =>
+    (metinParametresi(grup, 'kategori') ?? '').slice(0, 1000).split('|').map(aramaIcinDuzelt).filter(Boolean))
+  const kodlar = metinParametresi(sorgu.kodlar, 'kodlar')?.split(',')
   const minFiyat = fiyatParametresi(sorgu.minFiyat, 'minFiyat')
   const maxFiyat = fiyatParametresi(sorgu.maxFiyat, 'maxFiyat')
   const siralama = metinParametresi(sorgu.siralama, 'siralama')
   const sayfa = adetParametresi(sorgu.sayfa, 'sayfa', 1)
-  const limit = adetParametresi(sorgu.limit, 'limit', 100, 100)
+  const limit = adetParametresi(sorgu.limit, 'limit', 100, 200)
 
   if (minFiyat !== undefined && maxFiyat !== undefined && minFiyat > maxFiyat) {
     throw new KatalogSorguHatasi('minFiyat, maxFiyat değerini aşamaz.')
   }
-  if (siralama !== undefined && siralama !== 'artan' && siralama !== 'azalan') {
-    throw new KatalogSorguHatasi('siralama artan veya azalan olmalı.')
+  if (siralama !== undefined && !['begeni', 'ad-artan', 'ad-azalan', 'artan', 'azalan'].includes(siralama)) {
+    throw new KatalogSorguHatasi('siralama begeni, ad-artan, ad-azalan, artan veya azalan olmalı.')
   }
 
-  const eslesen = katalog.filter((urun) => {
+  const aramaSonuclari = new Map<T, ReturnType<typeof aramaSonucu>>()
+  const secenekSayilari: Record<string, number> = {}
+  const fiyatlar: number[] = []
+  let eslesen = katalog.filter((urun) => {
+    if (kodlar && !kodlar.includes(urun.urunKodu ?? urun.id)) return false
     const kategoriler = [
       ...urunKategoriEtiketleri(urun),
       ...(urun.katalogKategorileri ?? []).flatMap(({ ad, slug }) => [ad, slug]),
     ]
-    if (duzKategori && !kategoriler.some(ad => aramaIcinDuzelt(ad) === duzKategori)) return false
-    if (minFiyat !== undefined && (urun.fiyat === null || urun.fiyat < minFiyat)) return false
-    if (maxFiyat !== undefined && (urun.fiyat === null || urun.fiyat > maxFiyat)) return false
     if (!arananSozcukler.length) return true
 
-    const aranacakMetin = aramaIcinDuzelt([
-      urun.id, urun.urunKodu, urun.ad, urun.seri, urun.miktar, urun.marka?.ad, ...kategoriler,
-    ].join(' '))
-    return arananSozcukler.every(sozcuk => aranacakMetin.includes(sozcuk))
+    const sonuc = aramaSonucu(urun, [urun.id, urun.urunKodu, urun.seri, urun.miktar, urun.marka?.ad, ...kategoriler], arananSozcukler)
+    aramaSonuclari.set(urun, sonuc)
+    return sonuc.eslesen > 0
+  })
+  if (arananSozcukler.length) {
+    // Bütün sözcükleri içeren ürün yoksa genel aramada en çok sözcüğü içerenler gösterilir.
+    const enCok = Math.max(0, ...eslesen.map(urun => aramaSonuclari.get(urun)!.eslesen))
+    const gereken = aramaZorunlu && enCok * 2 > arananSozcukler.length ? enCok : arananSozcukler.length
+    eslesen = eslesen
+      .filter(urun => aramaSonuclari.get(urun)!.eslesen >= gereken)
+      .sort((a, b) => Number(!a.gorsel) - Number(!b.gorsel) || aramaSonuclari.get(b)!.puan - aramaSonuclari.get(a)!.puan || (b.yorumAdedi ?? 0) - (a.yorumAdedi ?? 0))
+  }
+
+  eslesen = eslesen.filter((urun) => {
+    const degerler = [...new Set(filtreDegerleri(urun))]
+    for (const deger of degerler) secenekSayilari[deger] = (secenekSayilari[deger] ?? 0) + 1
+    if (urun.fiyat !== null) fiyatlar.push(urun.fiyat)
+
+    const duzDegerler = new Set(degerler.map(aramaIcinDuzelt))
+    if (!kategoriGruplari.every(grup => grup.some(deger => duzDegerler.has(deger)))) return false
+    if (minFiyat !== undefined && (urun.fiyat === null || urun.fiyat < minFiyat)) return false
+    return maxFiyat === undefined || (urun.fiyat !== null && urun.fiyat <= maxFiyat)
   })
 
-  if (siralama) {
+  if (siralama === 'begeni') {
+    eslesen.sort((a, b) => (b.puan ?? 0) - (a.puan ?? 0) || (b.yorumAdedi ?? 0) - (a.yorumAdedi ?? 0))
+  } else if (siralama === 'ad-artan' || siralama === 'ad-azalan') {
+    const yon = siralama === 'ad-artan' ? 1 : -1
+    eslesen.sort((a, b) => a.ad.localeCompare(b.ad, 'tr') * yon)
+  } else if (siralama) {
     const yon = siralama === 'artan' ? 1 : -1
     eslesen.sort((a, b) => {
       if (a.fiyat === null) return b.fiyat === null ? 0 : 1
@@ -114,6 +188,9 @@ function katalogSorgula<T extends KatalogKarti>(
     toplam: eslesen.length,
     sayfa,
     limit,
+    secenekSayilari,
+    fiyatAraligi: fiyatlar.length ? { enAz: Math.floor(Math.min(...fiyatlar)), enCok: Math.ceil(Math.max(...fiyatlar)) } : { enAz: 0, enCok: 0 },
+    ...(aramaZorunlu ? { ilgiliKategoriler: ilgiliKategorileriBul(eslesen) } : {}),
   }
 }
 
@@ -153,6 +230,7 @@ app.get('/api/hediye-setleri', katalogListele(hediyeSetleri))
 
 app.get('/api/yeni-urunler', katalogListele(yeniUrunler))
 app.get('/api/arama', katalogListele(katalogUrunleri, true))
+app.get('/api/populer-urunler', katalogListele(populerUrunler))
 app.get('/api/urunler', katalogListele(katalogUrunleri))
 
 grupRotalariniEkle('/api/kategoriler', kategoriKataloglari, 'Kategori bulunamadı.')
@@ -175,12 +253,15 @@ app.get('/api/urunler/:id', (req, res) => {
   const secenekler = farkliBoyutlar.size > 1 ? [...farkliBoyutlar.values()] : []
   const secenekKodlari = new Set(secenekler.map(secenek => secenek.id))
   const kategoriler = new Set(urunKategoriEtiketleri(urun))
+  const sluglar = new Set(urun.katalogKategorileri?.map(({ slug }) => slug))
+  const ortakKategori = (aday: KatalogKarti) => aday.katalogKategorileri?.filter(({ slug }) => sluglar.has(slug)).length ?? 0
+  // Aynı alt kategorideki ürünler önce gelir.
   const benzerUrunler = katalogUrunleri.filter((aday) =>
     aday.id !== urun.id && !secenekKodlari.has(aday.id) &&
     ((urun.seri && urun.seri === aday.seri) || urunKategoriEtiketleri(aday).some(ad => kategoriler.has(ad))),
-  ).slice(0, 4)
+  ).sort((a, b) => ortakKategori(b) - ortakKategori(a)).slice(0, 12)
 
-  const yanit: UrunDetayYaniti = { urun, secenekler, benzerUrunler }
+  const yanit: UrunDetayYaniti = { urun, renkler: renkSecenekleriBul(urun.urunKodu ?? urun.id), secenekler, benzerUrunler }
   res.json(yanit)
 })
 
