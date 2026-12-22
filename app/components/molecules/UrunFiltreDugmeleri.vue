@@ -13,7 +13,7 @@ withDefaults(defineProps<{
 
 const emit = defineEmits<{
   sec: [panel: 'tumu' | 'fiyat' | 'kategori', event: MouseEvent]
-  'grup-sec': [panel: string]
+  'grup-sec': [panel: string, event: MouseEvent]
 }>()
 </script>
 
@@ -82,7 +82,7 @@ const emit = defineEmits<{
     </button>
     <button v-for="dugme in ekDugmeler" :key="dugme.id" type="button" class="filtre-dugmesi"
       :class="{ 'filtre-dugmesi--secili': dugme.secili }" :aria-expanded="acikFiltre === dugme.id"
-      :aria-controls="panelId" @click="emit('grup-sec', dugme.id)">
+      :aria-controls="panelId" @click="emit('grup-sec', dugme.id, $event)">
       {{ dugme.ad }}
       <svg class="filtre-oku" viewBox="0 0 16 16" fill="none" aria-hidden="true">
         <path d="m3 6 5 5 5-5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
@@ -137,8 +137,8 @@ const emit = defineEmits<{
   font-weight: 700;
 }
 
-.filtre-dugmesi:is(:hover, [aria-expanded='true'], .filtre-dugmesi--secili) {
-  box-shadow: inset 0 0 0 1px currentColor;
+.filtre-dugmesi:is(:hover, :focus-visible, [aria-expanded='true'], .filtre-dugmesi--secili) {
+  background: #dfede0;
 }
 
 .filtre-dugmesi[aria-expanded='true'] .filtre-oku {
@@ -156,11 +156,9 @@ const emit = defineEmits<{
 
 .filtre-dugmeleri--banner .filtre-dugmesi:is(:hover, :focus-visible, [aria-expanded='true'], .filtre-dugmesi--secili) {
   background: #dfede0;
-  box-shadow: none;
 }
 
 .filtre-dugmesi:focus-visible {
-  outline: 2px solid var(--urun-filtre-yesil, #014e2e);
-  outline-offset: 2px;
+  outline: none;
 }
 </style>
