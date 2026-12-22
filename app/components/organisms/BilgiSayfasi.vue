@@ -8,7 +8,7 @@ defineProps<{ sayfa: BilgiSayfasiIcerigi }>()
 <template>
   <main class="icerik bilgi-sayfasi">
     <nav class="bilgi-yolu" aria-label="Sayfa yolu">
-      <NuxtLink to="/">Ana sayfa</NuxtLink>
+      <NuxtLink to="/">Anasayfa</NuxtLink><span aria-current="page">{{ sayfa.baslik }}</span>
     </nav>
 
     <div class="bilgi-duzeni">
@@ -33,19 +33,25 @@ defineProps<{ sayfa: BilgiSayfasiIcerigi }>()
 </template>
 
 <style scoped>
-.bilgi-sayfasi { max-width: 1180px; }
-.bilgi-yolu { margin-bottom: 18px; }
-.bilgi-duzeni { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(0, 3fr); align-items: start; gap: 26px; }
-.bilgi-menusu ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.bilgi-menusu a { display: block; padding: 8px 12px; }
-.bilgi-menusu a[aria-current='page'] { background: #e3eee5; font-weight: 700; }
-.bilgi-icerigi { min-width: 0; padding: clamp(16px, 3vw, 30px); border: 1px solid #d1ddd3; background: #fff; line-height: 1.6; }
-.bilgi-icerigi h1 { margin: 0 0 8px; line-height: 1.2; }
+:global(body:has(.bilgi-sayfasi)) { background-color: #fff; }
+.bilgi-sayfasi { width: min(1130px, calc(100% - 32px)); max-width: none; margin: 0 auto 60px; padding: 0; color: #000; font-family: Montserrat, Arial, sans-serif; font-size: 14px; }
+.bilgi-yolu { display: flex; gap: 5px; padding: 12px 0 18px; }
+.bilgi-yolu a { color: inherit; text-decoration: none; }
+.bilgi-yolu a::after { margin-left: 5px; content: '>'; }
+.bilgi-duzeni { display: grid; grid-template-columns: 250px minmax(0, 1fr); align-items: start; gap: 48px; }
+.bilgi-menusu ul { margin: 0; padding: 0; border: 1px solid #e2e2e2; list-style: none; }
+.bilgi-menusu li + li { border-top: 1px solid #e2e2e2; }
+.bilgi-menusu a { display: block; padding: 13px 16px; color: #000; text-decoration: none; }
+.bilgi-menusu a:hover { color: #014e2e; }
+.bilgi-menusu a[aria-current='page'] { box-shadow: inset 4px 0 #014e2e; color: #014e2e; font-weight: 700; }
+.bilgi-icerigi { min-width: 0; line-height: 1.7; }
+.bilgi-icerigi h1 { margin: 0 0 14px; font-size: 23px; line-height: 1.3; }
+.bilgi-icerigi h1::before { display: block; width: 31px; height: 6px; margin-bottom: 10px; background: #014e2e; content: ''; }
 .bilgi-aciklamasi { margin: 0 0 26px; }
-.bilgi-icerigi :deep(h2) { margin: 22px 0 6px; font-size: 20px; line-height: 1.3; }
-.bilgi-icerigi :deep(a), nav a { color: #014e2e; text-underline-offset: 3px; }
+.bilgi-icerigi :deep(h2) { margin: 28px 0 8px; font-size: 17px; line-height: 1.3; }
+.bilgi-icerigi :deep(a) { color: #014e2e; text-underline-offset: 3px; }
 @media (max-width: 720px) {
-  .bilgi-duzeni { grid-template-columns: minmax(0, 1fr); gap: 18px; }
-  .bilgi-menusu ul { display: flex; flex-wrap: wrap; }
+  .bilgi-duzeni { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .bilgi-icerigi { order: -1; }
 }
 </style>

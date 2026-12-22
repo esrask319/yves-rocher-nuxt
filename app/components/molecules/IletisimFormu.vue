@@ -47,10 +47,14 @@ function onizle() {
 
 <style scoped>
 .iletisim-formu, label { display: grid; gap: 6px; }
-.iletisim-formu { max-width: 520px; gap: 12px; }
-select, textarea, button { padding: 7px 9px; font: inherit; }
-select, textarea { width: 100%; }
-button { justify-self: start; cursor: pointer; }
-.mesaj-onizlemesi { margin-top: 16px; padding: 12px; background: #e3eee5; overflow-wrap: anywhere; }
+.iletisim-formu { max-width: 560px; gap: 18px; }
+label { color: #014e2e; font-size: 13px; }
+select, textarea { box-sizing: border-box; width: 100%; padding: 12px; border: 1px solid #a9a9a9; border-radius: 4px; background: #fff; color: #000; font: inherit; font-size: 14px; }
+select:focus-visible, textarea:focus-visible { border-color: #014e2e; outline: 1px solid #014e2e; }
+textarea { min-height: 120px; resize: vertical; }
+button { width: min(100%, 320px); min-height: 50px; border: 0; border-radius: 4px; background: #014e2e; color: #fff; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+button:disabled { opacity: .5; cursor: default; }
+[role='alert'] { color: #b5124b; }
+.mesaj-onizlemesi { max-width: 560px; margin-top: 20px; padding: 16px; border-radius: 4px; background: #f3faf4; overflow-wrap: anywhere; }
 .mesaj-onizlemesi p { margin: 6px 0 0; white-space: pre-wrap; }
 </style>
