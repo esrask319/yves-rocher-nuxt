@@ -1,5 +1,11 @@
 # Yapay zekâ kullanım günlüğü
 
+## 2026-12-22 · Menü bildirimleri ve banner yerleşimi
+
+- Araç: Claude. Kullanıcı Erkek ve Setler sayfalarında ürünlerin banner ile çakıştığını gösterdi, menüdeki Kısayollarım bölümünün orijinal ekranlarını verdi.
+- Kısa yolu olmayan bannerlarda ürünler görselin altına alındı. Menüdeki Giriş Yap / Üye Ol bağlantısı giriş sayfasına yönlendirildi.
+- Bildirimlerim menü içinde açılıyor. Tıklanan bildirim okunmuş sayılıp listeden çıkıyor. Üyelik isteyen bağlantılar misafiri giriş sayfasına götürüyor.
+
 ## 2026-12-22 · Cilt Bakımı ve Saç filtre seçenekleri
 
 - Araç: Claude. Kullanıcı Cilt Bakımı, Saç, Makyaj ve Parfüm filtrelerinin orijinal ekran görüntülerini verdi.
