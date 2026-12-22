@@ -36,6 +36,9 @@ body {
   background-color: white;
 }
 
+/* Arama paneli başlık satırına göre konumlanır. */
+.ust-icerik:has(.arama-paneli) { position: relative; z-index: 12; }
+
 .magaza-adi {
   display: grid;
   flex: 0 0 auto;
@@ -336,7 +339,7 @@ body {
 
 .sepet-adet {
   position: absolute;
-  top: -5px;
+  bottom: -5px;
   right: -9px;
   display: inline-flex;
   min-width: 17px;
@@ -345,10 +348,24 @@ body {
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background-color: #4a263f;
+  background-color: #014e2e;
   color: white;
   font-size: 10px;
   line-height: 1;
+}
+
+.hesap-adi {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  max-width: 72px;
+  overflow: hidden;
+  color: #014e2e;
+  font-size: 10px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transform: translate(-50%, -6px);
 }
 
 .bildirim-rozeti {
@@ -378,9 +395,43 @@ body {
   min-height: 54px;
   align-items: center;
   justify-content: flex-start;
-  border-top: 1px solid #e3e3e3;
   border-bottom: 2px solid #014e2e;
   background-color: white;
+}
+
+.baslik-menu-dugmesi { display: none; }
+
+/* Geniş ekranda başlık üstte sabit kalır: aşağı kaydırınca tek satır, yukarı kaydırınca iki satır. */
+@media (min-width: 761px) {
+  html { scroll-padding-top: 130px; }
+
+  .site-kabugu { --baslik-alti: calc(var(--baslik-satiri) + var(--baslik-menusu)); }
+  .site-kabugu.baslik-kucuk { --baslik-alti: calc(var(--baslik-satiri) + 2px); }
+
+  /* Satırların sayfa boyunca yapışkan kalması için kapsayıcı kutu oluşturmaz. */
+  .ust-bolum { display: contents; }
+
+  .ust-bolum .ust-icerik {
+    position: sticky;
+    z-index: 12;
+    top: 0;
+    max-width: none;
+    min-height: 64px;
+    padding: 10px max(32px, calc((100% - 1440px) / 2 + 32px));
+    flex-wrap: nowrap;
+  }
+
+  .ust-bolum .alt-navigasyon {
+    position: sticky;
+    z-index: 11;
+    top: var(--baslik-satiri);
+  }
+
+  .baslik-kucuk .alt-navigasyon { top: calc(var(--baslik-satiri) - var(--baslik-menusu) + 2px); }
+  .baslik-kucuk .ust-icerik { gap: 40px; }
+  .baslik-kucuk .magaza-adi { font-size: 18px; }
+  .baslik-kucuk .marka-france { font-size: 9px; }
+  .baslik-kucuk .baslik-menu-dugmesi { display: flex; flex: none; }
 }
 
 body:has(.yr-club-sayfasi) .alt-navigasyon,
@@ -3016,11 +3067,6 @@ h1 {
   gap: 16px;
 }
 
-.sepet-listesi {
-  display: grid;
-  gap: 12px;
-}
-
 .sepet-satiri {
   padding: 16px;
   border: 1px solid #dfdfd5;
@@ -3059,11 +3105,6 @@ h1 {
 .sepet-adet-secici button:disabled {
   color: #9a9f98;
   cursor: not-allowed;
-}
-
-.sepet-ara-toplam {
-  margin: 16px 0 0;
-  font-weight: bold;
 }
 
 .urun-detay-gorseli {
@@ -3442,6 +3483,10 @@ h1 {
     padding: 16px;
   }
 
+  .navbar-tooltip {
+    display: none;
+  }
+
   .magaza-adi {
     flex-basis: 100%;
     justify-items: center;
@@ -3450,7 +3495,7 @@ h1 {
   .hizli-baglantilar {
     display: flex;
     align-items: center;
-    gap: 33px;
+    gap: clamp(4px, calc((100vw - 252px) / 4), 33px);
   }
 
   .urun-arama {

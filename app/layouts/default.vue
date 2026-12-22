@@ -1,15 +1,17 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import AdetRozeti from '~/components/atoms/AdetRozeti.vue'
-import UrunAramaFormu from '~/components/molecules/UrunAramaFormu.vue'
 import GirisPenceresi from '~/components/organisms/GirisPenceresi.vue'
 import HizliUrunPenceresi from '~/components/organisms/HizliUrunPenceresi.vue'
 import MenuPaneli from '~/components/organisms/MenuPaneli.vue'
 import MiniSepet from '~/components/organisms/MiniSepet.vue'
+import SacDanismani from '~/components/organisms/SacDanismani.vue'
+import UrunArama from '~/components/organisms/UrunArama.vue'
 import { menuPaneliKategorileri } from '~/data/menu-paneli'
 import { magazaDuyurulari } from '~/data/magaza-duyurulari'
+import { sacDanismaniSayfalari } from '~/data/sac-danismani'
 import { useKimlikFormu } from '~/composables/useKimlikFormu'
-import { aramaMetniniAl } from '~/utils/katalog-yollari'
+import { useSabitBaslik } from '~/composables/useSabitBaslik'
 import { useArayuzStore } from '~/stores/arayuz'
 import { useFavorilerStore } from '~/stores/favoriler'
 import { useSepetStore } from '~/stores/sepet'
@@ -161,12 +163,6 @@ const modalGorselleri = [
   { src: '/images/slider/yilbasi-koleksiyonu.jpeg', alt: 'Yılbaşı koleksiyonu' },
 ]
 
-const aktifArama = computed(() => route.path === '/arama' ? aramaMetniniAl(route.query.q) : '')
-
-function urunAra(metin: string) {
-  menuKapat()
-  return navigateTo({ path: '/arama', query: { q: metin } })
-}
 const hediyeAsistaniAcik = ref(false)
 const hediyeModalAcik = ref(false)
 const hediyeAdimlari = ref<string[]>(['kisi'])
@@ -184,7 +180,11 @@ const rehberYasAraligi = ref('')
 const rehberCiltTipi = ref('')
 const rehberOneriKaynagi = ref('')
 const menuAcik = ref(false)
-const menuDugmesi = ref<HTMLElement | null>(null)
+let menuyuAcan: HTMLElement | null = null
+const baslikSatiri = ref<HTMLElement | null>(null)
+const baslikMenusu = ref<HTMLElement | null>(null)
+const { kucuk: baslikKucuk, stil: baslikStili } = useSabitBaslik(baslikSatiri, baslikMenusu)
+const sacDanismaniAcik = computed(() => sacDanismaniSayfalari.has(route.path.replace(/\/$/, '')))
 let menuOncekiBodyOverflow = ''
 
 const altFooterUlkeMenusuAcik = ref(false)
@@ -292,19 +292,23 @@ function hesabiGoster() {
   arayuz.pencereyiAc({ tur: 'giris' })
 }
 
+const sepetSayfasi = computed(() => ['/sepet', '/sepet-onay'].includes(route.path))
+
 function sepetiGoster() {
-  arayuz.pencereyiAc({ tur: 'sepet' })
+  menuKapat()
+  return navigateTo('/sepet')
 }
+
+watch(() => sepetStore.sonEklenen, (urun) => {
+  if (urun && !sepetSayfasi.value) arayuz.pencereyiAc({ tur: 'sepet', urun })
+})
 
 async function hizliUrunuSepeteEkle() {
   const pencere = arayuz.pencere
   if (pencere?.tur !== 'urun' || hizliUrunEkleniyor.value || !sepetStore.eklenebilir(pencere.urun)) return
   hizliUrunEkleniyor.value = true
   try {
-    if (await sepetStore.sepeteEkle(pencere.urun)) {
-      arayuz.bildir('Ürün sepete eklendi.')
-      if (arayuz.pencere === pencere) sepetiGoster()
-    }
+    await sepetStore.sepeteEkle(pencere.urun)
   } finally {
     hizliUrunEkleniyor.value = false
   }
@@ -324,12 +328,13 @@ async function kategoriGoster() {
   }
 }
 
-async function menuAc() {
+function menuAc(olay: MouseEvent) {
   if (menuAcik.value) {
     menuKapat()
     return
   }
 
+  menuyuAcan = olay.currentTarget as HTMLElement
   menuOncekiBodyOverflow = document.body.style.overflow
   document.body.style.overflow = 'hidden'
   menuAcik.value = true
@@ -342,7 +347,7 @@ function menuKapat() {
 
   menuAcik.value = false
   document.body.style.overflow = menuOncekiBodyOverflow
-  nextTick(() => menuDugmesi.value?.focus())
+  nextTick(() => menuyuAcan?.focus({ preventScroll: true }))
 }
 
 function menuKlavyeKisayolu(event: KeyboardEvent) {
@@ -526,7 +531,6 @@ async function onerilenUrunuSepeteEkle(urun: Urun) {
   if (!await sepetStore.sepeteEkle(urun)) return
   hediyeModalAcik.value = false
   alisverisYardimPaneliAcik.value = false
-  return sepetiGoster()
 }
 
 function onerilenUrunSepetteStoktaMi(urun: Urun) {
@@ -578,17 +582,30 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div>
+  <div class="site-kabugu" :class="{ 'baslik-kucuk': baslikKucuk }" :style="baslikStili">
     <header class="ust-bolum">
       <div class="duyuru-seridi">
         1.500 TL VE ÜZERİ ALIŞVERİŞLERDE <strong>ÜCRETSİZ KARGO!</strong>
       </div>
-      <div class="ust-icerik">
+      <div ref="baslikSatiri" class="ust-icerik">
         <a class="magaza-adi" href="/" @click.prevent="kategoriGoster">
           <span>YVES ROCHER</span>
           <span class="marka-france">FRANCE</span>
         </a>
-        <UrunAramaFormu :arama="aktifArama" @ara="urunAra" />
+        <button
+          type="button"
+          class="menu-dugmesi baslik-menu-dugmesi"
+          :aria-expanded="menuAcik"
+          aria-haspopup="dialog"
+          aria-controls="menu-paneli"
+          @click="menuAc"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          <span>Menü</span>
+        </button>
+        <UrunArama />
         <nav class="hizli-baglantilar" aria-label="Hesap ve mağaza bağlantıları">
           <button
             type="button"
@@ -640,20 +657,18 @@ onUnmounted(() => {
               <circle cx="12" cy="8" r="4" />
               <path d="M4 21a8 8 0 0 1 16 0" />
             </svg>
+            <span v-if="kimlikStore.kullanici?.ad" class="hesap-adi">{{ kimlikStore.kullanici.ad.split(' ')[0] }}</span>
             <span class="navbar-tooltip" aria-hidden="true">Hesabım</span>
           </button>
           <button
             type="button"
             class="sepet-sayaci aciklamali-simge"
             :aria-label="`Sepet, ${sepetStore.sepetAdetToplami} ürün`"
-            aria-haspopup="dialog"
             @click="sepetiGoster"
           >
             <span class="simge-ile-rozet">
               <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 1.9-1.4L22 8H6" />
-                <circle cx="10" cy="21" r="1" />
-                <circle cx="18" cy="21" r="1" />
+                <path d="M5.5 8h13a1 1 0 0 1 1 .9l1.3 11a1 1 0 0 1-1 1.1H4.2a1 1 0 0 1-1-1.1l1.3-11a1 1 0 0 1 1-.9ZM8.5 11V6.5a3.5 3.5 0 0 1 7 0V11" />
               </svg>
               <AdetRozeti :adet="sepetStore.sepetAdetToplami" class="sepet-adet" />
             </span>
@@ -661,11 +676,10 @@ onUnmounted(() => {
           </button>
         </nav>
       </div>
-      <nav class="alt-navigasyon" aria-label="Öne çıkan koleksiyonlar">
+      <nav ref="baslikMenusu" class="alt-navigasyon" :inert="baslikKucuk || undefined" aria-label="Öne çıkan koleksiyonlar">
         <div class="alt-navigasyon-icerik">
           <div class="menu-alani">
             <button
-              ref="menuDugmesi"
               type="button"
               class="menu-dugmesi"
               :aria-expanded="menuAcik"
@@ -731,7 +745,7 @@ onUnmounted(() => {
 
     <slot />
 
-    <footer v-if="route.path !== '/sepet'" class="site-footer">
+    <footer v-if="!sepetSayfasi" class="site-footer">
       <div class="site-footer-ana">
         <div class="site-footer-icerik">
           <nav class="site-footer-menuler" aria-label="Alt menü">
@@ -923,12 +937,8 @@ onUnmounted(() => {
       </div>
     </footer>
 
-    <MiniSepet v-if="arayuz.pencere?.tur === 'sepet'"
-      :kalemler="sepetStore.sepet" :ara-toplam="sepetStore.araToplam"
-      :yukleniyor="sepetStore.durum === 'yukleniyor'" :kaydediliyor="sepetStore.kaydediliyor"
-      :yukleme-hatasi="sepetStore.durum === 'hata'" :hata="sepetStore.hata"
-      @kapat="arayuz.pencereyiKapat" @yenile="sepetStore.yenidenYukle"
-      @adet-degistir="sepetStore.sepetAdetDegistir" @kaldir="sepetStore.sepettenKaldir" />
+    <MiniSepet v-if="arayuz.pencere?.tur === 'sepet'" :urun="arayuz.pencere.urun"
+      :sepet-adedi="sepetStore.sepetAdetToplami" @kapat="arayuz.pencereyiKapat" @sepete-ekle="sepetStore.sepeteEkle" />
 
     <GirisPenceresi v-else-if="arayuz.pencere?.tur === 'giris'"
       :devre-disi="kimlikStore.durum !== 'hazir'" :baglanti-yok="kimlikStore.durum === 'baglanti-yok'"
@@ -939,7 +949,9 @@ onUnmounted(() => {
       :ekleniyor="hizliUrunEkleniyor" @kapat="arayuz.pencereyiKapat"
       @sepete-ekle="hizliUrunuSepeteEkle" />
 
+    <SacDanismani v-if="sacDanismaniAcik" />
     <aside
+      v-else
       class="hediye-asistani-sabit"
       :class="{ 'is-open': hediyeAsistaniAcik, 'hediye-asistani-sayfa-ici': route.path === '/yilbasi-ozel-koleksiyonu' }"
       @mouseenter="hediyeAsistaniHoverAc"
