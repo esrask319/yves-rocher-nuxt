@@ -1,5 +1,11 @@
 # Yapay zekâ kullanım günlüğü
 
+## 2026-12-22 · Mağaza bulucu
+
+- Araç: Claude. Kullanıcı orijinal mağaza arama, harita ve mağaza sayfalarının ekran görüntülerini ve bağlantılarını verdi.
+- Örnek mağazalar kaldırıldı; ekranlarda bilgisi okunan altı mağaza `magazalar.ts` içine yazıldı. Arama, liste, harita, mağaza sayfası ve yol tarifi eklendi.
+- Bilinçli fark: harita Woosmap yerine anahtar istemeyen Google Haritalar gömmesiyle gösterilir. Bilinmeyen çalışma saatleri uydurulmadı.
+
 ## 2026-12-22 · Menü bildirimleri ve banner yerleşimi
 
 - Araç: Claude. Kullanıcı Erkek ve Setler sayfalarında ürünlerin banner ile çakıştığını gösterdi, menüdeki Kısayollarım bölümünün orijinal ekranlarını verdi.

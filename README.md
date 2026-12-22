@@ -56,7 +56,7 @@ Nuxt varsayılan olarak `http://localhost:3000` adresinde, Express `http://127.0
 | `/firma-bilgileri`, `/islem-rehberi`, `/yesil-etki` | SSG | Proje bilgileri ve rehber metinleri önceden üretilir. |
 | `/bildirimler`, `/cilt-analizi` | SSG | Örnek duyurular ve rehberin başlangıcı ilk HTML'de gelir. Okunma durumu ve seçenekler tarayıcıda yönetilir. |
 | `/markamiz/dermo-botanik`, `/markamiz/dogayi-koruma`, `/markamiz/topragin-kadinlari`, `/markamiz/kariyer` | SSG | Marka hakkındaki örnek içerikler önceden üretilir. |
-| `/magazalar`, `/magazalar/:slug` | SSR | Örnek mağazalar şehir sorgusuna göre listelenir. Detay rotası mağaza kaydını sunucuda doğrular. |
+| `/magazalar`, `/magazalar/:slug` | SSR | Mağazalar şehir, ilçe veya posta koduyla aranır. Harita Google Haritalar'dan gelir, detay rotası mağaza kaydını sunucuda doğrular. |
 | `/sepet` | CSR | Sepet, misafir için Pinia'dan ve giriş yapmış kullanıcı için Firestore'dan yüklenir. |
 | `/giris`, `/kayit`, `/sifre-sifirla` | CSR | Formlar Firebase istemci SDK'sına bağlanır. |
 | `/hesabim`, `/kisisel-bilgilerim`, `/puanlarim` | CSR | Hesap bilgileri oturum açmış kullanıcıya aittir. |
@@ -215,4 +215,5 @@ Tüm koleksiyon 60 üründen oluşur. İlk sayfada 48 ürün, `?sayfa=2` adresin
 - Kupon, sosyal hesap bağlama ve SMS tercihi yoktur. Puanlar gösterilir, sepette kullanılamaz.
 - Ürün içerik listeleri katalogda bulunmaz, ürünlerin çoğunda tek fotoğraf vardır.
 - Filtrelerdeki ürün sayıları projedeki kataloğa göre hesaplanır, referans siteden farklı olabilir.
+- Mağaza bulucuda Manisa ve İzmir'den altı mağaza vardır. Çalışma saatleri yalnızca Magnesia için girilmiştir.
 - Birim testi yazılmamıştır.
