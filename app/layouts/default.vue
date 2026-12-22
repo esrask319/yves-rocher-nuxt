@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import AdetRozeti from '~/components/atoms/AdetRozeti.vue'
+import BildirimListesi from '~/components/molecules/BildirimListesi.vue'
 import GirisPenceresi from '~/components/organisms/GirisPenceresi.vue'
 import HizliUrunPenceresi from '~/components/organisms/HizliUrunPenceresi.vue'
 import MenuPaneli from '~/components/organisms/MenuPaneli.vue'
@@ -8,8 +9,8 @@ import MiniSepet from '~/components/organisms/MiniSepet.vue'
 import SacDanismani from '~/components/organisms/SacDanismani.vue'
 import UrunArama from '~/components/organisms/UrunArama.vue'
 import { menuPaneliKategorileri } from '~/data/menu-paneli'
-import { magazaDuyurulari } from '~/data/magaza-duyurulari'
 import { sacDanismaniSayfalari } from '~/data/sac-danismani'
+import { useBildirimler } from '~/composables/useBildirimler'
 import { useKimlikFormu } from '~/composables/useKimlikFormu'
 import { useSabitBaslik } from '~/composables/useSabitBaslik'
 import { useArayuzStore } from '~/stores/arayuz'
@@ -197,8 +198,8 @@ const altFooterUlkeleri = [
   { ad: 'İtalya', yol: 'https://www.yves-rocher.it/', harici: true },
 ]
 
-const bildirimlerOkundu = useState('magaza-duyurulari-okundu', () => false)
-const okunmamisBildirimSayisi = computed(() => bildirimlerOkundu.value ? 0 : magazaDuyurulari.length)
+const { okunmamislar: okunmamisBildirimler, oku: bildirimiOku } = useBildirimler()
+const menuBildirimleriAcik = ref(false)
 const bultenEposta = ref('')
 const bultenOnaylandi = ref(false)
 
@@ -357,7 +358,12 @@ function menuKlavyeKisayolu(event: KeyboardEvent) {
   }
 }
 
-function menuKisayoluSec(yol: '/bildirimler' | '/magazalar' | '/siparislerim') {
+function menuBildirimiSec(id: string) {
+  bildirimiOku(id)
+  menuKapat()
+}
+
+function menuKisayoluSec(yol: '/bildirimler' | '/magazalar' | '/siparislerim' | '/hesabim' | '/giris') {
   menuKapat()
   return navigateTo(yol)
 }
@@ -618,8 +624,8 @@ onUnmounted(() => {
                 <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
                 <path d="M10 21h4" />
               </svg>
-              <span v-if="okunmamisBildirimSayisi" class="bildirim-rozeti wbell-304492-badge">
-                {{ okunmamisBildirimSayisi }}
+              <span v-if="okunmamisBildirimler.length" class="bildirim-rozeti wbell-304492-badge">
+                {{ okunmamisBildirimler.length }}
               </span>
             </span>
           </button>
@@ -727,11 +733,13 @@ onUnmounted(() => {
           </span>
           <div>
             <p>Daha iyi bir alışveriş deneyimi için</p>
-            <button type="button" @click="hesabiGoster">{{ kimlikStore.oturumAcik ? 'Hesabım' : 'Giriş Yap / Üye Ol' }}</button>
+            <button type="button" @click="menuKisayoluSec(kimlikStore.oturumAcik ? '/hesabim' : '/giris')">{{ kimlikStore.oturumAcik ? 'Hesabım' : 'Giriş Yap / Üye Ol' }}</button>
           </div>
         </div>
         <ul class="menu-kisayol-listesi">
-          <li><button type="button" @click="menuKisayoluSec('/bildirimler')"><svg class="menu-bildirim-zili" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M10 21h4" /></svg><span>Bildirimlerim</span><span v-if="okunmamisBildirimSayisi" class="bildirim-rozeti menu-bildirim-rozeti">{{ okunmamisBildirimSayisi }}</span><svg class="menu-bildirim-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button></li>
+          <li><button type="button" :aria-expanded="menuBildirimleriAcik" aria-controls="menu-bildirimleri" @click="menuBildirimleriAcik = !menuBildirimleriAcik"><svg class="menu-bildirim-zili" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M10 21h4" /></svg><span>Bildirimlerim</span><span v-if="okunmamisBildirimler.length" class="bildirim-rozeti menu-bildirim-rozeti">{{ okunmamisBildirimler.length }}</span><svg class="menu-bildirim-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
+            <div v-show="menuBildirimleriAcik" id="menu-bildirimleri" class="menu-bildirimleri"><BildirimListesi :bildirimler="okunmamisBildirimler" @sec="menuBildirimiSec" /></div>
+          </li>
           <li><button type="button" @click="favorileriGoster"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.8 4.8 0 0 1 12 6.5a4.8 4.8 0 0 1 8.8 2.3Z" /></svg><span>Favorilerim</span></button></li>
           <li><button type="button" @click="menuKisayoluSec('/siparislerim')"><svg class="menu-kamyon-simgesi" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 6.5h11v10h-11z" /><path d="M13.5 10h4l4 4v2.5h-8z" /><circle cx="7" cy="18.5" r="1.8" /><circle cx="18" cy="18.5" r="1.8" /></svg><span>Sipariş Takibi</span></button></li>
           <li><button type="button" @click="menuKisayoluSec('/magazalar')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-7.3 8-13a8 8 0 1 0-16 0c0 5.7 8 13 8 13Z" /><circle cx="12" cy="9" r="2.5" /></svg><span>Tüm mağazalar</span></button></li>
