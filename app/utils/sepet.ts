@@ -12,16 +12,29 @@ function dogalSayi(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
 }
 
+/** Yalnızca projedeki veya güvenli bağlantılı görselleri kabul eder. */
+function urunGorseli(...adaylar: unknown[]): string | undefined {
+  return adaylar.find((yol): yol is string =>
+    typeof yol === 'string' && yol.length <= 1000 && /^(\/images\/|https:\/\/)/.test(yol))
+}
+
 export function sepetUrununuAl(veri: unknown): SepetKalemi['urun'] | null {
   if (!kayit(veri)) return null
   const { id, ad, fiyat, stok, stokta, kampanya, kampanyaliFiyat, kampanyaAdedi, koleksiyonKampanyasi } = veri
   if ((typeof id !== 'string' && !dogalSayi(id)) || typeof ad !== 'string' || !ad || !gecerliFiyat(fiyat)) return null
   if (!/^[A-Za-z0-9_-]{1,64}$/.test(String(id))) return null
 
+  const gorsel = urunGorseli(veri.gorsel, veri.yedekGorsel)
+  const miktar = [veri.miktar, veri.hacim].find(deger => typeof deger === 'string' && deger.length > 0 && deger.length <= 60)
+  const oncekiFiyat = kayit(veri.fiyatKarsilastirmasi) ? veri.fiyatKarsilastirmasi.oncekiFiyat : undefined
+
   return {
     id: String(id),
     ad,
     fiyat,
+    ...(gorsel ? { gorsel } : {}),
+    ...(typeof miktar === 'string' ? { miktar } : {}),
+    ...(gecerliFiyat(oncekiFiyat) && oncekiFiyat > fiyat ? { fiyatKarsilastirmasi: { oncekiFiyat } } : {}),
     ...(dogalSayi(stok) ? { stok } : {}),
     ...(typeof stokta === 'boolean' ? { stokta } : {}),
     ...(gecerliFiyat(kampanyaliFiyat) && dogalSayi(kampanyaAdedi) && kampanyaAdedi > 0

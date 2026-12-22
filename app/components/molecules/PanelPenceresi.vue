@@ -26,7 +26,7 @@ onBeforeUnmount(() => pencere.value?.close())
     :aria-labelledby="baslikId" @cancel.prevent="kapat" @click.self="kapat">
     <div class="pencere-govdesi">
       <header class="pencere-basligi">
-        <h2 :id="baslikId">{{ baslik }}</h2>
+        <h2 :id="baslikId"><slot name="baslik">{{ baslik }}</slot></h2>
         <Dugme :aria-label="kapatmaEtiketi" :disabled="mesgul" autofocus @click="kapat"><Simge ad="kapat" /></Dugme>
       </header>
       <slot />
