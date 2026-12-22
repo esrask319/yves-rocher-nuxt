@@ -1,54 +1,57 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import HesapMenusu from '~/components/organisms/HesapMenusu.vue'
+import KesifVeAvantajlar from '~/components/organisms/KesifVeAvantajlar.vue'
+import YrClubSeviyesi from '~/components/organisms/YrClubSeviyesi.vue'
+
 const route = useRoute()
-
-const baglantilar = [
-  { yol: '/hesabim', baslik: 'Profilim' },
-  { yol: '/siparislerim', baslik: 'Siparişlerim' },
-  { yol: '/adreslerim', baslik: 'Adreslerim' },
-  { yol: '/favorilerim', baslik: 'Favorilerim' },
-  { yol: '/yorumlarim', baslik: 'Yorumlarım' },
-]
-
-function secili(yol: string) {
-  return route.path === yol || route.path.startsWith(yol + '/')
+const adlar: Record<string, string> = {
+  'kisisel-bilgilerim': 'Kişisel Bilgilerim', siparislerim: 'Siparişlerim', puanlarim: 'Puanlarım',
+  adreslerim: 'Adreslerim', yorumlarim: 'Yorumlarım', favorilerim: 'Favorilerim',
 }
+const sayfa = computed(() => route.path.split('/')[1] ?? '')
+const seviyeGoster = computed(() => ['hesabim', 'siparislerim', 'puanlarim'].includes(sayfa.value))
 </script>
 
 <template>
   <NuxtLayout name="default">
     <div class="hesap-yerlesimi">
-      <nav class="hesap-menu" aria-label="Hesap işlemleri">
-        <ul>
-          <li v-for="baglanti in baglantilar" :key="baglanti.yol">
-            <NuxtLink :to="baglanti.yol" :aria-current="secili(baglanti.yol) ? 'page' : undefined">
-              {{ baglanti.baslik }}
-            </NuxtLink>
-          </li>
-        </ul>
+      <nav class="hesap-yolu" aria-label="Sayfa yolu">
+        <NuxtLink to="/">Anasayfa</NuxtLink>
+        <NuxtLink v-if="sayfa !== 'favorilerim'" to="/hesabim">Hesap Bilgilerim</NuxtLink>
+        <span aria-current="page">{{ adlar[sayfa] ?? 'Hesabım' }}</span>
       </nav>
-      <div class="hesap-icerigi"><slot /></div>
+      <YrClubSeviyesi v-if="seviyeGoster" />
+      <div class="hesap-duzeni">
+        <HesapMenusu />
+        <div class="hesap-icerigi"><slot /></div>
+      </div>
     </div>
+    <KesifVeAvantajlar :baglantilar="[]" :kesif-goster="false" tek-satir />
   </NuxtLayout>
 </template>
 
 <style scoped>
-.hesap-yerlesimi {
-  display: grid;
-  grid-template-columns: minmax(155px, 220px) minmax(0, 1fr);
-  align-items: start;
-  gap: clamp(16px, 4vw, 48px);
-  width: min(1180px, calc(100% - 32px));
-  margin: 28px auto;
-}
-.hesap-menu { padding: 10px; border: 1px solid #d0dcd2; background: #fff; }
-.hesap-menu ul { display: flex; flex-direction: column; gap: 5px; margin: 0; padding: 0; list-style: none; }
-.hesap-menu a { display: block; padding: 9px 12px; color: #244d37; text-decoration: none; overflow-wrap: anywhere; }
-.hesap-menu a:hover { text-decoration: underline; }
-.hesap-menu a[aria-current='page'] { background: #e6efe7; font-weight: 700; }
-.hesap-icerigi { min-width: 0; }
-.hesap-icerigi :deep(main.icerik) { width: 100%; max-width: none; margin: 0; padding: 0; }
-@media (max-width: 760px) {
-  .hesap-yerlesimi { grid-template-columns: minmax(0, 1fr); }
-  .hesap-menu ul { flex-direction: row; flex-wrap: wrap; }
+:global(body:has(.hesap-yerlesimi)) { background-color: #fff; }
+.hesap-yerlesimi { width: min(1140px, calc(100% - 32px)); margin: 0 auto 32px; color: #000; font-family: Montserrat, Arial, sans-serif; font-size: 14px; }
+.hesap-yolu { display: flex; flex-wrap: wrap; gap: 5px; padding: 12px 12px 18px; }
+.hesap-yolu a { color: inherit; text-decoration: none; }
+.hesap-yolu a::after { margin-left: 5px; content: '>'; }
+.hesap-yolu a:hover { text-decoration: underline; }
+.hesap-duzeni { display: grid; grid-template-columns: 353px minmax(0, 1fr); align-items: start; gap: 53px; padding-inline: 5px; }
+.hesap-icerigi { min-width: 0; padding-top: 6px; line-height: 1.5; }
+/* Hesap sayfalarının ortak öğeleri */
+.hesap-icerigi :deep(h1) { display: flex; align-items: center; gap: 16px; margin: 10px 0 28px; font-size: 18px; }
+.hesap-icerigi :deep(h1 a) { width: 10px; height: 10px; margin-left: 4px; border-bottom: 2px solid #000; border-left: 2px solid #000; transform: rotate(45deg); }
+.hesap-icerigi :deep(h2) { margin: 0 0 8px; font-size: 16px; }
+.hesap-icerigi :deep(p) { overflow-wrap: anywhere; }
+.hesap-icerigi :deep(.hesap-kartlari) { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.hesap-icerigi :deep(.hesap-karti) { padding: 18px 20px; border: 1px solid #ddd; border-radius: 9px; }
+.hesap-icerigi :deep(.hesap-karti p) { margin: 0 0 6px; }
+.hesap-icerigi :deep(.hesap-dugmesi) { display: inline-block; min-height: 44px; box-sizing: border-box; padding: 11px 26px; border: 0; border-radius: 4px; background: #014e2e; color: #fff; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+.hesap-icerigi :deep(.hesap-dugmesi:disabled) { opacity: .5; cursor: default; }
+.hesap-icerigi :deep(.hesap-islemi) { margin-right: 18px; padding: 4px 0; border: 0; background: none; color: #000; font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
+@media (max-width: 900px) {
+  .hesap-duzeni { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-inline: 0; }
 }
 </style>

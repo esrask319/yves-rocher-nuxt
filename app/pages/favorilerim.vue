@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FavoriDugmesi from '~/components/atoms/FavoriDugmesi.vue'
 import { useFavorilerStore } from '~/stores/favoriler'
 import { useKimlikStore } from '~/stores/kimlik'
 
@@ -15,35 +16,33 @@ function gorselYolu(gorsel: string) {
 </script>
 
 <template>
-  <main class="icerik favoriler-sayfasi">
-    <h1>Favorilerim</h1>
+  <main>
+    <h1><NuxtLink to="/hesabim" aria-label="Hesabıma dön" />Favorilerim</h1>
     <p v-if="!kimlik.oturumAcik">
-      Favorilerini hesabında saklamak için <NuxtLink to="/giris?devam=favorilerim">giriş yap</NuxtLink>.
+      Favorilerinizi hesabınızda saklamak için <NuxtLink to="/giris?devam=favorilerim">giriş yapın</NuxtLink>.
     </p>
     <p v-if="favoriler.durum === 'yukleniyor'" role="status">Favoriler yükleniyor…</p>
     <p v-if="favoriler.hata" role="alert">{{ favoriler.hata }}</p>
-    <button v-if="favoriler.durum === 'hata'" type="button" @click="favoriler.yenidenYukle()">Tekrar dene</button>
-    <ul v-if="favoriler.favoriler.length" class="favori-listesi">
-      <li v-for="urun in favoriler.favoriler" :key="urun.id">
-        <NuxtLink :to="urun.yol" class="favori-urun">
+    <button v-if="favoriler.durum === 'hata'" type="button" class="hesap-dugmesi" @click="favoriler.yenidenYukle()">Tekrar dene</button>
+    <ul v-if="favoriler.favoriler.length" class="hesap-kartlari favori-listesi">
+      <li v-for="urun in favoriler.favoriler" :key="urun.id" class="hesap-karti">
+        <NuxtLink :to="urun.yol">
           <img v-if="urun.gorsel" :src="gorselYolu(urun.gorsel)" alt="" loading="lazy">
           <span>{{ urun.ad }}</span>
         </NuxtLink>
-        <button type="button" :aria-label="urun.ad + ' favorilerden çıkar'" @click="favoriler.kaldir(urun.id)">Çıkar</button>
+        <FavoriDugmesi secili :urun-adi="urun.ad" @degistir="favoriler.kaldir(urun.id)" />
       </li>
     </ul>
-    <p v-else-if="favoriler.durum === 'yerel' || favoriler.durum === 'hazir'">
-      Favori listen boş. <NuxtLink to="/urunler">Ürünleri keşfet</NuxtLink>.
-    </p>
+    <p v-else-if="favoriler.durum === 'yerel' || favoriler.durum === 'hazir'" class="favori-yok">Favorilerinizde ürün bulunmamaktadır.</p>
   </main>
 </template>
 
 <style scoped>
-.favoriler-sayfasi { max-width: 840px; }
-.favori-listesi { display: grid; gap: 10px; padding: 0; list-style: none; }
-.favori-listesi li, .favori-urun { display: flex; align-items: center; gap: 12px; }
-.favori-listesi li { justify-content: space-between; padding: 12px; border: 1px solid #d1ddd3; }
-.favori-urun img { width: 54px; height: 54px; object-fit: contain; }
-.favori-urun span { overflow-wrap: anywhere; }
-button { padding: 7px; font: inherit; cursor: pointer; }
+.favori-listesi { grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); }
+li { position: relative; text-align: center; }
+li a { display: grid; justify-items: center; gap: 12px; color: #000; font-weight: 600; line-height: 1.3; text-decoration: none; }
+li a:hover span { text-decoration: underline; }
+li img { width: 150px; height: 150px; object-fit: contain; }
+li button { position: absolute; top: 8px; right: 8px; }
+.favori-yok { color: #808080; }
 </style>

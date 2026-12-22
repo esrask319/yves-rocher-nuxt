@@ -1,9 +1,11 @@
 import { computed, ref, watch } from 'vue'
 import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore'
+import { updateProfile } from 'firebase/auth'
 import { useKimlikStore } from '~/stores/kimlik'
+import { oturumKullanicisi } from '~/utils/oturum'
 
 export function useHesapProfili() {
-  const { $firestore: firestore } = useNuxtApp()
+  const { $firebaseAuth: auth, $firestore: firestore } = useNuxtApp()
   const kimlikStore = useKimlikStore()
   const uid = computed(() => kimlikStore.kullanici?.uid)
   const gorunenAd = ref('')
@@ -49,6 +51,10 @@ export function useHesapProfili() {
     kaydediliyor.value = true
     try {
       await setDoc(doc(firestore, 'users', oturumId), { displayName: ad, updatedAt: serverTimestamp() })
+      if (auth?.currentUser?.uid === oturumId) {
+        await updateProfile(auth.currentUser, { displayName: ad })
+        kimlikStore.oturumuAyarla(oturumKullanicisi(auth.currentUser))
+      }
       if (uid.value === oturumId) {
         gorunenAd.value = ad
         bilgi.value = 'Profil kaydedildi.'
