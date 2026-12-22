@@ -5,12 +5,13 @@ import type { KatalogKarti } from '~/types/katalog'
 import type { UrunKartiVerisi } from '~/types/urun'
 import { urunDetayYolu } from '~/utils/katalog-yollari'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
+  baslik?: string
   kartlar: KatalogKarti[]
   favoriIdleri: ReadonlySet<string>
   miktarGoster?: boolean
   yesilTema?: boolean
-}>()
+}>(), { baslik: 'Kategorinin Öne Çıkanları' })
 const emit = defineEmits<{
   'sepete-ekle': [urun: UrunKartiVerisi]
   'favori-degistir': [urun: UrunKartiVerisi]
@@ -87,9 +88,9 @@ watch(liste, (alan, _, temizle) => {
 
 <template>
   <section class="koleksiyon-one-cikanlar" :class="{ 'koleksiyon-one-cikanlar--yesil': yesilTema }" :style="{ '--ok-dikey-konumu': okDikeyKonumu + 'px' }" :aria-labelledby="baslikId">
-    <h2 :id="baslikId">Kategorinin Öne Çıkanları</h2>
+    <h2 :id="baslikId">{{ baslik }}</h2>
     <div :id="listeId" ref="liste" class="koleksiyon-one-cikanlar-listesi" role="group"
-      aria-label="Öne çıkan ürünler" tabindex="0"
+      :aria-label="baslik" tabindex="0"
       @keydown.left.self.prevent="kaydir(-1)" @keydown.right.self.prevent="kaydir(1)"
       @scroll.passive="konumuGuncelle" @scrollend="elleKaydir" @wheel.passive="elleKaydir" @pointerdown="elleKaydir">
       <UrunKarti v-for="urun in gosterilenKartlar" :key="urun.id"
@@ -97,7 +98,7 @@ watch(liste, (alan, _, temizle) => {
         :urun="urun" :gorsel-adresi="urun.oneCikanGorseli" :detay-adresi="urunDetayYolu(urun.id)"
         :favoride="favoriIdleri.has(urun.id)" baslik-etiketi="h3"
         :favori-goster="false" :hizli-inceleme="false" :yeni-etiketi-goster="false"
-        koleksiyon-ozel :kompakt-miktar-goster="miktarGoster"
+        koleksiyon-ozel :kompakt-miktar-goster="miktarGoster" :puan-goster="yesilTema"
         @sepete-ekle="emit('sepete-ekle', $event)"
       />
     </div>
@@ -264,11 +265,6 @@ watch(liste, (alan, _, temizle) => {
 .koleksiyon-one-cikanlar-oklari button:is(:active, :focus-visible) { outline: 1px solid #014e2e; outline-offset: 2px; }
 .koleksiyon-one-cikanlar-oklari button:disabled { display: none; }
 
-.koleksiyon-one-cikanlar--yesil { padding: clamp(14px, 1.3vw, 20px); background: #dfede0; }
-.koleksiyon-one-cikanlar--yesil h2 { color: #014e2e; font: 700 24px/1.2 Montserrat, sans-serif; }
-.koleksiyon-one-cikanlar--yesil .koleksiyon-one-cikanlar-oklari button { border-color: #014e2e; background: #fff; color: #014e2e; }
-.koleksiyon-one-cikanlar--yesil .koleksiyon-one-cikanlar-oklari button:hover:not(:disabled) { background: #e8f1e7; }
-
 @media (max-width: 1160px) { .koleksiyon-one-cikanlar { --kart-sayisi: 4; } }
 @media (max-width: 800px) { .koleksiyon-one-cikanlar { --kart-sayisi: 3; } }
 @media (max-width: 1000px) { .koleksiyon-one-cikanlar { width: calc(100% - 40px); } }
@@ -277,5 +273,31 @@ watch(liste, (alan, _, temizle) => {
   .koleksiyon-one-cikanlar h2 { white-space: normal; }
   .koleksiyon-one-cikanlar-listesi :deep(.urun-alt) { grid-template-rows: 20px 16px minmax(80px, auto); column-gap: 0; padding-block-start: 28px; }
   .koleksiyon-one-cikanlar-listesi :deep(.urun-fiyati) { font-size: clamp(14px, 3.9vw, 16px); }
+}
+
+.koleksiyon-one-cikanlar--yesil { --kart-sayisi: 6; width: 100%; max-width: none; padding: 15px 15px 47px; }
+.koleksiyon-one-cikanlar--yesil h2 { margin-bottom: 14px; font-size: 24px; }
+.koleksiyon-one-cikanlar--yesil :deep(.urun-gorseli) { aspect-ratio: 312 / 362; }
+.koleksiyon-one-cikanlar--yesil :deep(.urun-gorseli img) { object-fit: cover; }
+.koleksiyon-one-cikanlar--yesil :deep(.urun-metni) { padding-block-start: 21px; }
+.koleksiyon-one-cikanlar--yesil :deep(.urun-basligi) { min-height: 58.5px; margin: 0; line-height: 19.5px; }
+.koleksiyon-one-cikanlar--yesil :deep(.urun-kart-aciklamasi) { display: none; }
+.koleksiyon-one-cikanlar--yesil :deep(.urun-alt) { grid-template-rows: 16px 18px auto; column-gap: 12px; padding-block-start: 31px; font-family: Montserrat, Arial, sans-serif; }
+.koleksiyon-one-cikanlar--yesil :deep(.urun-miktari) { margin: 0; color: #000; font-size: 12px; line-height: 15px; }
+.koleksiyon-one-cikanlar--yesil :deep(.urun-puani > .urun-puan-yildizlari) { position: relative; width: auto; height: 16px; margin: 0; overflow: visible; clip: auto; font-size: 17px; line-height: 16px; --yildiz-bos: #d3e1d4; }
+.koleksiyon-one-cikanlar--yesil :deep(.urun-fiyat-bilgisi) { gap: 4px; }
+.koleksiyon-one-cikanlar--yesil :deep(.urun-indirim-satiri) { gap: 8px; }
+.koleksiyon-one-cikanlar--yesil :deep(.urun-indirim-orani) { padding: 0 8px; border-radius: 4px; line-height: 20px; }
+.koleksiyon-one-cikanlar--yesil :deep(.urun-indirim-satiri del) { font-size: 12px; white-space: nowrap; }
+.koleksiyon-one-cikanlar--yesil :deep(.urun-fiyat-notu) { width: 100%; margin-block-start: 5px; line-height: 14px; text-transform: uppercase; }
+.koleksiyon-one-cikanlar--yesil .koleksiyon-one-cikanlar-oklari { inset-inline: 31px; top: 44.5%; }
+
+@media (max-width: 1279px) { .koleksiyon-one-cikanlar--yesil { --kart-sayisi: 3; } }
+@media (max-width: 760px) {
+  .koleksiyon-one-cikanlar--yesil { --kart-sayisi: 2; }
+  .koleksiyon-one-cikanlar--yesil :deep(.urun-alt) { --urun-sepet-boyutu: 48px; column-gap: 6px; }
+  .koleksiyon-one-cikanlar--yesil :deep(.urun-sepet-dugmesi) { width: 48px; min-height: 48px; }
+  .koleksiyon-one-cikanlar--yesil :deep(.urun-indirim-satiri) { flex-wrap: wrap; gap: 0 6px; }
+  .koleksiyon-one-cikanlar--yesil :deep(.urun-fiyat-notu) { font-size: 10px; line-height: 12px; }
 }
 </style>
