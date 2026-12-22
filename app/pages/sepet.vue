@@ -1,54 +1,95 @@
 <script setup lang="ts">
+import { computed, shallowRef } from 'vue'
+import BilgiKutusu from '~/components/atoms/BilgiKutusu.vue'
+import AcilirBolum from '~/components/molecules/AcilirBolum.vue'
+import OnayPenceresi from '~/components/molecules/OnayPenceresi.vue'
 import SepetUrunSatiri from '~/components/molecules/SepetUrunSatiri.vue'
-import { useSepetStore } from '~/stores/sepet'
-import { sepetBirimFiyati, sepetSatirTutari, sepetStokSiniri } from '~/utils/sepet'
+import SiparisOzeti from '~/components/molecules/SiparisOzeti.vue'
+import SepetDuzeni from '~/components/organisms/SepetDuzeni.vue'
+import SepetOnerileri from '~/components/organisms/SepetOnerileri.vue'
+import { useSepetOzeti } from '~/composables/useSepetOzeti'
+import { useFavorilerStore } from '~/stores/favoriler'
+import { useKimlikStore } from '~/stores/kimlik'
+import type { SepetKalemi } from '~/types/urun'
+import { sepetStokSiniri } from '~/utils/sepet'
+import { kurusuGoster } from '~/utils/siparis'
 
-useHead({ title: 'Sepetim' })
+useHead({ title: 'Sepetim 1/2' })
 
-const sepetStore = useSepetStore()
+const favoriler = useFavorilerStore()
+const kimlikStore = useKimlikStore()
+const { sepetStore, kalemler, araToplamKurus, standartKargoKurus, toplamKurus } = useSepetOzeti()
+const satirlar = computed(() => sepetStore.sepet.map((sepetKalemi, sira) => ({ ...sepetKalemi, kalem: kalemler.value[sira]! })))
+const odemeyeHazir = computed(() => ['yerel', 'hazir'].includes(sepetStore.durum) && !sepetStore.kaydediliyor)
+
+const kaldirilacak = shallowRef<SepetKalemi['urun'] | null>(null)
+
+function adetDegistir({ urun, adet }: SepetKalemi, degisim: number) {
+  if (adet + degisim > 0) return sepetStore.sepetAdetDegistir(urun.id, degisim)
+  kaldirilacak.value = urun
+}
+
+function urunuKaldir() {
+  if (kaldirilacak.value) void sepetStore.sepettenKaldir(kaldirilacak.value.id)
+  kaldirilacak.value = null
+}
+
 const oncekiYol = useRouter().options.history.state.back
 const alisverisYolu = typeof oncekiYol === 'string' && oncekiYol.startsWith('/') &&
-  !oncekiYol.startsWith('//') && oncekiYol !== '/sepet' ? oncekiYol : '/'
-const fiyatBicimi = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' })
+  !oncekiYol.startsWith('//') && !oncekiYol.startsWith('/sepet') ? oncekiYol : '/'
 </script>
 
 <template>
-  <main class="icerik">
-    <h1>Sepetim</h1>
+  <SepetDuzeni baslik="Sepetim 1/2">
+    <div class="sepet-duzeni">
+      <div>
+        <BilgiKutusu><strong>Ürünlerinizi bu adımda düzenleyebilirsiniz.</strong> Kupon ve puanlarınız bir sonraki adımda.</BilgiKutusu>
 
-    <p v-if="sepetStore.durum === 'yukleniyor'" role="status">Hesap sepeti yükleniyor…</p>
-    <p v-if="sepetStore.hata" role="alert">{{ sepetStore.hata }}</p>
-    <button v-if="sepetStore.durum === 'hata'" type="button" @click="sepetStore.yenidenYukle()">Sepeti yeniden yükle</button>
+        <AcilirBolum class="sepet-bolumu" baslik="Size Özel Ayrıcalıklar">
+          <BilgiKutusu v-if="kimlikStore.oturumAcik">Hesabınıza tanımlı bir ayrıcalık bulunmuyor.</BilgiKutusu>
+          <template v-else>
+            <BilgiKutusu>Size özel <strong>indirim ve hediyeler</strong> için <strong>giriş yapın.</strong></BilgiKutusu>
+            <NuxtLink class="sepet-dugmesi giris-dugmesi" :to="{ path: '/giris', query: { devam: 'sepet' } }">Ayrıcalıklarınız için giriş yapın</NuxtLink>
+          </template>
+        </AcilirBolum>
 
-    <template v-if="sepetStore.sepet.length">
-      <div class="sepet-listesi">
-        <SepetUrunSatiri
-          v-for="kalem in sepetStore.sepet"
-          :key="kalem.urun.id"
-          :ad="kalem.urun.ad"
-          :adet="kalem.adet"
-          :birim-fiyat="sepetBirimFiyati(kalem)"
-          :satir-tutari="sepetSatirTutari(kalem) / 100"
-          :artirabilir="kalem.adet < sepetStokSiniri(kalem.urun)"
-          @adet-degistir="sepetStore.sepetAdetDegistir(kalem.urun.id, $event)"
-          @kaldir="sepetStore.sepettenKaldir(kalem.urun.id)"
-        />
+        <p v-if="sepetStore.durum === 'yukleniyor'" role="status">Hesap sepeti yükleniyor…</p>
+        <p v-if="sepetStore.hata" role="alert">{{ sepetStore.hata }}</p>
+        <button v-if="sepetStore.durum === 'hata'" type="button" @click="sepetStore.yenidenYukle()">Sepeti yeniden yükle</button>
+
+        <template v-if="satirlar.length">
+          <AcilirBolum class="sepet-bolumu sepet-urunleri" baslik="Sepetim">
+            <BilgiKutusu>Kuponlarınızı bir sonraki adımda girebileceksiniz</BilgiKutusu>
+            <SepetUrunSatiri v-for="{ urun, adet, kalem } in satirlar" :key="urun.id"
+              :kalem="kalem" :miktar="urun.miktar" :artirabilir="adet < sepetStokSiniri(urun)"
+              :favoride="favoriler.favoriIdleri.has(String(urun.id))"
+              @adet-degistir="adetDegistir({ urun, adet }, $event)" @favori-degistir="favoriler.favoriyiDegistir(urun)" />
+          </AcilirBolum>
+          <SepetOnerileri :urun-idleri="satirlar.map(({ urun }) => String(urun.id))" @sepete-ekle="sepetStore.sepeteEkle" />
+        </template>
+        <div v-else-if="sepetStore.durum === 'yerel' || sepetStore.durum === 'hazir'" class="bos-sepet">
+          <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M4 36h28v6a12 12 0 0 1-3 13H7a12 12 0 0 1-3-13ZM5 29h26v7H5ZM37 7h24l-4 40H41ZM40 47h18v9H40Z" /></svg>
+          <p><strong>Sepetinizde</strong> ürün bulunmamaktadır</p>
+          <NuxtLink class="sepet-dugmesi giris-dugmesi" :to="alisverisYolu">ALIŞVERİŞE BAŞLA</NuxtLink>
+        </div>
       </div>
-      <p class="sepet-ara-toplam" aria-live="polite">Ara toplam {{ fiyatBicimi.format(sepetStore.araToplam) }}</p>
-      <NuxtLink v-if="sepetStore.durum !== 'yukleniyor' && sepetStore.durum !== 'hata' && !sepetStore.kaydediliyor"
-        class="sepete-ekle alisveris-baglantisi" to="/odeme">Ödemeye geç</NuxtLink>
-      <p v-else-if="sepetStore.kaydediliyor" role="status">Sepet kaydediliyor…</p>
-    </template>
-    <p v-else-if="sepetStore.durum === 'yerel' || sepetStore.durum === 'hazir'">Sepetiniz boş.</p>
 
-    <NuxtLink class="sepete-ekle alisveris-baglantisi" :to="alisverisYolu">Alışverişe Devam Et</NuxtLink>
-  </main>
+      <SiparisOzeti :kalemler="kalemler" :ara-toplam-kurus="araToplamKurus" :kargo-kurus="standartKargoKurus" kargo-ilerlemesi>
+        <NuxtLink v-if="satirlar.length && odemeyeHazir" class="sepet-dugmesi" to="/sepet-onay">
+          <span>2. Adıma Geçin</span><span>{{ kurusuGoster(toplamKurus) }}</span>
+        </NuxtLink>
+        <p v-else-if="sepetStore.kaydediliyor" role="status">Sepet kaydediliyor…</p>
+      </SiparisOzeti>
+    </div>
+    <OnayPenceresi v-if="kaldirilacak" baslik="Ürünü Kaldır" metin="Ürünü sepetinizden kaldırmak istediğinize emin misiniz?"
+      @onayla="urunuKaldir" @kapat="kaldirilacak = null" />
+  </SepetDuzeni>
 </template>
 
 <style scoped>
-.alisveris-baglantisi {
-  display: inline-block;
-  margin: 16px 8px 0 0;
-  text-decoration: none;
-}
+.sepet-urunleri { --bolum-baslik-agirligi: 500; }
+.giris-dugmesi { width: min(100%, 343px) !important; margin-inline: auto; border-radius: 8px !important; }
+.bos-sepet { display: grid; justify-items: center; margin-top: 72px; }
+.bos-sepet svg { width: 60px; fill: none; stroke: #000; stroke-width: 1.5; stroke-linejoin: round; }
+.bos-sepet p { margin: 18px 0 0; font-size: 22px; text-align: center; }
 </style>
