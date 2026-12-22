@@ -1,5 +1,253 @@
 # Yapay zekâ kullanım günlüğü
 
+## 2026-12-22 · Cilt Bakımı ve Saç filtre seçenekleri
+
+- Araç: Claude. Kullanıcı Cilt Bakımı, Saç, Makyaj ve Parfüm filtrelerinin orijinal ekran görüntülerini verdi.
+- Seçenek adları ekran görüntülerindeki yazıma getirildi, farklı adlar `filtre-adlari.ts` içinde toplandı. Saç seçenekleri orijinaldeki gibi ürün sayısına göre sıralanıyor.
+- Aynı ürünleri içeren Karma ve Yağlı cilt tek seçenek oldu. Sayfada ürünü olmayan etiketler gizlendi.
+- Hata: oturum açıkken sunucuda üretilen sayfalarda hydration uyuşmazlığı görüldü. Oturum bilgisi sayfa etkinleşmeden geliyordu; dinleme etkinleşme sonrasına alındı.
+- Bilinçli fark: hangi ürünün hangi seçeneğe girdiği katalogdaki kategorilere göre belirleniyor. Karşılığı olmayan seçenekler (Detoks, Dolgunlaştırma gibi) eklenmedi, bu yüzden bazı sayılar referanstan farklı.
+
+## 2026-12-22 · Hesap sayfaları ve Sıkça Sorulan Sorular
+
+- Araç: Claude. Kullanıcı orijinal sitenin Hesabım, sipariş takibi, puan, favori ve yardım sayfalarının ekran görüntülerini verdi.
+- Hesap sayfaları ortak `hesap` düzeninde birleştirildi. `HesapMenusu.vue` ve `YrClubSeviyesi.vue` eklendi, `/kisisel-bilgilerim` ve `/puanlarim` sayfaları açıldı.
+- YR Club seviyesi ve puan, `useSiparisGecmisi` içinde kullanıcının deneme siparişlerinden hesaplanıyor. Puan sepette kullanılamıyor.
+- Yardım sayfası konu kartlarıyla yeniden düzenlendi. Yanıtlar bu projedeki işleyişe göre yazıldı.
+- Sepet özetine ücretsiz kargoya kalan tutar eklendi.
+- Bilinçli farklar: sosyal hesap bağlama, SMS tercihi ve hediye kampanyası kartı yok. Kişisel Bilgilerim, Adreslerim ve Yorumlarım ekranlarının orijinali görülmedi, aynı düzene göre tasarlandı.
+- Doğrulama: üyelik, ad değiştirme, şifre bağlantısı, adres, yorum, favori, sipariş, seviye değişimi, çıkış ve telefon genişliği tarayıcıda denendi. Oturum için Auth Emulator, veritabanı için bellekte çalışan bir taklit kullanıldı. `typecheck`, `api:check` ve `build` başarılı.
+
+## 2026-12-22 · Liste filtreleri
+
+- Araç: Claude. Kullanıcı orijinal Makyaj sayfasındaki filtre kutularının ve soldan açılan filtre panelinin ekran görüntülerini verdi.
+- Filtre grupları düğmenin altında açılıyor, "Filtrele ve Sırala" soldan açılan paneli gösteriyor. `KatalogListeFiltresi.vue` yeniden yazıldı, `FiltreSecenekleri.vue` ve `FiyatAraligi.vue` eklendi.
+- Birden çok seçim yapılabiliyor. Aynı gruptaki seçimlerden biri, farklı grupların ise hepsi aranıyor. Seçimler adres satırında tutuluyor.
+- Express liste yanıtına seçenek sayıları ve fiyat aralığı eklendi. Sayfada ürünü olmayan seçenekler gizleniyor.
+- Makyaj ve Cilt Bakımı ana sayfalarına öne çıkanlar şeridi eklendi. Şerit filtreden etkilenmiyor.
+- Bilinçli farklar: sayılar katalogdaki ürünlere göre hesaplanıyor, referans site renk çeşitlerini de sayıyor. "En Yüksek Puan" 4,5 ve üzeri olarak alındı.
+- Doğrulama: çoklu seçim, fiyat, sıralama, temizleme, etiketler ve telefon genişliği tarayıcıda denendi. Filtre paneli bütün kategori sayfalarında açıldı. `typecheck`, `api:check` ve `build` başarılı.
+
+## 2026-12-22 · Ürün detay sayfası ve renk seçenekleri
+
+- Araç: Claude. Referans sitedeki bir ruj sayfası tarayıcıda incelendi ve `/urun/[id]` sayfası aynı düzene getirildi.
+- 26 makyaj ürününün renk adları ve kodları ürün sayfalarından alınıp `renk-secenekleri.json` dosyasına eklendi. Her renk kendi adresinde açılıyor ve sepete ayrı ürün olarak ekleniyor.
+- Express detay yanıtına `renkler` eklendi. Benzer ürünler ortak alt kategori sayısına göre sıralanıyor.
+- `KoleksiyonOneCikanlar.vue`, `KesifVeAvantajlar.vue` ve `AcilirBolum.vue` yeni bileşen yazmadan yeniden kullanıldı.
+- Referanstan bilinçli farklar: ürün içerik listesi, kullanıcı araştırması ve botanik bilgi bölümleri katalogda olmadığı için gösterilmiyor. Renk daireleri düz renk.
+- Doğrulama: renk ve boyut değiştirme, sepete ekleme, alt satır, yorum bölümü, bulunamayan ürün ve telefon genişliği tarayıcıda denendi. `typecheck`, `api:check` ve `build` başarılı.
+
+## 2026-12-22 · Arama paneli ve arama sonuçları
+
+- Araç: Claude. Kullanıcı orijinal arama panelinin ekran görüntülerini verdi ve ürün adıyla aramanın doğru çalışmadığını bildirdi.
+- Sorun: arama, sözcüğü metnin ortasında da buluyor ve sonuçları katalog sırasıyla veriyordu. "Isı" araması 111 ürün, "şampuan" araması önce bir parfüm seti getiriyordu.
+- Düzeltme: eşleşme sözcük başından yapılıyor, ürün adındaki eşleşme öne alınıyor, eşitlikte çok yorumlanan ürün önce geliyor. Bütün sözcükler bulunamazsa en yakın ürünler gösteriliyor.
+- `UrunArama.vue` ve `AramaPaneli.vue` eklendi. Panel tıklanınca popüler aramaları, yazınca ilgili kategorileri ve ürünleri gösteriyor. Arama sayfası kategori sayfalarının liste bileşenini kullanıyor.
+- Doğrulama: panel, Enter, temizleme, Esc, sonuç bulunamaması, sepete ekleme, fiyat sıralaması ve telefon genişliği tarayıcıda denendi.
+
+## 2026-12-22 · Teslimat, ödeme ve onay adımları
+
+- Araç: Claude. Kullanıcı orijinal sitenin teslimat, fatura, ödeme ve ürün kaldırma ekranlarının görüntülerini verdi.
+- Ödeme sayfası TESLİMAT, ÖDEME ve ONAYLA adımlarıyla yeniden düzenlendi. Adres formu ad, soyad, mahalle, sokak ve posta kodu alanlarına ayrıldı. Veritabanındaki adres yapısı değişmedi: ad ile soyad `alici`, diğer üç alan `acikAdres` içinde birleştiriliyor.
+- Kart formu sözleşme onaylanınca açılıyor. Son ürün sepetten eksiyle çıkarılırken "Ürünü Kaldır" penceresi soruyor.
+- `SiparisUrunleri.vue`, `OdemeAdimlari.vue`, `OnayPenceresi.vue` ve `SepetAltBilgisi.vue` eklendi. Ürün listesi teslimat, ödeme, onay ve sipariş detayında ortak kullanılıyor.
+- Tek kargo seçeneği HepsiJet oldu, ücret 69,90 TL. `firestore.rules` aynı tutara göre güncellendi.
+- Referanstan bilinçli farklar: fatura adresi teslimat adresiyle aynı, 3D Secure, kart saklama ve Iyzico kapalı. Onay ekranının orijinali görülmedi, tasarımı projeye ait.
+- Doğrulama: ürün kaldırma, adres doğrulama, ekleme ve düzenleme, hatalı kart, kayıt hatası, sipariş ve sipariş detayı tarayıcıda denendi. Oturum için Auth Emulator, veritabanı için bellekte çalışan bir taklit kullanıldı, güncellenen Firestore kuralları henüz gerçek emülatörde denenmedi. `typecheck`, `api:check` ve `build` başarılı.
+
+## 2026-12-22 · Sepetin iki adımı ve hesap ekranları
+
+- Araç: Claude. Kullanıcı orijinal sitenin sepet, giriş ve üyelik ekranlarının görüntülerini verdi.
+- Sepet sayfası görüntülere göre yeniden düzenlendi, ikinci adım için `/sepet-onay` sayfası eklendi. İki sayfa `SepetDuzeni.vue`, `AcilirBolum.vue`, `BilgiKutusu.vue` ve `useSepetOzeti` parçalarını ortak kullanıyor.
+- Sipariş özetinde kampanya öncesi toplam, indirim ve kargo ayrı satırlarda gösteriliyor.
+- Giriş, kayıt ve şifre sıfırlama ekranlarının görünümü yenilendi. Kayıt formuna ad, soyad ve koşul onayı eklendi, ad üst menüde görünüyor.
+- Referanstan bilinçli farklar: giriş telefon ve SMS yerine e-posta ve şifreyle yapılıyor. Misafir siparişi, tanımlı kupon ve puan bulunmuyor.
+- Doğrulama: sepet, kayıt, ikinci adım, ödeme ve sipariş akışı tarayıcıda denendi. Oturum için Auth Emulator, veritabanı için bellekte çalışan bir taklit kullanıldı. `typecheck`, `api:check` ve `build` başarılı.
+
+## 2026-12-22 · Ürün Sepete Eklendi paneli
+
+- Araç: Claude. Kullanıcı orijinal sitenin ve projenin ekran görüntülerini karşılaştırarak panelin farklı olduğunu bildirdi.
+- `MiniSepet.vue` ekran görüntüsüne göre yeniden düzenlendi: eklenen ürün, benzer ürün önerileri ve Sepete Git düğmesi. Panel artık her sayfada ürün eklenince kendiliğinden açılıyor.
+- Üst menüdeki sepet simgesi referans sitedeki gibi doğrudan sepet sayfasına gidiyor. Adet değiştirme ve kaldırma işlemleri orada yapılıyor.
+- Doğrulama: panel kategori, ürün, ana sayfa, hediye, yeni ürünler ve koleksiyon sayfalarında, masaüstü ve telefon genişliğinde denendi. Sepet ve ödeme akışı yeniden çalıştırıldı. `typecheck` ve `build` başarılı.
+
+## 2026-12-22 · Sepet, ödeme ve sipariş ekranları
+
+- Araç: Claude. İstek: ödeme ve sipariş kısmının tamamlanması. Önce mevcut akış incelendi, sipariş kaydı ve Firestore kuralları olduğu gibi korunup ekranlar yenilendi.
+- Sepete ürün görselleri ve sipariş özeti eklendi. Ödeme sayfasında adres, sayfadan ayrılmadan mevcut `AdresPenceresi` ile eklenip düzenleniyor.
+- `KartFormu.vue` ve `utils/kart.ts` eklendi. Yalnızca deneme kartı kabul ediliyor, kart bilgisi bileşenin dışına çıkmıyor.
+- `SiparisOzeti.vue` sepet, ödeme, sipariş onayı ve sipariş detayında ortak kullanılıyor.
+- Test sırasında bulunan düzeltme: ödeme başlığı telefonda yana taşıyordu, giderildi.
+- Doğrulama: üye olma, adres ekleme, kargo seçimi, hatalı kart, kayıt hatası, sipariş, sipariş detayı ve boş sepet yönlendirmesi tarayıcıda denendi. Oturum için Auth Emulator, veritabanı için bellekte çalışan bir taklit kullanıldı. `typecheck`, `api:check` ve `build` başarılı.
+- Devam eden: akış, Firestore Emulator veya gerçek Firebase projesiyle henüz denenmedi.
+
+## 2026-12-22 · Size Özel Hediye Önerileri metni
+
+- Araç: Claude. Kullanıcının verdiği sayfa içeriğinden tanıtım yazısı alınıp verildiği gibi yerleştirildi.
+- Sayfanın ürün sırası ve üstteki sayfa yolu da verilen içeriğe göre düzeltildi.
+- Doğrulama: metin referans siteyle karşılaştırıldı, sayfa tarayıcıda açıldı. `typecheck` ve `build` başarılı.
+- Devam eden: La Collection / Pleines Nature ve Erkek EDP sayfalarında proje için yazılmış metinler duruyor.
+
+## 2026-12-22 · Parfüm, ana sayfalar ve kalan tanıtım metinleri
+
+- Araç: Claude. Kullanıcı Parfüm alt sayfalarının, Saç, Makyaj, Parfüm ve Vücut & Banyo ana sayfalarının, Ruj ve Güneş Koruyucu Krem sayfalarının içeriğini dosya ve mesaj olarak verdi.
+- 22 sayfanın tanıtım yazısı sayfa içeriğinden ayrılıp verildiği gibi yerleştirildi. Parfümlü Saç ve Vücut Spreyleri metni bunlardan biridir, eski hâli referans sayfanın güncel metniyle değiştirildi.
+- Doğrulama: metinlerin tamamı referans siteyle veya verilen sayfa içeriğiyle karma değeri üzerinden karşılaştırıldı. 183 kategori sayfası tarayıcıda açıldı. `typecheck`, `api:check` ve `build` başarılı.
+
+## 2026-12-22 · Saç, Makyaj ve Cilt Bakımı tanıtım metinleri
+
+- Araç: Claude. Kullanıcı Saç ve Makyaj bölümlerindeki sayfalarla Cilt Bakımı ana sayfası ve Seriye Göre sayfasının içeriğini dosya ve mesaj olarak verdi.
+- 54 sayfanın tanıtım yazısı sayfa içeriğinden ayrılıp verildiği gibi yerleştirildi.
+- `TanitimMetni.vue` numaralı listeleri de gösteriyor (Dudak Nemlendirici sayfası).
+- Doğrulama: 54 metnin tamamı referans siteyle karma değeri üzerinden karşılaştırıldı. 183 kategori sayfası tarayıcıda açıldı. `typecheck`, `api:check` ve `build` başarılı.
+- Devam eden: Saç, Makyaj, Parfüm ve Vücut & Banyo ana sayfalarında, Ruj sayfasında ve Parfüm alt sayfalarında proje için yazılmış metinler duruyor.
+
+## 2026-12-22 · Cilt Bakımı tanıtım metinleri
+
+- Araç: Claude. Kullanıcı Cilt Bakımı bölümündeki sayfaların içeriğini dosya ve mesaj olarak verdi.
+- Tanıtım yazıları sayfa içeriğinden ayrıldı. Ürün tipi, ihtiyaç ve cilt tipi sayfalarının 18 metni yenilendi, daha önce yerleştirilenler yeniden karşılaştırıldı.
+- `TanitimMetni.vue` soru işaretiyle biten madde başlıklarını da kalın gösteriyor.
+- Doğrulama: metinler referans siteyle karma değeri üzerinden karşılaştırıldı, 178 kategori sayfası tarayıcıda açıldı. `typecheck`, `api:check` ve `build` başarılı.
+- Devam eden: Cilt Bakımı ana sayfası, Seriye Göre ve diğer bölümlerin verilmeyen sayfalarında proje için yazılmış metinler duruyor.
+
+## 2026-12-22 · Yüz Temizleme, Yüz Maskesi ve Ürün Tipine Göre metinleri
+
+- Araç: Claude. Kullanıcının daha önce verdiği iki sayfa kaynağında yer alan tanıtım metinleri atlanmıştı, bulunup yerleştirildi.
+- Yüz Maskesi ve Peeling metni kullanıcının verdiği sayfa içeriğinden alındı.
+- Kullanıcının sonradan verdiği Yüz Maskesi ve Peeling metni de eklendi.
+- Doğrulama: üç metin referans siteyle karma değeri üzerinden karşılaştırıldı, sayfalar tarayıcıda açıldı. `typecheck`, `api:check` ve `build` başarılı.
+
+## 2026-12-22 · Güneş, Erkek, Setler ve Markamız metinleri
+
+- Araç: Claude. Kullanıcı kategori ve Markamız sayfalarının metinlerini dosya, mesaj ve ekran görüntüsü olarak verdi.
+- 15 kategori sayfasının metni verildiği gibi yerleştirildi. Aynı yazıyı kullanan Saç İhtiyaca Göre ve Parfüm Monoi sayfaları da tamamlandı. Kategori metinleri referans siteyle karma değeri üzerinden karşılaştırıldı.
+- Biz Kimiz, Botanik Uzmanlığımız, Doğayı Koruma Sözümüz ve Toprağın Kadınları sayfalarının metinleri değiştirildi. Son sayfaya başvuru bağlantıları ve amaç bölümü, Doğayı Koruma sayfasına rapor alanı eklendi.
+- Yalnızca başlıktan oluşan yazılar kısaltılmadan gösteriliyor. Menüde Kampanyalar ve Green Impact Index kalın, Markamız normal kalınlıkta ve oklu.
+- Doğrulama: 178 kategori sayfası, dört marka sayfası ve menü tarayıcıda denendi. `typecheck`, `api:check` ve `build` başarılı.
+- Devam eden: Kullanıcının vermediği kategori sayfalarında ve marka kartlarının üzerine gelince açılan kısa yazılarda proje için yazılmış metinler duruyor.
+
+## 2026-12-22 · Vücut & Banyo ve Güneş tanıtım metinleri
+
+- Araç: Claude. Kullanıcı 18 kategori sayfasının tanıtım metnini verdi.
+- Metinler olduğu gibi yerleştirildi. Güneş metni referans sitede üç sayfada aynı olduğu için Güneş & Monoi, Yüz Güneş Kremi ve Vücut Güneş Kremi sayfalarında kullanıldı. Saç ve vücut spreyi metni Parfüm bölümündeki eş sayfaya da eklendi.
+- Her metnin doğru sayfaya ait olduğu referans siteyle karma değeri üzerinden karşılaştırıldı.
+- `TanitimMetni.vue` madde işaretli listeleri de gösteriyor.
+- Doğrulama: yerleştirilen metinler tarayıcıda okunup verilen metinlerle karşılaştırıldı, 178 kategori sayfası açıldı. `typecheck`, `api:check` ve `build` başarılı.
+- Devam eden: Kullanıcının vermediği sayfalarda proje için yazılmış metinler duruyor.
+
+## 2026-12-22 · Kampanyalar, Markamız ve tanıtım metinleri düzeltmeleri
+
+- Araç: Claude. Kullanıcı ekran görüntüleriyle hatalı sayfaları bildirdi, Kadın Parfüm, Comme une Evidence ve Makyaj Setleri metinlerini verdi.
+- Verilen üç metin olduğu gibi yerleştirildi. Referans sitedeki 93 sayfanın yazı uzunluğu ölçüldü. Sitede yazısı bulunmayan altı cilt bakımı sayfasından metin kaldırıldı, fazla uzun kalan altı metin kısaltıldı.
+- Kampanyalar sayfasında üst görsel ve üç kart sayfa genişliğine yayıldı. Çerçeve yalnızca görselin çevresinde kaldı, yazılar çerçevenin dışına alındı.
+- Markamız menüsü tam genişlikte görselli dört karta geçti. Biz Kimiz, Botanik Uzmanlığımız, Doğayı Koruma Sözümüz ve Toprağın Kadınları sayfaları `MarkaSayfasi.vue` ile yenilendi. İçerik `marka-sayfalari.json` dosyasında. Bu sayfaların metinleri proje için yazıldı, görseller ve videolar referans siteden geliyor.
+- Doğrulama: marka sayfaları ve Kampanyalar 1690 ve 390 piksel genişlikte, 178 kategori sayfasının metni ve yerleşimi tarayıcıda denendi. `typecheck`, `api:check` ve `build` başarılı.
+- Devam eden: Biz Kimiz tarih akışında yalnızca 1930-1979 dönemi var. Uzun kategori metinlerinin çoğu referans sitedekinden kısa.
+
+## 2026-12-22 · Vücut & Banyo, Güneş & Monoi, Erkek, Setler ve Markamız
+
+- Araç: Claude. Kullanıcı menünün kalan bölümlerinin tamamlanmasını istedi.
+- Dört bölüme ait 42 sayfa eklendi veya yenilendi. Ürünler, sayfa sıraları, menü kartları, üst görseller ve keşif bağlantıları referans siteden alındı. Yeni dosyalar `menu-bolumleri.ts` ve `menu-bolumleri-*.json`.
+- Katalogda bulunmayan 114 ürünün kaydı eklendi. Kayıtlar ve sıralar referans siteyle karma değeri üzerinden karşılaştırıldı.
+- Filtrelerin kapsadığı ürünler ürün adlarından ve sayfa listelerinden çıkarıldı, referans sitedeki sayılarla karşılaştırıldı. Hangi ürünleri kapsadığı kesinleşmeyen seçenekler eklenmedi: İhtiyaç filtresinin çoğu, Büyük Boy, Küçük Boy, Monoi notası, El & Ayak Bakımı, Besleyici Bakım, Sirke, Saç Problemine Karşı Bakım.
+- Öne Çıkanlar şeridi Vücut & Banyo ve Güneş bölümlerinde on sayfaya eklendi. Erkek, Erkek Parfüm, Parfüm Serisine Göre, EDP, Şampuan, Monoi, Roll-on ve Güneş Koruyucu sayfalarında şerit görülmedi.
+- Green Impact Index menüsü 39 ürünlük listeyi açıyor. Markamız menüsü görselli dört karta geçti, Toprağın Kadınları sayfası eklendi ve marka metinleri yenilendi. Metinler bu proje için yazıldı, referans siteden kopyalanmadı.
+- Boş görünen üç kampanya sayfası indirimli ürünleri listeleyecek biçimde düzeltildi.
+- Doğrulama: 178 sayfanın ürün sırası ve 348 filtre sorgusu API üzerinden, 42 bölüm sayfası ile 21 ek sayfa 1690 ve 390 piksel genişlikte tarayıcıda, altı menünün 77 bağlantısı ve 235 ürün detayı istekle denendi. `typecheck`, `api:check` ve `build` başarılı.
+- Devam eden: Yaz Bakım Rehberi, Erkek Bakım Rehberi ve Dermadiyalog kartları özgün rehber yerine en yakın sayfayı açıyor. Green Impact Index ve Markamız içerikleri referans siteyle ayrıntılı karşılaştırılmadı.
+
+## 2026-12-22 · Kısa tanıtım metinlerinin tamamlanması
+
+- Araç: Claude. Kullanıcı bazı sayfalarda alttaki açıklamanın eksik kaldığını bildirdi.
+- Cilt Bakımı, Saç, Makyaj ve Parfüm bölümlerindeki 136 sayfa tarandı. Kısa kalan 79 sayfaya ikinci bir paragraf, dört Parfüm sayfasının girişine de ek cümleler yazıldı.
+- Metinler bu proje için yazıldı, referans siteden kopyalanmadı. Referans sitede yazısı bulunmayan 18 sayfa olduğu gibi bırakıldı.
+- `TanitimMetni.vue` başlıksız paragrafları da gösterecek biçimde güncellendi.
+- Doğrulama: 136 sayfanın metin uzunluğu tarayıcıda ölçüldü, `typecheck`, `api:check` ve `build` başarılı.
+
+## 2026-12-22 · Parfüm bölümü ve Öne Çıkanlar şeritleri
+
+- Araç: Claude. Kullanıcı 14 Makyaj sayfasının Öne Çıkanlar ekran görüntülerini verdi ve sıradaki bölüme geçilmesini istedi.
+- Makyaj şeritleri ekran görüntülerindeki sırayla eklendi. Listede bulunmayan renk çeşitlerinin adı, fiyatı ve görseli referans siteden alındı. Aynı görünen renkler görsel karşılaştırmayla ayırt edildi. Siyah ve lacivert göz kaleminin görseli aynı olduğu için sıraları kesin değil.
+- Ten Makyajı şeridindeki on ürün, farklı anlarda alınmış iki ekran görüntüsünden birleştirildi.
+- Parfüm bölümü eklendi: 56 ürün, 29 sayfa, menü, üst görsel, filtreler ve keşif bağlantıları. Yeni dosyalar `parfum-sayfalari.ts`, `parfum-urunleri.json`, `parfum-siralari.json` ve `parfum-filtreleri.json`.
+- Parfüm, Kadın Parfüm, Saç, Saç Kremi ve Saç Tipine Göre şeritleri referans siteden okundu. Saç Ürüne Göre şeridi on ürüne tamamlandı.
+- Tanıtım metinleri bu proje için yazıldı, referans siteden kopyalanmadı.
+- Doğrulama: 136 sayfanın ürün sırası ve 219 filtre sorgusu API üzerinden, 28 şerit 1690 ve 390 piksel genişlikte, Parfüm menüsünün 28 bağlantısı tarayıcıda denendi. `typecheck`, `api:check` ve `build` başarılı.
+- Devam eden: Referans site art arda gelen istekleri durdurduğu için diğer Parfüm ve Saç sayfalarında şerit olup olmadığı doğrulanamadı. İmza Kokunu Keşfet kartı parfüm bulucu yerine Koku Ailesine Göre sayfasını açıyor.
+
+## 2026-12-22 · Uzun tanıtım metinleri ve Fondöten şeridi
+
+- Araç: Claude. Kullanıcı, sayfa altındaki uzun yazıların "Daha fazlası için" düğmesiyle açılmasını, Fondöten metnini ve Öne Çıkanlar şeritlerini istedi.
+- `TanitimMetni.vue` eklendi. Metin kapalıyken 112 piksel gösteriliyor, taşan metinlerde düğme çıkıyor. Referans sitede başlıklı uzun yazı bulunan 30 sayfanın bölümleri `uzun-tanitimlar.json` dosyasında.
+- Fondöten metnini kullanıcı verdi, değiştirilmeden kullanıldı. Diğer 29 sayfanın metinleri referans siteden kopyalanmadı, bu proje için yazıldı.
+- Fondöten sayfasına ekran görüntüsündeki altı ürünlük şerit eklendi. Listede yer almayan beş renk çeşidinin kaydı `one-cikan-cesitler.json` dosyasında.
+- Bölüm ana sayfalarındaki üst görsel referans sitede yeniden kontrol edildi ve bulunduğu için korundu.
+- Doğrulama: 30 uzun sayfa ve fondöten şeridi üretim derlemesinde açıldı, düğme açma ve kapama denendi. `typecheck`, `api:check` ve `build` başarılı.
+- Devam eden: Kullanıcının izniyle çerezler kabul edildi, ancak referans site test tarayıcısına Öne Çıkanlar şeridini göndermedi. Diğer sayfalardaki şeritler ekran görüntüsü bekliyor.
+
+## 2026-12-22 · Makyaj bölümü ve bölüm bannerları
+
+- Araç: Claude. Kullanıcı, soldaki menünün sırayla tamamlanmasını ve Makyaj'dan başlanmasını istedi. Cilt Bakım Ürününü Bul kartı sona bırakıldı.
+- 65 ürün `makyaj-urunleri.json`, 32 sayfanın ürün sırası `makyaj-siralari.json` dosyasına eklendi. Cilt Bakımı'nda veya yılbaşı koleksiyonunda bulunan 12 ürün çoğaltılmadı, mevcut kayıtları kullanılıyor. Makyaj listelerindeki örnek (demo) ürünler kaldırıldı.
+- Ürün Tipi, Bölge, Renk, Doku ve Etki filtreleri referans sitedeki değerlerle `makyaj-filtreleri.json` dosyasına yazıldı. Express, `kategori` sorgusunda bu değerleri de kabul ediyor. Sitede ayrı kodla listelenen renk çeşitleri ana ürüne bağlandı.
+- Cilt Bakımı, Saç ve Makyaj ana sayfalarına üst görsel ve kısa yol düğmeleri eklendi. Cilt Bakımı ana sayfası referans sıradaki 76 ürünü gösteriyor.
+- Yeni bileşen eklenmedi. `KatalogUrunListesi`, `KatalogFiltreAlani` ve `BakimMenuIcerigi` genişletildi. Tanıtım metinleri bu proje için yazıldı.
+- Doğrulama: Ürün bilgileri SHA-256 özetiyle kaynakla karşılaştırıldı. Üç bölümün 107 sayfasında ürün sırası ve 159 filtre sorgusu API üzerinden kontrol edildi. 32 Makyaj sayfası 1690 pikselde, yedi örnek sayfa 1440, 390 ve 320 pikselde açıldı, konsol hatası ve yatay taşma görülmedi. `typecheck`, `api:check` ve `build` başarılı.
+- Devam eden: Menüdeki Sanal Makyaj kartı şimdilik Makyaj sayfasına gidiyor. Makyaj sayfalarındaki Öne Çıkanlar şeritleri doğrulanmadı. Adet indirimi kampanyası sayfaları bu değişiklikten önce de boştu.
+
+## 2026-12-22 · Sabit header ve Saç Danışmanı
+
+- Araç: Claude. Kullanıcı ekran görüntüleriyle üç şey istedi: Ürüne Göre sayfasında Öne Çıkanlar şeridi, kaydırma yönüne göre değişen sabit header ve soldaki Saç Danışmanı.
+- Header 761 piksel ve üzerinde sabit kalıyor. Aşağı kaydırınca logo, menü düğmesi ve arama tek satıra iniyor, yukarı kaydırınca bağlantı satırı geri geliyor. Kategori filtreleri header'ın altında duruyor. Mantık `useSabitBaslik.ts` dosyasında.
+- Hediye Önerileri ve Advent Calendar sayfalarındaki ayrı sabit header kodları kaldırıldı, ortak header kullanılıyor. Advent Calendar'ın mobil davranışı korundu.
+- `SacDanismani.vue` eklendi. Referans sitede başka sayfaya gitmediği, soru penceresi açtığı görüldü. Sorular ve öneri puanları `sac-danismani.ts` içinde. Öneriler kategori üyeliğine göre yerel katalogdan seçiliyor, referans sitedeki sıralamanın aynısı değil. Yıkama sıklığı ve yaş yanıtları sonucu etkilemiyor, hiçbir yanıt kaydedilmiyor.
+- Danışman referans sitedeki gibi yalnızca Saç ana sayfası ile dört Tümünü Gör sayfasında çıkıyor. Bu sayfalarda Yılbaşı Hediye Asistanı gizleniyor.
+- Doğrulama: On bir sayfa 1440, 1000, 390 ve 320 pikselde açılıp kaydırıldı, yatay taşma ve sayfa hatası görülmedi. Danışman'da üstüne gelme, sekiz soru, öneriler arasında geçiş, sepete ekleme ve ürün sayfasına gitme denendi. `typecheck` ve `build` başarılı.
+- Devam eden: Şeritte altıncı üründen sonrası ekran görüntüsünde yoktu, eklenmedi.
+
+## 2026-12-22 · Saç bölümü
+
+- Araç: Claude. Kullanıcı, Cilt Bakımı'ndan sonra Saç menüsünün referans siteye göre tamamlanmasını istedi.
+- 61 ürün `sac-urunleri.json`, 33 sayfanın ürün sırası `sac-siralari.json` dosyasına eklendi. Express bu verileri Cilt Bakımı ile aynı yoldan işliyor. Saç listelerindeki örnek (demo) ürünler kaldırıldı.
+- Menüdeki `?ara=` bağlantılarının yerine gerçek alt kategori sayfaları geldi. Saç Bakım Rutinleri ve Saç Bakım Setleri yalnızca Keşfedin alanından açılıyor. Bu ikisi ve Saç Problemlerine Özel referans sitede de boş.
+- `kategori/[slug].vue` içindeki Cilt Bakımı'na özel kodlar `bakim-bolumleri.ts` tanımına taşındı. Yeni menüler aynı sayfa ve bileşenleri kullanabilecek, yeni bileşen eklenmedi.
+- Referans sitedeki uzun tanıtım metinleri kopyalanmadı, 31 sayfa için kısa metinler yazıldı. Sitede metni olmayan iki sayfada yalnızca başlık var.
+- Doğrulama: Ürün bilgileri ve görsel adresleri SHA-256 özetiyle kaynakla karşılaştırıldı, 61 görsel tarayıcıda yüklendi. 33 Saç sayfasının ürün sırası API üzerinden, görünümü 1690 pikselde kontrol edildi. Altı örnek sayfa 1440, 390 ve 320 pikselde açıldı, konsol hatası ve yatay taşma görülmedi. Cilt Bakımı sayfalarının çıktısı önceki sürümle aynı. `typecheck`, `api:check` ve `build` başarılı.
+- Devam eden: Öne Çıkanlar şeridinin hangi Saç sayfalarında bulunduğu doğrulanmadı.
+
+## 2026-12-22 · Doğrulanmamış Öne Çıkanlar şeritleri
+
+- Araç: Claude. Kullanıcı, referans sitede olmayan Öne Çıkanlar şeritlerinin temizlenmesini istedi.
+- Sorun: Sırası tanımlanmamış sayfalarda listedeki ilk altı ürün şerit olarak gösteriliyordu. Bu varsayılan davranış kaldırıldı. Şerit yalnızca `one-cikan-siralari.ts` dosyasında yer alan yedi sayfada görünüyor.
+- Doğrulama: Cilt Bakımı ana sayfası ve 41 alt sayfa tarayıcıda açılıp şeridin varlığı kontrol edildi. `typecheck` ve `build` başarılı.
+
+## 2026-12-22 · İhtiyaca Göre sayfaları ve kategori sayfası sonu
+
+- Araç: Claude. Kullanıcı ekran görüntüleri üzerinde işaretleyerek header çizgisinin, kartlardaki göz ikonunun, başlık altındaki kategori kutularının ve İhtiyaca Göre sayfalarındaki Öne Çıkanlar şeridinin kaldırılmasını istedi.
+- Sayfa sonu yenilendi: 48'erli sayfa numaraları ve Daha Fazla Ürün düğmesi, sekiz bağlantıda beş ve üç kutuluk Keşfedin alanı, tanıtım metni ve ekranı boydan boya kaplayan avantaj şeridi. Yeni bileşen eklenmedi, `KatalogUrunListesi` ve `KesifVeAvantajlar` genişletildi.
+- Sayfaya göre değişen Keşfedin bağlantıları, filtre düğmeleri ve metinler `app/data/cilt-bakimi-sayfalari.ts` dosyasında. İhtiyaca Göre metnini kullanıcı verdi. Diğer sayfaların metinleri referans siteden kopyalanmadı, bu proje için yazıldı.
+- Keşfedin alanından açılan Olgun Ciltler ve Cilt Bakımı Aksesuarları sayfaları menüde görünmeden eklendi. Referans sitede de aksesuar ürünü yok.
+- Hızlı ürün önizleme, ödevde istenen pencerelerden biri olduğu için bileşen silinmedi. Cilt Bakımı kartlarında düğmesi gizlendi, diğer listelerde çalışıyor.
+- Doğrulama: 41 Cilt Bakımı sayfası 1690 pikselde, altı örnek sayfa 1440, 390 ve 320 pikselde açıldı. Hepsi HTTP 200 döndü, konsol hatası ve yatay taşma görülmedi. Sayfa 2, ilk sayfa ve Daha Fazla Ürün düğmeleri denendi. `typecheck`, `api:check` ve `build` başarılı.
+- Devam eden: Seri sayfalarındaki Keşfedin bağlantılarının yerelde karşılığı yok, en yakın kategori açılıyor.
+
+## 2026-12-22 · Öne çıkan ürünlerin sırası ve ölçüleri
+
+- Araç: Claude. Kullanıcı, referans sitedeki şeritlerin ekran görüntülerini, bir şeridin HTML'ini ve kart ölçülerini gönderdi. Sıraların düzeltilmesini, dört sayfadan şeridin kaldırılmasını ve alanın büyütülmesini istedi.
+- Yedi Ürün Tipine Göre sayfasının sırası `app/data/one-cikan-siralari.ts` dosyasında toplandı. Göz Makyaj Temizleyici, Nemlendirici Gece Kremi, Güneş Koruyucu ve BB Krem sayfalarında şerit gösterilmiyor. Sayfa dosyasındaki sabit kod listeleri kaldırıldı.
+- `KoleksiyonOneCikanlar` bileşeninin yalnızca yeşil teması değişti: içerik genişliği, 312/362 görsel oranı, puan yıldızları, indirim etiketi ve ok konumu. Yılbaşı sayfasının teması aynı kaldı. Kategori sayfalarının içerik genişliği 1328 piksele kadar büyüyor.
+- Doğrulama: On bir sayfanın şeridi 1690, 1221, 390 ve 320 pikselde tarayıcıda ölçüldü, yatay taşma görülmedi. `typecheck` ve `build` başarılı.
+- Devam eden: Yüz Maskesi, Gündüz Kremi ve Serum şeritlerinde altıncı üründen sonrası ekran görüntüsünde yoktu, eklenmedi. Yüz Temizleme şeridinin son dört ürününün sırası önceki kayıttan alındı.
+
+## 2026-12-22 · Cilt Bakımı alt kategorileri ve ürün kartı
+
+- Araç: Claude. Kullanıcı, 72 ürünlük ortak katalogdan alt kategorilerin ayrılmasını ve sayfaların referans siteye benzetilmesini istedi. Ders sorumlusunun görsel ve verilerin referans siteden alınmasına izin verdiğini belirtti.
+- Sorun: Ürünlerin çoğu alt kategorilere bağlı değildi, filtreler boş sonuç veriyordu. Çözüm: 39 Cilt Bakımı sayfasının ürün kodları ve sırası `cilt-bakimi-siralari.json` içinde toplandı. Ürün bilgisi çoğaltılmadı, Express listeleri bu kodlarla ortak katalogdan kuruyor. Yalnızca seri sayfalarında bulunan üç mini ürün `cilt-bakimi-mini-urunler.json` dosyasına eklendi.
+- `UrunKarti` bileşenine `bakimKarti` seçeneği eklendi: seri adı ve rengi, puan, açıklama ve referans ölçüler. Verilmeyen Boolean prop'un `false` sayılması nedeniyle bu alanlar görünmüyordu. Diğer sayfaların kartları değişmedi.
+- Breadcrumb ayracı, 377 piksel altındaki yatay taşma, bozuk Türkçe karakter, filtre sırası ve üç eksik sıralama seçeneği düzeltildi. "Diğer bakım kategorileri" alanı mevcut `KesifVeAvantajlar` bileşenine geçirildi. `package.json` dosyasına Node sürümü yazıldı.
+- Doğrulama: `typecheck`, `api:check` ve `build` başarılı. 39 sayfanın ürünleri ve sırası API üzerinden karşılaştırıldı, hepsi HTTP 200 döndü. 320, 360, 390, 820 ve 1440 pikselde dokuz sayfada yatay taşma ve konsol hatası görülmedi. 75 ürün görselinin adresi tarayıcıda yüklendi.
+- Devam eden: Alt sayfalardaki Öne Çıkanlar şeridi referanstan alınmadı, listedeki ilk altı ürünü gösteriyor. Firestore akışları bu oturumda denenmedi.
+
 ## 2026-12-20 · Yeni Ürünler sayfası
 
 - Kullanıcı, mevcut değişiklikleri koruyarak Yeni Ürünler rotasının ürün sırasını, ortak kart ve keşif bileşenlerini, boşluklarını ve alt açıklamasını düzenlememi istedi. Ekli istek ve proje yönergeleri okundu; bu çalışma için alt ajan kullanılmadı.
