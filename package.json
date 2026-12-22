@@ -13,7 +13,8 @@
     "postinstall": "nuxt prepare",
     "api": "node --env-file-if-exists=.env --import tsx server-api/index.ts",
     "api:check": "tsc -p server-api/tsconfig.json",
-    "typecheck": "nuxt typecheck"
+    "typecheck": "nuxt typecheck",
+    "test": "vitest run"
   },
   "dependencies": {
     "@pinia/nuxt": "^1.0.4",
@@ -30,6 +31,7 @@
     "@types/express": "^5.0.6",
     "tsx": "^4.23.16",
     "typescript": "^5.9.3",
+    "vitest": "^5.1.2",
     "vue-tsc": "^3.4.3"
   }
 }
