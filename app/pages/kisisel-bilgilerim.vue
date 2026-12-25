@@ -25,9 +25,9 @@ const { gorunenAd, kullanilabilir, yukleniyor, kaydediliyor, hata, bilgi, kaydet
       <p v-if="bilgi" role="status">{{ bilgi }}</p>
     </section>
     <section class="hesap-karti">
-      <h2>E-posta ve şifre</h2>
-      <p>{{ kimlikStore.kullanici?.eposta }}</p>
-      <button type="button" class="hesap-islemi" :disabled="gonderiliyor"
+      <h2>{{ kimlikStore.kullanici?.eposta ? 'E-posta ve şifre' : 'Telefon numarası' }}</h2>
+      <p>{{ kimlikStore.kullanici?.eposta ?? kimlikStore.kullanici?.telefon }}</p>
+      <button v-if="kimlikStore.kullanici?.eposta" type="button" class="hesap-islemi" :disabled="gonderiliyor"
         @click="gonder({ eposta: kimlikStore.kullanici?.eposta ?? '', sifre: '' })">Şifre değiştirme bağlantısı gönder</button>
       <p v-if="sifreHatasi" role="alert">{{ sifreHatasi }}</p>
       <p v-if="sifreBilgisi" role="status">{{ sifreBilgisi }}</p>

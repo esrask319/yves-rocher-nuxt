@@ -1,9 +1,12 @@
 import {
+  RecaptchaVerifier,
   createUserWithEmailAndPassword,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
+  signInWithPhoneNumber,
   signOut,
   updateProfile,
+  type ConfirmationResult,
   type User,
 } from 'firebase/auth'
 import { doc, serverTimestamp, setDoc } from 'firebase/firestore'
@@ -18,6 +21,8 @@ export function useKimlik() {
   const kimlikStore = useKimlikStore()
   const sepet = useSepetStore()
   const favoriler = useFavorilerStore()
+
+  let kodOnayi: ConfirmationResult | null = null
 
   function hesapKayitlariniBekle() {
     return Promise.all([sepet.kaydiBekle(), favoriler.kaydiBekle()])
@@ -50,6 +55,48 @@ export function useKimlik() {
     await hesapKayitlariniBekle()
   }
 
+  /** Doğrulama kodunu gönderir. Emülatör açıkken SMS yerine ekranda gösterilecek deneme kodunu döndürür. */
+  async function kodGonder(telefon: string) {
+    if (!auth) throw new Error('Firebase Authentication bağlantısı ayarlanmamış.')
+    const kutu = document.body.appendChild(document.createElement('div'))
+    const dogrulayici = new RecaptchaVerifier(auth, kutu, { size: 'invisible' })
+    try {
+      kodOnayi = await signInWithPhoneNumber(auth, telefon, dogrulayici)
+    } finally {
+      dogrulayici.clear()
+      kutu.remove()
+    }
+    return denemeKodunuOku(telefon)
+  }
+
+  async function denemeKodunuOku(telefon: string) {
+    const emulator = useRuntimeConfig().public.firebase.authEmulatorUrl
+    if (!emulator || !auth) return ''
+    try {
+      const yanit = await $fetch<{ verificationCodes?: { phoneNumber: string, code: string }[] }>(
+        emulator + '/emulator/v1/projects/' + auth.app.options.projectId + '/verificationCodes')
+      return yanit.verificationCodes?.findLast(kayit => kayit.phoneNumber === telefon)?.code ?? ''
+    } catch {
+      return ''
+    }
+  }
+
+  /** Kod doğruysa oturumu açar. Hesabın adı henüz yoksa false döner. */
+  async function koduDogrula(kod: string) {
+    if (!kodOnayi) throw new Error('Önce doğrulama kodu istenmeli.')
+    const { user } = await kodOnayi.confirm(kod)
+    kimlikStore.oturumuAyarla(oturumKullanicisi(user))
+    await hesapKayitlariniBekle()
+    return Boolean(user.displayName)
+  }
+
+  async function adEkle(ad: string) {
+    const user = auth?.currentUser
+    if (!user) throw new Error('Oturum açık değil.')
+    await adiKaydet(user, ad)
+    kimlikStore.oturumuAyarla(oturumKullanicisi(user))
+  }
+
   /** Hesap açıldıktan sonra ad kaydedilemezse kayıt geçerli kalır, ad Hesabım sayfasından eklenebilir. */
   async function adiKaydet(user: User, ad: string) {
     await Promise.allSettled([
@@ -65,7 +112,7 @@ export function useKimlik() {
     kimlikStore.oturumuAyarla(null)
   }
 
-  return { kimlikStore, oturumuBekle, kimlikIslemiYap, cikisYap }
+  return { kimlikStore, oturumuBekle, kimlikIslemiYap, kodGonder, koduDogrula, adEkle, cikisYap }
 }
 
 function kimlikHataKodu(error: unknown): string | undefined {
@@ -80,6 +127,12 @@ export function kimlikHataMesaji(error: unknown): string {
     case 'auth/wrong-password':
     case 'auth/user-not-found':
       return 'E-posta adresini ve şifreni kontrol et.'
+    case 'auth/invalid-verification-code':
+      return 'Doğrulama kodu hatalı. Kontrol edip yeniden yaz.'
+    case 'auth/code-expired':
+      return 'Kodun süresi doldu. Yeni bir kod iste.'
+    case 'auth/invalid-phone-number':
+      return 'Geçerli bir cep telefonu numarası yaz.'
     case 'auth/email-already-in-use':
       return 'Bu e-posta adresiyle kayıtlı bir hesap var.'
     case 'auth/weak-password':

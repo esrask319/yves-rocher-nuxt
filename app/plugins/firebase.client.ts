@@ -32,6 +32,8 @@ export default defineNuxtPlugin((nuxtApp) => {
       if (authEmulator && !firebaseAuth.emulatorConfig) {
         connectAuthEmulator(firebaseAuth, authEmulator, { disableWarnings: true })
       }
+      // Emülatör SMS göndermez, bu yüzden robot kontrolü istemez.
+      if (authEmulator) firebaseAuth.settings.appVerificationDisabledForTesting = true
       firebaseAuth.languageCode = 'tr'
 
       const firestoreEmulator = authEmulator ? ayarlar.firestoreEmulatorUrl : ''

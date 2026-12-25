@@ -7,6 +7,7 @@ import { useKimlikFormu } from '~/composables/useKimlikFormu'
 import { useArayuzStore } from '~/stores/arayuz'
 import { useFavorilerStore } from '~/stores/favoriler'
 import { useSepetStore } from '~/stores/sepet'
+import type { UrunKartiVerisi } from '~/types/urun'
 
 const props = defineProps<{ sepetSayfasi: boolean }>()
 
@@ -14,17 +15,25 @@ const route = useRoute()
 const sepetStore = useSepetStore()
 const favoriler = useFavorilerStore()
 const arayuz = useArayuzStore()
-const { kimlikStore, gonderiliyor: girisSuruyor, hata: girisHatasi, gonder: girisYap } = useKimlikFormu('giris', () => {
+const {
+  kimlikStore, islem: girisIslemi, islemeGec: giriseGec, gonderiliyor: girisSuruyor,
+  hata: girisHatasi, bilgi: girisBilgisi, gonder: girisYap,
+} = useKimlikFormu('telefon', () => {
   arayuz.pencereyiKapat()
   arayuz.bildir('Hesabına giriş yapıldı.')
 })
 const hizliUrunEkleniyor = ref(false)
 
-watch(() => arayuz.pencere?.tur, (tur) => { if (tur === 'giris') girisHatasi.value = '' })
+watch(() => arayuz.pencere?.tur, (tur) => { if (tur === 'giris') giriseGec('telefon') })
 
 watch(() => sepetStore.sonEklenen, (urun) => {
   if (urun && !props.sepetSayfasi) arayuz.pencereyiAc({ tur: 'sepet', urun })
 })
+
+async function rengiSepeteEkle(urun: UrunKartiVerisi) {
+  // Sepet sayfasında mini sepet açılmadığı için renk paneli burada kapanır.
+  if (await sepetStore.sepeteEkle(urun) && props.sepetSayfasi) arayuz.pencereyiKapat()
+}
 
 async function hizliUrunuSepeteEkle() {
   const pencere = arayuz.pencere
@@ -55,10 +64,11 @@ watch(() => favoriler.hata, mesaj => {
 </script>
 
 <template>
-  <MiniSepet v-if="arayuz.pencere?.tur === 'sepet'" :urun="arayuz.pencere.urun"
-    :sepet-adedi="sepetStore.sepetAdetToplami" @kapat="arayuz.pencereyiKapat" @sepete-ekle="sepetStore.sepeteEkle" />
+  <MiniSepet v-if="arayuz.pencere?.tur === 'sepet'" :urun="arayuz.pencere.urun" :renk-secimi="arayuz.pencere.renkSecimi"
+    :sepet-adedi="sepetStore.sepetAdetToplami" @kapat="arayuz.pencereyiKapat" @sepete-ekle="arayuz.karttanSepeteEkle" @rengi-ekle="rengiSepeteEkle" />
 
   <GirisPenceresi v-else-if="arayuz.pencere?.tur === 'giris'"
+    :islem="girisIslemi" :bilgi="girisBilgisi" @degistir="giriseGec"
     :devre-disi="kimlikStore.durum !== 'hazir'" :baglanti-yok="kimlikStore.durum === 'baglanti-yok'"
     :gonderiliyor="girisSuruyor" :hata="girisHatasi" @kapat="arayuz.pencereyiKapat" @gonder="girisYap" />
 

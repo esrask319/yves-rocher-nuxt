@@ -3,7 +3,7 @@ import KimlikFormu from '~/components/molecules/KimlikFormu.vue'
 import { useKimlikFormu } from '~/composables/useKimlikFormu'
 
 definePageMeta({ layout: 'kimlik', middleware: 'guest' })
-useHead({ title: 'Şifre sıfırla' })
+useSeoMeta({ title: 'Şifre sıfırla', description: 'Hesabının şifresini yenilemek için bağlantı iste.', ogTitle: 'Şifre sıfırla', ogDescription: 'Hesabının şifresini yenilemek için bağlantı iste.' })
 
 const { kimlikStore, devamSorgusu, gonderiliyor, hata, bilgi, gonder } = useKimlikFormu('sifre-sifirla')
 </script>

@@ -3,7 +3,7 @@ import KimlikFormu from '~/components/molecules/KimlikFormu.vue'
 import { useKimlikFormu } from '~/composables/useKimlikFormu'
 
 definePageMeta({ layout: 'kimlik', middleware: 'guest' })
-useHead({ title: 'Hesap oluştur' })
+useSeoMeta({ title: 'Hesap oluştur', description: 'E-posta adresinle yeni bir deneme hesabı oluştur.', ogTitle: 'Hesap oluştur', ogDescription: 'E-posta adresinle yeni bir deneme hesabı oluştur.' })
 
 const { kimlikStore, devamSorgusu, gonderiliyor, hata, bilgi, gonder } = useKimlikFormu('kayit')
 </script>

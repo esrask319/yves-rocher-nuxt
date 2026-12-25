@@ -1,6 +1,7 @@
 export interface OturumKullanicisi {
   uid: string
   eposta: string | null
+  telefon?: string | null
   ad?: string | null
 }
 
@@ -9,7 +10,10 @@ export interface KimlikBilgileri {
   sifre: string
   /** Yalnızca kayıt formunda bulunur. */
   adSoyad?: string
+  telefon?: string
+  kod?: string
 }
 
-export type KimlikIslemi = 'giris' | 'kayit' | 'sifre-sifirla'
+/** Telefonla giriş üç adımdır: numara, SMS kodu ve ilk girişte ad soyad. */
+export type KimlikIslemi = 'telefon' | 'kod' | 'ad' | 'giris' | 'kayit' | 'sifre-sifirla'
 export type OturumDurumu = 'bekleniyor' | 'hazir' | 'baglanti-yok'
