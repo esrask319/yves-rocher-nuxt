@@ -1,21 +1,5 @@
 import kayitlar from './yeni-urunler.json'
-import type { KatalogKarti } from '../types/katalog'
-
-export interface ProductItem {
-  id: string
-  code: string
-  name: string | null
-  category?: string
-  lineName?: string
-  volume?: string | null
-  price: number | null
-  oldPrice?: number
-  currency: string
-  rating?: number | null
-  reviewCount?: number
-  promotion?: string | null
-  imageUrl: string
-}
+import type { KatalogKarti, ProductItem } from '../types/katalog'
 
 export const products: ProductItem[] = kayitlar
 

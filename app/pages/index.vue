@@ -1,23 +1,14 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import Yukleniyor from '~/components/atoms/Yukleniyor.vue'
 import UrunKarti from '~/components/molecules/UrunKarti.vue'
 import BannerKaruseli from '~/components/organisms/BannerKaruseli.vue'
 import { useFavorilerStore } from '~/stores/favoriler'
 import { useMagazaStore } from '../stores/magaza'
 import { useSepetStore } from '~/stores/sepet'
-import type { BannerYaniti, KampanyaOzeti, KatalogDizinYaniti } from '~/types/katalog'
+import { urunDetayYolu } from '~/utils/katalog-yollari'
+import type { AnaSayfaUrunleri, BannerYaniti, KampanyaOzeti, KatalogDizinYaniti } from '~/types/katalog'
 import type { Urun, UrunKartiVerisi } from '../types/urun'
-import hamHediyeSetleri from '../data/hediye-setleri'
-import {
-  balliArmutKapakGorseli,
-  balliArmutUrunleri,
-  sheaKestaneKapakGorseli,
-  sheaKestaneUrunleri,
-  yabanMersiniKapakGorseli,
-  yabanMersiniUrunleri,
-} from '../data/yilbasi-koleksiyonu'
-import { yuzTemizlemeUrunleri } from '../data/yuz-temizleme-urunleri'
-import { yeniUrunler } from '../data/products'
 
 const magazaStore = useMagazaStore()
 const sepetStore = useSepetStore()
@@ -28,51 +19,24 @@ useSeoMeta({ title: 'Yves Rocher', description: aciklama, ogTitle: 'Yves Rocher'
 
 const bannerIstegi = useFetch<BannerYaniti>('/api/bannerlar', { lazy: true })
 const kampanyaIstegi = useFetch<KatalogDizinYaniti<KampanyaOzeti>>('/api/kampanyalar', { lazy: true })
-const [bannerSorgusu, kampanyaSorgusu] = await Promise.all([bannerIstegi, kampanyaIstegi])
+const urunIstegi = useFetch<AnaSayfaUrunleri>('/api/ana-sayfa-urunleri', { lazy: true })
+const [bannerSorgusu, kampanyaSorgusu, urunSorgusu] = await Promise.all([bannerIstegi, kampanyaIstegi, urunIstegi])
+const { data: anaSayfaUrunleri, status: urunDurumu, refresh: urunleriYenile } = urunSorgusu
 const { data: bannerlar, status: bannerDurumu, refresh: bannerlariYenile } = bannerSorgusu
 const { data: kampanyalar, status: kampanyaDurumu, refresh: kampanyalariYenile } = kampanyaSorgusu
 const anaSayfaKampanyalari = computed(() => kampanyalar.value?.gruplar.filter(kampanya => kampanya.anaSayfada) ?? [])
 
-const urunler = yuzTemizlemeUrunleri
-const hediyeSetleri: Urun[] = hamHediyeSetleri.map(set => ({
-  ...set,
-  hacim: set.fiyatEtiketi ?? 'Hediye Seti',
-  seri: set.seri ?? set.kategori,
-  cilt: 'Tüm cilt tipleri',
-  ciltTipleri: [],
-  gorseller: [set.gorsel],
-  aciklama: `${set.ad} (${set.kategori})`,
-  icerik: set.ad,
-  kullanim: 'Set içerisindeki ürünlerin kullanım talimatlarına uyun.',
-  stok: set.stokta ? 99 : 0,
-}))
-
-const katalogYeniUrunler = yeniUrunler
-const resmiUrunAdresi = (kod: string) => `https://www.yvesrocher.com.tr/urun/p/${kod}`
-const indirimNotu = 'SON 10 GÜNÜN EN DÜŞÜK FİYATI'
-const onerilenUrunler: Urun[] = [
-  { id: '28579', urunKodu: '28579', ad: 'Çinko & Salisilik Asit Nemlendirici Jel Krem', kartAdi: 'Çinko & Salisilik Asit Nemlendirici Jel Krem', kategori: 'Cilt Bakımı', altKategori: 'Yüz Bakımı', tur: 'Nemlendirici Jel Krem', hacim: '50 ml', fiyat: 683.94, fiyatKarsilastirmasi: { oncekiFiyat: 1139.90, not: indirimNotu }, puan: 4.7, puanSayisi: 1422, stok: 99, stokta: true, gorsel: 'https://www.yvesrocher.com.tr/image/product/28579.jpg', kaynak: 'https://www.yvesrocher.com.tr/urun/p/28579' },
-  { id: '96007', urunKodu: '96007', ad: 'Keratin Arjinin Isı Koruyucu Serum', kartAdi: 'Keratin Arjinin Isı Koruyucu Serum', kategori: 'Saç', altKategori: 'Saç Bakımı', tur: 'Isı Koruyucu Serum', hacim: '100 ml', fiyat: 503.94, fiyatKarsilastirmasi: { oncekiFiyat: 839.90, not: indirimNotu }, puan: 4.8, puanSayisi: 3093, stok: 99, stokta: true, gorsel: 'https://www.yvesrocher.com.tr/image/product/96007.jpg', kaynak: 'https://www.yvesrocher.com.tr/urun/p/96007' },
-  { id: '26522', urunKodu: '26522', ad: 'Siyah Nokta Karşıtı Kömür/Kil Maskesi', kartAdi: 'Siyah Nokta Karşıtı Kömür/Kil Maskesi', kategori: 'Cilt Bakımı', altKategori: 'Yüz Maskesi', tur: 'Yüz Maskesi', hacim: '75 ml', fiyat: 479.94, fiyatKarsilastirmasi: { oncekiFiyat: 799.90, not: indirimNotu }, puan: 4.8, puanSayisi: 4569, stok: 99, stokta: true, gorsel: '/images/urun-onerileri/01-komur-kil-maske-75ml.png', kaynak: 'https://www.yvesrocher.com.tr/urun/p/26522' },
-  { id: '19252', urunKodu: '19252', ad: 'Çift Fazlı Göz Makyaj Temizleyici', kartAdi: 'Çift Fazlı Göz Makyaj Temizleyici', kategori: 'Makyaj', altKategori: 'Göz Makyajı', tur: 'Göz Makyaj Temizleyici', hacim: '100 ml', fiyat: 389.94, fiyatKarsilastirmasi: { oncekiFiyat: 649.90, not: indirimNotu }, puan: 4.4, puanSayisi: 8, stok: 99, stokta: true, gorsel: 'https://www.yvesrocher.com.tr/image/product/19252.jpg', kaynak: 'https://www.yvesrocher.com.tr/urun/p/19252' },
-  { id: '56315', urunKodu: '56315', ad: 'Pamuk Çiçeği & Ebegümeci Roll-on', kartAdi: 'Pamuk Çiçeği & Ebegümeci Roll-on', kategori: 'Vücut & Banyo', altKategori: 'Deodorant', tur: 'Roll-on', hacim: '50 ml', fiyat: 239.94, fiyatKarsilastirmasi: { oncekiFiyat: 399.90, not: indirimNotu }, puan: 4.8, puanSayisi: 1429, stok: 99, stokta: true, gorsel: 'https://www.yvesrocher.com.tr/image/product/56315.jpg', kaynak: 'https://www.yvesrocher.com.tr/urun/p/56315' },
-  { id: '63005', urunKodu: '63005', ad: 'Güçlendirici Prebiyotik Şampuan', kartAdi: 'Güçlendirici Prebiyotik Şampuan', kategori: 'Saç', altKategori: 'Şampuan', tur: 'Şampuan', hacim: '300 ml', fiyat: 479.94, fiyatKarsilastirmasi: { oncekiFiyat: 799.90, not: indirimNotu }, puan: 4.7, puanSayisi: 3799, stok: 99, stokta: true, gorsel: 'https://www.yvesrocher.com.tr/image/product/63005.jpg', kaynak: 'https://www.yvesrocher.com.tr/urun/p/63005' },
-  { id: '34244', urunKodu: '34244', ad: 'Metamorphose Siyah Maskara', kartAdi: 'Metamorphose Siyah Maskara', kategori: 'Makyaj', altKategori: 'Göz Makyajı', tur: 'Maskara', hacim: '7.8 ml', fiyat: 839.94, fiyatKarsilastirmasi: { oncekiFiyat: 1399.90, not: indirimNotu }, puan: 4.8, puanSayisi: 17650, stok: 99, stokta: true, gorsel: 'https://www.yvesrocher.com.tr/image/product/34244.jpg', kaynak: 'https://www.yvesrocher.com.tr/urun/p/34244' },
-  { id: '19468', urunKodu: '19468', ad: 'Prebiyotik Yüz Yıkama Jeli', kartAdi: 'Prebiyotik Yüz Yıkama Jeli', kategori: 'Cilt Bakımı', altKategori: 'Yüz Temizleme', tur: 'Yüz Yıkama Jeli', hacim: '390 ml', fiyat: 659.94, fiyatKarsilastirmasi: { oncekiFiyat: 1099.90, not: indirimNotu }, puan: 4.8, puanSayisi: 2631, stok: 99, stokta: true, gorsel: '/images/urun-onerileri/02-prebiyotik-yikama-jeli-390ml.png', kaynak: 'https://www.yvesrocher.com.tr/urun/p/19468' },
-  { id: '19140', urunKodu: '19140', ad: 'Prebiyotik Yüz Yıkama Jeli', kartAdi: 'Prebiyotik Yüz Yıkama Jeli', kategori: 'Cilt Bakımı', altKategori: 'Yüz Temizleme', tur: 'Yüz Yıkama Jeli', hacim: '125 ml', fiyat: 419.94, fiyatKarsilastirmasi: { oncekiFiyat: 699.90, not: indirimNotu }, puan: 4.9, puanSayisi: 74, stok: 99, stokta: true, gorsel: '/images/urun-onerileri/03-prebiyotik-yikama-jeli-125ml.png', kaynak: 'https://www.yvesrocher.com.tr/urun/p/19140' },
-  { id: '43510', urunKodu: '43510', ad: 'Gözenek Sıkılaştırıcı Tonik-Süksinik Asit & Çinko', kartAdi: 'Gözenek Sıkılaştırıcı Tonik-Süksinik Asit & Çinko', kategori: 'Cilt Bakımı', altKategori: 'Tonik', tur: 'Tonik', hacim: '150 ml', fiyat: 419.94, fiyatKarsilastirmasi: { oncekiFiyat: 699.90, not: indirimNotu }, puan: 4.7, puanSayisi: 664, stok: 99, stokta: true, gorsel: '/images/urun-onerileri/04-gozenek-sikilastirici-tonik-150ml.png', kaynak: 'https://www.yvesrocher.com.tr/urun/p/43510' },
-].map(urun => ({ ...urun, aciklama: urun.ad, icerik: 'Ürün içeriği ambalajında belirtilmiştir.', kullanim: 'Ürün ambalajındaki kullanım talimatlarına uyun.' }))
-const yilbasiTumUrunler = [
-  ...(yabanMersiniUrunleri),
-  ...(balliArmutUrunleri),
-  ...(sheaKestaneUrunleri),
-]
-
-magazaStore.koleksiyonlariAyarla(hediyeSetleri, yilbasiTumUrunler, [
-  ...urunler,
-  ...onerilenUrunler,
-  ...yilbasiTumUrunler,
-])
+const onerilenUrunler = computed(() => anaSayfaUrunleri.value?.oneriler ?? [])
+watch(anaSayfaUrunleri, (yanit) => {
+  if (!yanit) return
+  const yilbasiUrunleri = yanit.seriler.flatMap(seri => seri.urunler)
+  magazaStore.koleksiyonlariAyarla(null, yilbasiUrunleri, [...yanit.oneriler, ...yilbasiUrunleri])
+  // Ürünler sonradan gelirse şerit okları yeni kartlara göre ayarlanır.
+  if (import.meta.client) nextTick(() => {
+    yabanCarouselDurumunuGuncelle()
+    onerilenSeridiAdimlariniGuncelle()
+  })
+}, { immediate: true })
 
 const yilbasiKesfetKartlari = [
   {
@@ -189,23 +153,9 @@ const seciliKoleksiyonKarti = ref('')
 const kesfetSecildi = ref(false)
 const seciliKoleksiyonSerisi = computed(() => magazaStore.seciliKoleksiyonSerisi)
 
-const seciliKoleksiyonUrunleri = computed<Urun[]>(() => {
-  const harita: Record<string, Urun[]> = {
-    'Yaban Mersini Ormanı': yabanMersiniUrunleri,
-    'Ballı Armut': balliArmutUrunleri,
-    'Shea & Kestane': sheaKestaneUrunleri,
-  }
-  return harita[seciliKoleksiyonSerisi.value] ?? []
-})
-
-const seciliKoleksiyonKapagi = computed(() => {
-  const harita: Record<string, string> = {
-    'Yaban Mersini Ormanı': yabanMersiniKapakGorseli,
-    'Ballı Armut': balliArmutKapakGorseli,
-    'Shea & Kestane': sheaKestaneKapakGorseli,
-  }
-  return harita[seciliKoleksiyonSerisi.value] ?? ''
-})
+const seciliSeri = computed(() => anaSayfaUrunleri.value?.seriler.find(seri => seri.ad === seciliKoleksiyonSerisi.value))
+const seciliKoleksiyonUrunleri = computed(() => seciliSeri.value?.urunler ?? [])
+const seciliKoleksiyonKapagi = computed(() => seciliSeri.value?.kapak ?? '')
 
 const koleksiyonSeriBolumu = ref<HTMLElement | null>(null)
 const yabanCarouselViewport = ref<HTMLElement | null>(null)
@@ -220,19 +170,6 @@ const onerilenKaydirmaAdimi = ref(0)
 const onerilenSonAdim = ref(6)
 const onerilenAdimlari = ref(Array.from({ length: 7 }, (_, index) => index))
 const onerilenSonTiklananOk = ref<'sol' | 'sag' | null>(null)
-
-const urunAdetleri = computed<Record<string | number, number>>(() => {
-  const varsayilan: Record<string | number, number> = {}
-  for (const urun of [
-    ...urunler,
-    ...yilbasiTumUrunler,
-    ...onerilenUrunler,
-    ...hediyeSetleri,
-  ]) {
-    varsayilan[urun.id] = magazaStore.urunAdetleri[urun.id] ?? 1
-  }
-  return varsayilan
-})
 
 function koleksiyonUrununuFavorile(urun: Pick<Urun, 'id' | 'ad' | 'gorsel'>) {
   return favoriler.favoriyiDegistir(urun, '/yilbasi-ozel-koleksiyonu')
@@ -302,10 +239,6 @@ function urunKartiBilgisi(urun: Urun): UrunKartiVerisi {
   }
 }
 
-function sepeteEklemeDevreDisi(urun: Urun): boolean {
-  return !sepetStore.eklenebilir(urun, urunAdetleri.value[urun.id] ?? 1)
-}
-
 function koleksiyonKesfet() {
   kesfetSecildi.value = true
   koleksiyonSeriBolumu.value?.scrollIntoView({
@@ -350,7 +283,7 @@ function onerilenSeridiAdimlariniGuncelle() {
     1,
     Math.floor((gorunum.clientWidth + kartAraligi) / kartAdimi)
   )
-  const sonAdim = Math.max(0, onerilenUrunler.length - gorunenKartSayisi)
+  const sonAdim = Math.max(0, onerilenUrunler.value.length - gorunenKartSayisi)
   const adimlar = Array.from({ length: sonAdim + 1 }, (_, index) => index)
   const adimDegisti = onerilenKaydirmaAdimi.value > sonAdim || !adimlar.includes(onerilenKaydirmaAdimi.value)
   onerilenAdimlari.value = adimlar
@@ -375,7 +308,8 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div>
+  <main class="ana-sayfa">
+    <h1 class="sr-only">Yves Rocher</h1>
     <BannerKaruseli v-if="bannerlar?.ust.length" :bannerlar="bannerlar.ust" baslik="Öne çıkan görseller" />
     <div v-else-if="bannerDurumu === 'error'" class="icerik" role="alert">
       <p>Öne çıkan bannerlar yüklenemedi.</p>
@@ -441,12 +375,13 @@ onUnmounted(() => {
         </button>
       </div>
 
+      <Yukleniyor v-if="urunDurumu === 'pending' || urunDurumu === 'idle'" class="koleksiyon-ozel" mesaj="Ürünler yükleniyor…" />
+      <div v-else-if="urunDurumu === 'error'" role="alert" class="koleksiyon-ozel">
+        <p>Ürünler yüklenemedi.</p>
+        <button type="button" class="koleksiyon-kesfet" @click="urunleriYenile()">Tekrar dene</button>
+      </div>
       <div
-        v-if="
-          seciliKoleksiyonSerisi === 'Yaban Mersini Ormanı' ||
-          seciliKoleksiyonSerisi === 'Ballı Armut' ||
-          seciliKoleksiyonSerisi === 'Shea & Kestane'
-        "
+        v-if="seciliSeri"
         class="yaban-koleksiyon-seridi"
         :class="{ 'is-shea-kestane': seciliKoleksiyonSerisi === 'Shea & Kestane' }"
         :aria-label="`${seciliKoleksiyonSerisi} ürünleri`"
@@ -477,7 +412,7 @@ onUnmounted(() => {
           >
             <div ref="yabanCarouselTrack" class="yaban-kart-sirasi">
               <article class="yaban-urun-karti yaban-kapak-karti">
-                <img
+                <img loading="lazy"
                   :src="seciliKoleksiyonKapagi"
                   :alt="`${seciliKoleksiyonSerisi} koleksiyon kapağı`"
                 />
@@ -487,6 +422,7 @@ onUnmounted(() => {
                 :key="urun.id"
                 class="yaban-urun-karti"
                 :urun="{ ...urunKartiBilgisi(urun), yeni: seciliKoleksiyonSerisi === 'Shea & Kestane' }"
+                :detay-adresi="urunDetayYolu(urun.id)"
                 koleksiyon-ozel
                 :seri-goster="seciliKoleksiyonSerisi === 'Yaban Mersini Ormanı'"
                 koleksiyon-etiketi="YILBAŞI ÖZEL KOLEKSİYONU"
@@ -514,7 +450,7 @@ onUnmounted(() => {
       </div>
     </section>
 
-    <section class="urun-oneri-bolumu" aria-labelledby="urun-oneri-basligi">
+    <section v-if="onerilenUrunler.length" class="urun-oneri-bolumu" aria-labelledby="urun-oneri-basligi">
       <div class="urun-oneri-icerigi">
         <h2 id="urun-oneri-basligi">Sepete Eklediklerin ve Beğenebileceklerin</h2>
         <div class="urun-oneri-kaydirma-alani">
@@ -537,6 +473,7 @@ onUnmounted(() => {
                 :key="urun.id"
                 class="urun-oneri-karti"
                 :urun="urunKartiBilgisi(urun)"
+                :detay-adresi="urunDetayYolu(urun.id)"
                 baslik-etiketi="h3"
                 :seri-goster="false"
                 :puan-goster="urun.urunKodu !== '34244'"
@@ -567,7 +504,7 @@ onUnmounted(() => {
       <div class="kampanyalar-icerigi">
         <h2 id="kampanyalar-basligi">KAMPANYALAR</h2>
         <NuxtLink class="kampanyalar-tumunu-gor" to="/kampanyalar">Tümünü Gör</NuxtLink>
-        <p v-if="kampanyaDurumu === 'pending' || kampanyaDurumu === 'idle'" role="status">Kampanyalar yükleniyor…</p>
+        <Yukleniyor v-if="kampanyaDurumu === 'pending' || kampanyaDurumu === 'idle'" mesaj="Kampanyalar yükleniyor…" />
         <div v-else-if="kampanyaDurumu === 'error'" role="alert">
           <p>Kampanyalar yüklenemedi.</p>
           <button type="button" @click="kampanyalariYenile()">Tekrar dene</button>
@@ -609,7 +546,7 @@ onUnmounted(() => {
                 <source :src="kart.video.webm" type="video/webm" />
                 <source :src="kart.video.mp4" type="video/mp4" />
               </video>
-              <img
+              <img loading="lazy"
                 v-else
                 class="yilbasi-kesfet-kart-medya"
                 :src="kart.gorsel"
@@ -664,7 +601,7 @@ onUnmounted(() => {
             </p>
           </div>
           <div class="markamiz-tanitim-gorsel-alani">
-            <img :src="kart.gorsel" :alt="kart.alt" />
+            <img loading="lazy" :src="kart.gorsel" :alt="kart.alt" />
           </div>
         </article>
       </div>
@@ -691,7 +628,7 @@ onUnmounted(() => {
             rel="noopener noreferrer"
           >
             <div class="sosyal-medya-gorsel-alani">
-              <img :src="gorsel.src" :alt="gorsel.alt" />
+              <img loading="lazy" :src="gorsel.src" :alt="gorsel.alt" />
             </div>
           </a>
         </div>
@@ -705,7 +642,7 @@ onUnmounted(() => {
           :key="oge.gorsel"
           class="avantaj-seridi-ogesi"
         >
-          <img
+          <img loading="lazy"
             class="avantaj-seridi-simgesi"
             :src="oge.gorsel"
             alt=""
@@ -716,5 +653,5 @@ onUnmounted(() => {
       </div>
     </section>
 
-  </div>
+  </main>
 </template>

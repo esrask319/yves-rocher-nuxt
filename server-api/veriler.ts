@@ -1,4 +1,5 @@
-import { onerilenBBKrem } from '../app/data/onerilen-bb-krem'
+import anaSayfaVerisi from '../app/data/ana-sayfa-urunleri.json'
+import onerilenBBKrem from '../app/data/onerilen-bb-krem.json'
 import ciltMiniVerisi from '../app/data/cilt-bakimi-mini-urunler.json'
 import ciltSiraVerisi from '../app/data/cilt-bakimi-siralari.json'
 import makyajFiltreVerisi from '../app/data/makyaj-filtreleri.json'
@@ -23,10 +24,10 @@ import kampanyaVerisi from '../app/data/kampanyalar.json'
 import kategoriVerisi from '../app/data/kategoriler.json'
 import markaVerisi from '../app/data/markalar.json'
 import ornekUrunVerisi from '../app/data/ornek-katalog-urunleri.json'
-import { yuzTemizlemeUrunleri } from '../app/data/yuz-temizleme-urunleri'
+import yuzTemizlemeUrunleri from '../app/data/yuz-temizleme-urunleri.json'
 import { yeniUrunler } from '../app/data/products'
 import yilbasiVerisi from '../app/data/yilbasi-koleksiyonu.json'
-import type { BannerYaniti, KampanyaOzeti, KatalogGrubu, KatalogGrubuBaglantisi, KatalogGrubuOzeti, KatalogKarti, KatalogUrunu, RenkSecenegi } from '../app/types/katalog'
+import type { AnaSayfaUrunleri, BannerYaniti, KampanyaOzeti, KatalogGrubu, KatalogGrubuBaglantisi, KatalogGrubuOzeti, KatalogKarti, KatalogUrunu, RenkSecenegi } from '../app/types/katalog'
 
 const ozelPuanlar: Record<string, { puan: number, yorumAdedi: number }> = {
   '18722': { puan: 1.5, yorumAdedi: 2 },
@@ -318,6 +319,7 @@ export const kampanyaKataloglari = new Map(kampanyalar.map(({ kaynak, kategoriSl
 }))
 
 export const bannerlar: BannerYaniti = bannerVerisi
+export const anaSayfaUrunleri: AnaSayfaUrunleri = anaSayfaVerisi
 
 const renkGruplari = Object.entries<RenkSecenegi[]>(renkVerisi)
 

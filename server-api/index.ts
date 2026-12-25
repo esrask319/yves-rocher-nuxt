@@ -2,7 +2,7 @@ import cors from 'cors'
 import express, { type ErrorRequestHandler, type Request, type RequestHandler } from 'express'
 import type { KatalogDizinYaniti, KatalogKarti, KatalogYaniti, UrunDetayYaniti } from '../app/types/katalog'
 import {
-  bannerlar, hediyeSetleri, kampanyaKataloglari, katalogUrunleri, katalogUrunuBul, kategoriKataloglari, markaKataloglari,
+  anaSayfaUrunleri, bannerlar, hediyeSetleri, kampanyaKataloglari, katalogUrunleri, katalogUrunuBul, kategoriKataloglari, markaKataloglari,
   populerUrunler, renkSecenekleriBul, urunKategoriEtiketleri, yeniUrunler, yilbasiKoleksiyonu,
 } from './veriler'
 
@@ -238,6 +238,7 @@ grupRotalariniEkle('/api/markalar', markaKataloglari, 'Marka bulunamadı.')
 grupRotalariniEkle('/api/kampanyalar', kampanyaKataloglari, 'Kampanya bulunamadı.')
 
 app.get('/api/bannerlar', (_req, res) => { res.json(bannerlar) })
+app.get('/api/ana-sayfa-urunleri', (_req, res) => { res.json(anaSayfaUrunleri) })
 
 app.get('/api/urunler/:id', (req, res) => {
   const urun = katalogUrunuBul(req.params.id)
@@ -276,6 +277,11 @@ const hataYakala: ErrorRequestHandler = (error: unknown, _req, res, next) => {
   }
   if (error instanceof KatalogSorguHatasi) {
     res.status(400).json({ mesaj: error.message })
+    return
+  }
+  // Express, adresi çözemediği istekleri 400 koduyla bildirir.
+  if (typeof error === 'object' && error !== null && 'status' in error && error.status === 400) {
+    res.status(400).json({ mesaj: 'İstek adresi geçersiz.' })
     return
   }
   console.error(error)

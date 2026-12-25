@@ -1,4 +1,4 @@
-import type { UrunKartiVerisi } from './urun'
+import type { Urun, UrunKartiVerisi } from './urun'
 
 export interface UrunGorseli {
   src: string
@@ -54,6 +54,12 @@ export interface Banner extends UrunGorseli {
 export interface BannerYaniti {
   ust: Banner[]
   alt: Banner[]
+}
+
+/** Ana sayfadaki yılbaşı serileri ve önerilen ürünler */
+export interface AnaSayfaUrunleri {
+  seriler: { ad: string, kapak: string, urunler: Urun[] }[]
+  oneriler: Urun[]
 }
 
 export type KatalogGrupTuru = 'kategori' | 'marka' | 'kampanya'
@@ -123,4 +129,29 @@ export interface UrunDetayYaniti {
   renkler: RenkSecenegi[]
   secenekler: UrunSecenegi[]
   benzerUrunler: KatalogKarti[]
+}
+
+export type SiralamaTuru = 'varsayilan' | 'fiyat-artan' | 'fiyat-azalan'
+
+export interface ProductItem {
+  id: string
+  code: string
+  name: string | null
+  category?: string
+  lineName?: string
+  volume?: string | null
+  price: number | null
+  oldPrice?: number
+  currency: string
+  rating?: number | null
+  reviewCount?: number
+  promotion?: string | null
+  imageUrl: string
+}
+
+export interface BolumBanneri {
+  gorsel: string
+  /** Fotoğraflı kartların üstünde başlık bulunmaz. */
+  baslik?: string
+  etiketler: { ad: string, kategori: string, gorsel?: string }[]
 }
