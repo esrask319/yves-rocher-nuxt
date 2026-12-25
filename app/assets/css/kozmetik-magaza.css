@@ -310,7 +310,7 @@ body {
   gap: var(--icon-button-gap);
 }
 
-.hizli-baglantilar button {
+.hizli-baglantilar :is(button, .hizli-favori-link) {
   position: relative;
   display: flex;
   width: var(--icon-button-size);
@@ -325,7 +325,7 @@ body {
   cursor: pointer;
 }
 
-.hizli-baglantilar button > svg,
+.hizli-baglantilar :is(button, .hizli-favori-link) > svg,
 .hizli-baglantilar button .simge-ile-rozet > svg {
   width: 25px;
   height: 25px;
