@@ -37,10 +37,10 @@ function devamEt(event: MouseEvent, yol: string) {
 </template>
 
 <style scoped>
-.hata-sayfasi { max-width: 720px; margin: clamp(36px, 12vh, 110px) auto; padding: 0 24px; line-height: 1.6; }
+.hata-sayfasi { display: flex; box-sizing: border-box; min-height: 100vh; flex-direction: column; align-items: center; justify-content: center; padding: 24px; background: #fff; line-height: 1.6; text-align: center; }
 .hata-kodu { margin: 0; color: #014e2e; font-size: clamp(40px, 8vw, 76px); font-weight: 700; line-height: 1; }
 h1 { margin: 16px 0 8px; }
-nav { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 24px; }
 a { padding: 8px 14px; border: 1px solid #014e2e; color: #014e2e; }
 a:first-child { background: #014e2e; color: #fff; }
 </style>
