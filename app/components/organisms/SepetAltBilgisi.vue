@@ -23,7 +23,7 @@ const odemeLogolari = [
         <div class="satir">
           <h2>Ödeme Yöntemleri</h2>
           <span class="odeme-logolari">
-            <img v-for="logo in odemeLogolari" :key="logo.dosya" :src="'/images/footer/' + logo.dosya + '.png'" :alt="logo.ad">
+            <span v-for="logo in odemeLogolari" :key="logo.dosya"><img :src="'/images/footer/' + logo.dosya + '.png'" :alt="logo.ad"></span>
           </span>
         </div>
         <div class="satir">
@@ -56,11 +56,15 @@ footer { background: #f3f3f3; }
 .sepet-alt-bilgi .telefon { font-size: 24px; }
 .satir { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; padding-top: 14px; border-top: 1px solid #ccc; }
 .odeme-logolari, .uygulama-logolari { display: flex; flex-wrap: wrap; gap: 8px; }
-.odeme-logolari img { box-sizing: border-box; width: 38px; height: 34px; padding: 0; border: 1px solid #000; border-radius: 4px; background: #fff; object-fit: cover; }
+.odeme-logolari span { box-sizing: border-box; display: grid; width: 38px; height: 34px; overflow: hidden; place-items: center; border: 1px solid #000; border-radius: 4px; background: #fff; }
+.odeme-logolari img { width: 36px; height: 36px; object-fit: contain; transform: scale(1.5); }
 .uygulama-logolari { gap: 16px; }
 .uygulama-logolari img { display: block; width: 125px; height: 37px; object-fit: contain; }
 .marka-metni { margin: 0; padding: 20px; background: #fff; font-size: 11px; letter-spacing: 3px; text-align: center; }
 .sepet-alt-bilgi nav { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 34px 22px -24px; }
 .sepet-alt-bilgi nav a { color: #333; font-size: 11px; text-decoration: none; }
 .sepet-alt-bilgi nav a:hover { text-decoration: underline; }
+@media (max-width: 900px) {
+  .sepet-avantajlari :deep(.avantajlar) { grid-template-columns: repeat(3, minmax(0, 1fr)); font-size: 11.5px; }
+}
 </style>

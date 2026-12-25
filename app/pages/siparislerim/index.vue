@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Yukleniyor from '~/components/atoms/Yukleniyor.vue'
 import Simge from '~/components/atoms/Simge.vue'
 import UrunGorseli from '~/components/atoms/UrunGorseli.vue'
 import { useSiparisGecmisi } from '~/composables/useSiparisGecmisi'
@@ -15,7 +16,7 @@ const tarihBicimi = new Intl.DateTimeFormat('tr-TR', { dateStyle: 'long' })
   <main>
     <h1 class="sr-only">Siparişlerim</h1>
     <p v-if="!kullanilabilir" role="status">Siparişlerinizi görmek için Firestore bağlantısı gerekli.</p>
-    <p v-else-if="status === 'idle' || status === 'pending'" role="status">Siparişler yükleniyor…</p>
+    <Yukleniyor v-else-if="status === 'idle' || status === 'pending'" mesaj="Siparişler yükleniyor…" />
     <div v-else-if="status === 'error'" role="alert">
       <p>Siparişler yüklenemedi.</p>
       <button type="button" class="hesap-dugmesi" @click="refresh()">Tekrar dene</button>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import Yukleniyor from '~/components/atoms/Yukleniyor.vue'
 import OnayKutusu from '~/components/atoms/OnayKutusu.vue'
 import AcilirBolum from '~/components/molecules/AcilirBolum.vue'
 import AdresFormu from '~/components/molecules/AdresFormu.vue'
@@ -117,7 +118,7 @@ async function siparisiOnayla() {
     <div v-else class="odeme-duzeni">
       <div v-if="adim === 'teslimat'">
         <NuxtLink class="geri-baglantisi" to="/sepet">Sepete Dön</NuxtLink>
-        <p v-if="yukleniyor" role="status">Adresler yükleniyor…</p>
+        <Yukleniyor v-if="yukleniyor" mesaj="Adresler yükleniyor…" />
         <p v-else-if="listeHatasi" role="alert">{{ listeHatasi }}</p>
         <template v-else-if="!adresler.length">
           <h1>Yeni teslimat adresi oluştur</h1>

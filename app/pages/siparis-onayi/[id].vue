@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Yukleniyor from '~/components/atoms/Yukleniyor.vue'
 import OdemeAdimlari from '~/components/molecules/OdemeAdimlari.vue'
 import SiparisOzeti from '~/components/molecules/SiparisOzeti.vue'
 import SiparisUrunleri from '~/components/molecules/SiparisUrunleri.vue'
@@ -16,7 +17,7 @@ const { kullanilabilir, siparis, status, refresh } = useSiparisDetayi()
   <main>
     <OdemeAdimlari :aktif="3" />
     <p v-if="!kullanilabilir" role="status">Sipariş kaydını görmek için Firestore bağlantısı gerekli.</p>
-    <p v-else-if="status === 'idle' || status === 'pending'" role="status">Sipariş yükleniyor…</p>
+    <Yukleniyor v-else-if="status === 'idle' || status === 'pending'" mesaj="Sipariş yükleniyor…" />
     <div v-else-if="status === 'error'" role="alert">
       <p>Sipariş yüklenemedi.</p>
       <button type="button" @click="refresh()">Tekrar dene</button>

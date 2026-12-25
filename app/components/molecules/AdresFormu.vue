@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { reactive, ref, useId } from 'vue'
-import type { AdresBilgileri } from '~/types/siparis'
-import { adresFormAlanlari, adresFormHatasi, adresFormuOlustur, formdanAdres, type AdresFormAlani, type AdresFormHatalari } from '~/utils/adres'
+import AlanEtiketi from '~/components/atoms/AlanEtiketi.vue'
+import FormMesaji from '~/components/atoms/FormMesaji.vue'
+import MetinGirdisi from '~/components/atoms/MetinGirdisi.vue'
+import type { AdresBilgileri, AdresFormAlani, AdresFormHatalari } from '~/types/siparis'
+import { adresFormAlanlari, adresFormHatasi, adresFormuOlustur, formdanAdres } from '~/utils/adres'
 
 const props = defineProps<{ adres?: AdresBilgileri, kaydediliyor: boolean }>()
 const emit = defineEmits<{ kaydet: [adres: AdresBilgileri] }>()
@@ -30,18 +33,18 @@ function gonder(olay: Event) {
     <div v-for="alan in adresFormAlanlari" :key="alan.ad" class="adres-alani"
       :class="{ gecerli: sonuclar[alan.ad] === '', hatali: sonuclar[alan.ad], ayir: 'ayir' in alan }">
       <div class="adres-girdisi">
-        <input :id="formId + '-' + alan.ad" v-model="form[alan.ad]" :name="alan.ad"
+        <MetinGirdisi :id="formId + '-' + alan.ad" v-model="form[alan.ad]" :name="alan.ad"
           :type="alan.ad === 'telefon' ? 'tel' : 'text'" :inputmode="'sayisal' in alan ? 'numeric' : undefined"
           :placeholder="'ornek' in alan ? alan.ornek : alan.etiket" :autocomplete="alan.otomatik" :maxlength="alan.max" required
           :aria-invalid="Boolean(sonuclar[alan.ad])"
           :aria-describedby="sonuclar[alan.ad] ? formId + '-' + alan.ad + '-hata' : undefined"
-          @blur="form[alan.ad] && denetle(alan.ad)">
-        <label :for="formId + '-' + alan.ad">{{ alan.etiket }}*</label>
+          @blur="form[alan.ad] && denetle(alan.ad)" />
+        <AlanEtiketi :alan="formId + '-' + alan.ad">{{ alan.etiket }}*</AlanEtiketi>
         <svg v-if="sonuclar[alan.ad] !== undefined" viewBox="0 0 24 24" aria-hidden="true">
           <path :d="sonuclar[alan.ad] ? 'm6 6 12 12M18 6 6 18' : 'm3 13 6 6L21 6'" />
         </svg>
       </div>
-      <p v-if="sonuclar[alan.ad]" :id="formId + '-' + alan.ad + '-hata'" class="adres-hatasi" role="alert">{{ sonuclar[alan.ad] }}</p>
+      <FormMesaji :id="formId + '-' + alan.ad + '-hata'" class="adres-hatasi" :metin="sonuclar[alan.ad] ?? ''" hata />
       <p v-if="'aciklama' in alan" class="adres-aciklamasi">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" /><path d="M12 11v6M12 7v.5" /></svg>{{ alan.aciklama }}
       </p>
@@ -66,7 +69,7 @@ input:placeholder-shown:not(:focus) + label { opacity: 0; }
 .hatali .adres-girdisi > svg { stroke: #b5124b; }
 .ayir::after { display: block; width: 75%; height: 1px; margin: 26px auto 6px; background: #777; content: ''; }
 p { margin: 0; }
-.adres-hatasi { margin-top: 8px; color: #b5124b; font-size: 13px; }
+p.adres-hatasi { margin-top: 8px; color: #b5124b; font-size: 13px; }
 .adres-aciklamasi { display: flex; align-items: center; gap: 8px; margin-top: 5px; font-size: 11px; }
 .adres-aciklamasi svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentcolor; stroke-width: 1.8; }
 .zorunlu-notu { margin-left: 5px; font-size: 13px; }

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import Yukleniyor from '~/components/atoms/Yukleniyor.vue'
 import AdresPenceresi from '~/components/organisms/AdresPenceresi.vue'
 import { useTeslimatAdresleri } from '~/composables/useTeslimatAdresleri'
 import type { AdresBilgileri, TeslimatAdresi } from '~/types/siparis'
@@ -58,7 +59,7 @@ async function adresSil(adres: TeslimatAdresi) {
     <p v-if="!kullanilabilir" role="status">Adresleri yönetmek için Firestore bağlantısı gerekli.</p>
     <template v-else>
       <button type="button" class="hesap-dugmesi" @click="pencereyiAc()">+ YENİ ADRES EKLE</button>
-      <p v-if="yukleniyor" role="status">Adresler yükleniyor…</p>
+      <Yukleniyor v-if="yukleniyor" mesaj="Adresler yükleniyor…" />
       <p v-else-if="listeHatasi" role="alert">{{ listeHatasi }}</p>
       <p v-else-if="!adresler.length">Kayıtlı adresiniz yok.</p>
 

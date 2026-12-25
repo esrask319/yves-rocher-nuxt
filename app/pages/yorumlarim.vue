@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Yukleniyor from '~/components/atoms/Yukleniyor.vue'
 import YildizPuani from '~/components/atoms/YildizPuani.vue'
 import { useDegerlendirmeler } from '~/composables/useDegerlendirmeler'
 import { urunDetayYolu } from '~/utils/katalog-yollari'
@@ -18,7 +19,7 @@ function yorumuSil(urunId: string) {
   <main>
     <h1><NuxtLink to="/hesabim" aria-label="Hesabıma dön" />Yorumlarım</h1>
     <p v-if="!kullanilabilir" role="status">Değerlendirmeler için Firestore bağlantısı gerekli.</p>
-    <p v-else-if="yukleniyor" role="status">Değerlendirmeler yükleniyor…</p>
+    <Yukleniyor v-else-if="yukleniyor" mesaj="Değerlendirmeler yükleniyor…" />
     <p v-else-if="listeHatasi" role="alert">{{ listeHatasi }}</p>
     <p v-else-if="!yorumlar.length">Henüz kaydedilmiş bir değerlendirmen yok. <NuxtLink to="/urunler">Ürünleri incele</NuxtLink>.</p>
     <ul v-else class="hesap-kartlari">

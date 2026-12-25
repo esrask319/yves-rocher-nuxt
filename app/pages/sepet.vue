@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, shallowRef } from 'vue'
+import Yukleniyor from '~/components/atoms/Yukleniyor.vue'
 import BilgiKutusu from '~/components/atoms/BilgiKutusu.vue'
 import AcilirBolum from '~/components/molecules/AcilirBolum.vue'
 import OnayPenceresi from '~/components/molecules/OnayPenceresi.vue'
@@ -13,9 +14,11 @@ import { useKimlikStore } from '~/stores/kimlik'
 import type { SepetKalemi } from '~/types/urun'
 import { sepetStokSiniri } from '~/utils/sepet'
 import { kurusuGoster } from '~/utils/siparis'
+import { useArayuzStore } from '~/stores/arayuz'
 
-useHead({ title: 'Sepetim 1/2' })
+useSeoMeta({ title: 'Sepetim 1/2', description: 'Sepetindeki ürünleri ve sipariş özetini incele.', ogTitle: 'Sepetim 1/2', ogDescription: 'Sepetindeki ürünleri ve sipariş özetini incele.' })
 
+const arayuz = useArayuzStore()
 const favoriler = useFavorilerStore()
 const kimlikStore = useKimlikStore()
 const { sepetStore, kalemler, araToplamKurus, standartKargoKurus, toplamKurus } = useSepetOzeti()
@@ -48,12 +51,12 @@ const alisverisYolu = typeof oncekiYol === 'string' && oncekiYol.startsWith('/')
         <AcilirBolum class="sepet-bolumu" baslik="Size Özel Ayrıcalıklar">
           <BilgiKutusu v-if="kimlikStore.oturumAcik">Hesabınıza tanımlı bir ayrıcalık bulunmuyor.</BilgiKutusu>
           <template v-else>
-            <BilgiKutusu>Size özel <strong>indirim ve hediyeler</strong> için <strong>giriş yapın.</strong></BilgiKutusu>
-            <NuxtLink class="sepet-dugmesi giris-dugmesi" :to="{ path: '/giris', query: { devam: 'sepet' } }">Ayrıcalıklarınız için giriş yapın</NuxtLink>
+            <BilgiKutusu>Sadece size özel <strong>indirim ve hediye fırsatları</strong> için <strong>giriş yapın.</strong></BilgiKutusu>
+            <NuxtLink class="sepet-dugmesi ayricalik-dugmesi" :to="{ path: '/giris', query: { devam: 'sepet' } }">Ayrıcalıklarınız için giriş yapın</NuxtLink>
           </template>
         </AcilirBolum>
 
-        <p v-if="sepetStore.durum === 'yukleniyor'" role="status">Hesap sepeti yükleniyor…</p>
+        <Yukleniyor v-if="sepetStore.durum === 'yukleniyor'" mesaj="Hesap sepeti yükleniyor…" />
         <p v-if="sepetStore.hata" role="alert">{{ sepetStore.hata }}</p>
         <button v-if="sepetStore.durum === 'hata'" type="button" @click="sepetStore.yenidenYukle()">Sepeti yeniden yükle</button>
 
@@ -65,7 +68,7 @@ const alisverisYolu = typeof oncekiYol === 'string' && oncekiYol.startsWith('/')
               :favoride="favoriler.favoriIdleri.has(String(urun.id))"
               @adet-degistir="adetDegistir({ urun, adet }, $event)" @favori-degistir="favoriler.favoriyiDegistir(urun)" />
           </AcilirBolum>
-          <SepetOnerileri :urun-idleri="satirlar.map(({ urun }) => String(urun.id))" @sepete-ekle="sepetStore.sepeteEkle" />
+          <SepetOnerileri :urun-idleri="satirlar.map(({ urun }) => String(urun.id))" @sepete-ekle="arayuz.karttanSepeteEkle" />
         </template>
         <div v-else-if="sepetStore.durum === 'yerel' || sepetStore.durum === 'hazir'" class="bos-sepet">
           <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M4 36h28v6a12 12 0 0 1-3 13H7a12 12 0 0 1-3-13ZM5 29h26v7H5ZM37 7h24l-4 40H41ZM40 47h18v9H40Z" /></svg>
@@ -92,4 +95,5 @@ const alisverisYolu = typeof oncekiYol === 'string' && oncekiYol.startsWith('/')
 .bos-sepet { display: grid; justify-items: center; margin-top: 72px; }
 .bos-sepet svg { width: 60px; fill: none; stroke: #000; stroke-width: 1.5; stroke-linejoin: round; }
 .bos-sepet p { margin: 18px 0 0; font-size: 22px; text-align: center; }
+.ayricalik-dugmesi { margin-top: 10px !important; border-radius: 8px !important; }
 </style>

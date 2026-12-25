@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Yukleniyor from '~/components/atoms/Yukleniyor.vue'
 import FavoriDugmesi from '~/components/atoms/FavoriDugmesi.vue'
 import { useFavorilerStore } from '~/stores/favoriler'
 import { useKimlikStore } from '~/stores/kimlik'
@@ -21,7 +22,7 @@ function gorselYolu(gorsel: string) {
     <p v-if="!kimlik.oturumAcik">
       Favorilerinizi hesabınızda saklamak için <NuxtLink to="/giris?devam=favorilerim">giriş yapın</NuxtLink>.
     </p>
-    <p v-if="favoriler.durum === 'yukleniyor'" role="status">Favoriler yükleniyor…</p>
+    <Yukleniyor v-if="favoriler.durum === 'yukleniyor'" mesaj="Favoriler yükleniyor…" />
     <p v-if="favoriler.hata" role="alert">{{ favoriler.hata }}</p>
     <button v-if="favoriler.durum === 'hata'" type="button" class="hesap-dugmesi" @click="favoriler.yenidenYukle()">Tekrar dene</button>
     <ul v-if="favoriler.favoriler.length" class="hesap-kartlari favori-listesi">

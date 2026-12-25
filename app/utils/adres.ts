@@ -1,7 +1,4 @@
-import type { AdresBilgileri, AdresFormBilgileri } from '~/types/siparis'
-
-export type AdresFormAlani = keyof AdresFormBilgileri
-export type AdresFormHatalari = Partial<Record<AdresFormAlani, string>>
+import type { AdresBilgileri, AdresFormAlani, AdresFormBilgileri, AdresFormHatalari } from '~/types/siparis'
 
 export const adresFormAlanlari = [
   { ad: 'baslik', etiket: 'Adres Adı', ornek: 'Adres Adınız', min: 2, max: 50, otomatik: 'off', aciklama: 'Örneğin Ev veya İş. Adres defterinizde bu adla görünür.' },

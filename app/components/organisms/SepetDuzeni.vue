@@ -28,6 +28,7 @@ main :deep(.sepet-dugmesi--acik) { margin-top: 6px; background: #fff; color: #01
 main :deep(.sepet-dugmesi--acik:hover) { background: #f3faf4; }
 @media (max-width: 900px) {
   main :deep(.sepet-duzeni) { grid-template-columns: minmax(0, 1fr); }
-  main :deep(.siparis-ozeti) { position: static; }
+  main :deep(.siparis-ozeti) { position: static; box-shadow: none; }
+  main :deep(.sepet-dugmesi:has(span + span)) { justify-content: space-around; }
 }
 </style>

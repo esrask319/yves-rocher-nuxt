@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
+import FormMesaji from '~/components/atoms/FormMesaji.vue'
 import type { DenemeKarti } from '~/types/siparis'
 import { bosKart, cvvBicimle, denemeKartNumarasi, kartHatalari, kartNumarasiniBicimle, sonKullanmayiBicimle } from '~/utils/kart'
 
@@ -56,7 +57,7 @@ function gonder(olay: Event) {
           :aria-describedby="hatalar[alan.ad] ? formId + '-' + alan.ad + '-hata' : undefined" @input="yaz(alan, $event)">
       </label>
     </div>
-    <p v-for="hata in hataListesi" :id="formId + '-' + hata.ad + '-hata'" :key="hata.ad" class="kart-hatasi" role="alert">{{ hata.metin }}</p>
+    <FormMesaji v-for="hata in hataListesi" :id="formId + '-' + hata.ad + '-hata'" :key="hata.ad" class="kart-hatasi" :metin="hata.metin ?? ''" hata />
     <div class="kart-secenekleri">
       <label><input type="checkbox" disabled> 3D Secure ile ödemek istiyorum</label>
       <label><input type="checkbox" disabled> Kartımı saklamak istiyorum</label>
@@ -80,7 +81,7 @@ function gonder(olay: Event) {
 .kart-alanlari label:focus-within { box-shadow: inset 0 0 0 2px #014e2e; }
 .kart-alanlari input:focus-visible { outline: none; }
 .kart-alanlari .hatali { background: #fdf1f5; box-shadow: inset 0 0 0 1px #b5124b; }
-.kart-hatasi { margin: 8px 0 0; color: #b5124b; font-size: 13px; }
+p.kart-hatasi { margin: 8px 0 0; color: #b5124b; font-size: 13px; }
 .kart-secenekleri { display: grid; gap: 14px; margin-top: 14px; padding: 14px; border: 1px solid #ddd; }
 .kart-secenekleri label { display: flex; align-items: center; gap: 16px; color: #555; }
 .kart-secenekleri input { width: 19px; height: 19px; margin: 0; }

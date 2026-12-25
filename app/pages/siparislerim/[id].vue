@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Yukleniyor from '~/components/atoms/Yukleniyor.vue'
 import SiparisOzeti from '~/components/molecules/SiparisOzeti.vue'
 import SiparisUrunleri from '~/components/molecules/SiparisUrunleri.vue'
 import { useSiparisDetayi } from '~/composables/useSiparisDetayi'
@@ -16,7 +17,7 @@ const tarihBicimi = new Intl.DateTimeFormat('tr-TR', { dateStyle: 'medium' })
   <main>
     <h1><NuxtLink to="/siparislerim" aria-label="Siparişlerime dön" />Sipariş detayı</h1>
     <p v-if="!kullanilabilir" role="status">Sipariş kaydını görmek için Firestore bağlantısı gerekli.</p>
-    <p v-else-if="status === 'idle' || status === 'pending'" role="status">Sipariş yükleniyor…</p>
+    <Yukleniyor v-else-if="status === 'idle' || status === 'pending'" mesaj="Sipariş yükleniyor…" />
     <div v-else-if="status === 'error'" role="alert">
       <p>Sipariş yüklenemedi.</p>
       <button type="button" @click="refresh()">Tekrar dene</button>

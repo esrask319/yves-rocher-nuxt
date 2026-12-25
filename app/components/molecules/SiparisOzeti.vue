@@ -37,15 +37,15 @@ const indirimsiz = computed(() => indirimsizToplamKurus(props.kalemler))
 </template>
 
 <style scoped>
-.siparis-ozeti { --bolum-baslik-agirligi: 500; padding: 16px; background: #fff; box-shadow: 0 3px 16px rgb(0 0 0 / 14%); color: #000; font-family: Montserrat, Arial, sans-serif; font-size: 14px; }
+.siparis-ozeti { --bolum-baslik-agirligi: 600; padding: 16px; background: #fff; box-shadow: 0 3px 16px rgb(0 0 0 / 14%); color: #000; font-family: Montserrat, Arial, sans-serif; font-size: 14px; }
 .siparis-ozeti :deep(h2) { margin-bottom: 8px; }
 dl { display: grid; gap: 8px; margin: 0; }
-dl div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 8px; font-weight: 500; }
+dl div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 8px; font-size: 13px; font-weight: 600; }
 dl .ara-toplam { font-size: 15px; font-weight: 700; }
 dl .ara-toplam small { font-size: 11px; }
-dl .kargo { flex-wrap: wrap; min-height: 38px; background: #f8f8f8; }
+dl .kargo { flex-wrap: wrap; row-gap: 6px; min-height: 38px; padding-block: 8px; border-radius: 4px; background: #f8f8f8; }
 dl .kargo dd { font-size: 12px; }
-dl .kargo .kargo-ilerlemesi { flex-basis: 100%; margin-top: -6px; padding-bottom: 12px; font-size: 14px; font-weight: 400; }
+dl .kargo .kargo-ilerlemesi { flex-basis: 100%; padding-bottom: 4px; font-size: 11.5px; font-weight: 400; }
 progress { display: block; width: 100%; height: 4px; margin-top: 8px; border: 0; border-radius: 2px; background: #bbb; appearance: none; }
 progress::-webkit-progress-bar { border-radius: 2px; background: #bbb; }
 progress::-webkit-progress-value { border-radius: 2px; background: #014e2e; }

@@ -67,3 +67,7 @@ export interface Siparis extends SiparisBilgileri {
   id: string
   olusturulma: Date | null
 }
+
+export type AdresFormAlani = keyof AdresFormBilgileri
+
+export type AdresFormHatalari = Partial<Record<AdresFormAlani, string>>
