@@ -34,6 +34,7 @@ const sonuc = computed(() => secim.value ? secenekler[secim.value] : undefined)
 </template>
 
 <style scoped>
+h1 { margin: 26px 0 18px; color: #014e2e; font-size: 26px; }
 .cilt-rehberi { max-width: 760px; }
 fieldset { display: grid; gap: 12px; margin-block: 20px; padding: 16px; border: 1px solid #c9d9ce; }
 label { display: flex; gap: 8px; align-items: center; }

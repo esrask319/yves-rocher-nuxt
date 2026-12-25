@@ -1,8 +1,7 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
+import type { SiralamaTuru } from '../types/katalog'
 import type { Urun } from '../types/urun'
-
-export type SiralamaTuru = 'varsayilan' | 'fiyat-artan' | 'fiyat-azalan'
 
 export const useMagazaStore = defineStore('magaza', () => {
   const hediyeSetleri = ref<Urun[]>([])

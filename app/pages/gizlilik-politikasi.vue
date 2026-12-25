@@ -9,7 +9,7 @@ const sayfa = useBilgiSayfasi('gizlilik')
   <BilgiSayfasi :sayfa="sayfa">
     <h2>Hesap ve teslimat bilgileri</h2>
     <p>
-      Deneme hesabının e-posta ve giriş işlemleri Firebase Authentication ile yürütülür.
+      Deneme hesabının telefon, e-posta ve giriş işlemleri Firebase Authentication ile yürütülür.
       Firestore, görünen adı, kaydedilen örnek teslimat adreslerini ve onaylanan deneme siparişlerini hesap kimliğiyle ilişkilendirir.
       Yerel çalıştırmada bu işlemler Firebase emülatöründe gerçekleşir.
     </p>

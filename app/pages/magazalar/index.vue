@@ -46,7 +46,7 @@ function sec(slug: string) {
       <nav class="sayfa-yolu" aria-label="Sayfa yolu"><NuxtLink to="/">Anasayfa</NuxtLink> &gt; <span aria-current="page">Tüm mağazalar</span></nav>
       <section class="magaza-arama">
         <div>
-          <h1><strong>SİZE EN YAKIN<br />MAĞAZAMIZI</strong> KEŞFEDİN!</h1>
+          <h1><strong>SİZE EN YAKIN<br />MAĞAZAMIZI</strong> <span>KEŞFEDİN!</span></h1>
           <p>Mağazalarımızda size özel kampanya ve ayrıcalıklardan yararlanabilir, ürünlerimizi deneyebilir ve güzellik uzmanlarımızdan anında destek alabilirsiniz.</p>
           <form role="search" @submit.prevent="ara">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7" /><path d="m16 16 5.5 5.5" /></svg>
@@ -109,7 +109,7 @@ form { display: flex; align-items: center; max-width: 476px; height: 50px; margi
 form svg { flex: none; width: 26px; height: 26px; margin-inline-start: 9px; fill: none; stroke: #333; stroke-width: 1.6; }
 input { flex: 1; min-width: 0; height: 100%; padding: 0 6px; border: 0; background: none; color: #000; font: 700 14px/1 Montserrat, Arial, sans-serif; text-transform: uppercase; }
 input::placeholder { color: #767676; font-weight: 400; }
-form:focus-within { outline: 2px solid #014e2e; outline-offset: 1px; }
+form:focus-within { border-color: #014e2e; box-shadow: 0 0 0 1px #014e2e; }
 input:focus { outline: 0; }
 form button { height: 100%; padding: 0 20px; border: 0; background: #014e2e; color: #fff; font: 700 14px/1 Montserrat, Arial, sans-serif; cursor: pointer; }
 form .temizle { display: grid; place-items: center; padding: 0 10px; background: none; color: #000; }
@@ -139,10 +139,17 @@ aside > p { margin: -13px 0 26px; padding-block: 12px; border-block: 1px solid #
 aside > a:hover { background: #003b22; }
 .kapat { position: absolute; inset-block-start: 2px; inset-inline-end: 4px; display: grid; padding: 4px; border: 0; background: none; color: #000; cursor: pointer; }
 @media (max-width: 1000px) {
-  .magaza-arama { grid-template-columns: minmax(0, 1fr); padding: 0; }
+  .magaza-arama { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 58px; margin-inline-end: -16px; padding-inline-start: 5px; }
+  .magaza-arama p { color: #333; }
+  h1 { margin-block-start: 22px; }
+  h1 span { display: block; }
+  .tum-magazalar { display: inline-block; margin-block-end: 32px; }
   .sonuc-alani { grid-template-columns: minmax(0, 1fr); height: auto; }
   .sonuc-alani ul { max-height: 480px; padding: 0; }
   .sonuc-alani li button { grid-template-columns: 96px minmax(0, 1fr); }
   .harita-alani { height: 560px; }
+}
+@media (max-width: 640px) {
+  .magaza-arama { grid-template-columns: minmax(0, 1fr); gap: 22px; margin-inline-end: 0; padding: 0; }
 }
 </style>

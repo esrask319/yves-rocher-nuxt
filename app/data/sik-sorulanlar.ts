@@ -1,16 +1,10 @@
-export interface SikSorulan {
-  soru: string
-  cevap: string
-  baglanti?: { ad: string, yol: string }
-  /** Sağdaki kısa listede de gösterilir. */
-  one?: boolean
-}
+import type { SikSorulan } from '../types/bilgi'
 
 /** Yanıtlar bu projedeki işleyişi anlatır. */
 export const sikSorulanBolumler = [
   {
     id: 'hesap', ad: 'HESAP HAKKINDA', simge: 'hesapKilidi', sorular: [
-      { soru: 'Nasıl yeni bir hesap açabilirim?', cevap: 'Üstteki kişi simgesinden Üye Ol seçeneğine gidin, ad, soyad, e-posta ve şifrenizi yazın.', baglanti: { ad: 'Üye ol', yol: '/kayit' }, one: true },
+      { soru: 'Nasıl yeni bir hesap açabilirim?', cevap: 'Üstteki kişi simgesine basıp telefon numaranızı doğrulayın, sonra adınızı ve soyadınızı yazın. İsterseniz e-posta ve şifreyle de hesap açabilirsiniz.', baglanti: { ad: 'Üye ol', yol: '/kayit' }, one: true },
       { soru: 'Şifremi nasıl değiştirebilirim?', cevap: 'Giriş yaptıysanız Kişisel Bilgilerim sayfasından, yapmadıysanız şifre sıfırlama sayfasından bağlantı isteyin. Yerel denemede bağlantı Firebase emülatörünün çıktısında görünür.', baglanti: { ad: 'Şifremi sıfırla', yol: '/sifre-sifirla' }, one: true },
       { soru: 'Adımı nasıl değiştirebilirim?', cevap: 'Hesabınıza giriş yapıp Kişisel Bilgilerim sayfasında adınızı güncelleyin.', baglanti: { ad: 'Kişisel Bilgilerim', yol: '/kisisel-bilgilerim' } },
       { soru: 'Teslimat adresimi nasıl eklerim?', cevap: 'Adreslerim sayfasında yeni adres ekleyebilir, kayıtlı adresleri düzenleyebilir veya silebilirsiniz.', baglanti: { ad: 'Adreslerim', yol: '/adreslerim' } },

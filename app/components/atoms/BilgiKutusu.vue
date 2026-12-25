@@ -1,3 +1,7 @@
+<script setup lang="ts">
+// Bilgi simgesi ve kısa açıklama kutusu.
+</script>
+
 <template>
   <div class="bilgi-kutusu">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" /><path d="M12 11v6M12 7v.5" /></svg>

@@ -3,7 +3,8 @@ import { computed, nextTick, ref } from 'vue'
 import Simge from '~/components/atoms/Simge.vue'
 import KesifVeAvantajlar from '~/components/organisms/KesifVeAvantajlar.vue'
 import { useBilgiSayfasi } from '~/composables/useBilgiSayfasi'
-import { sikSorulanBolumler, type SikSorulan } from '~/data/sik-sorulanlar'
+import { sikSorulanBolumler } from '~/data/sik-sorulanlar'
+import type { SikSorulan } from '~/types/bilgi'
 
 const sayfa = useBilgiSayfasi('sss')
 const seciliBolum = ref('')
@@ -85,7 +86,7 @@ aside section { border: 1px solid #e2e2e2; }
 .bize-ulasin :deep(path) { stroke-width: 1.1; }
 .one-cikan-sorular { margin-inline: 30px; padding: 11px 12px 28px; }
 .one-cikan-sorular ul { margin: 14px 0 0; padding-left: 16px; }
-.one-cikan-sorular button { padding: 0; vertical-align: top; border: 0; background: none; color: #000; line-height: 1.2; text-align: left; }
+.one-cikan-sorular button { min-height: 24px; padding: 0; vertical-align: top; border: 0; background: none; color: #000; line-height: 1.2; text-align: left; }
 .one-cikan-sorular button:hover { text-decoration: underline; }
 .sss-yanitlari { margin: 44px 11px 0; scroll-margin-top: 150px; }
 .sss-yanitlari h2 { font-size: 18px; }

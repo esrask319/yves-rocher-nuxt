@@ -1,6 +1,6 @@
 import type { MagazaKaydi } from '~/types/magaza'
 
-function sadelestir(metin: string) {
+export function sadelestir(metin: string) {
   return metin.toLocaleLowerCase('tr-TR').normalize('NFD').replace(/\p{M}/gu, '').replaceAll('ı', 'i')
 }
 

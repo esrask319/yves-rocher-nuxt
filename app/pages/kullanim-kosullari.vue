@@ -15,7 +15,7 @@ const sayfa = useBilgiSayfasi('kosullar')
 
     <h2>Hesap ve sipariş denemesi</h2>
     <p>
-      Hesap oluştururken örnek bir e-posta adresi kullan.
+      Hesap oluştururken örnek bir telefon numarası veya e-posta adresi kullan.
       Sepet, teslimat ve ödeme ekranları alışveriş akışını simüle eder.
       Onaylanan deneme siparişleri <NuxtLink to="/siparislerim">Siparişlerim</NuxtLink> bölümünde görünür.
     </p>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, useId } from 'vue'
-import type { TanitimBolumu } from '~/data/bakim-bolumleri'
+import type { TanitimBolumu } from '~/types/bilgi'
 
 const props = defineProps<{
   baslik: string
