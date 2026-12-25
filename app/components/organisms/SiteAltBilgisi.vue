@@ -38,6 +38,14 @@ onUnmounted(() => {
   window.removeEventListener('pointerdown', altFooterUlkeDisinaTiklandi)
   window.removeEventListener('keydown', altFooterUlkeKlavyeKisayolu)
 })
+
+const sosyalMedya = [
+  { ad: 'Facebook', adres: 'https://www.facebook.com/YvesRocherTurkey', gorsel: 'facebook' },
+  { ad: 'Instagram', adres: 'https://www.instagram.com/yvesrocherturkiye/', gorsel: 'instagram' },
+  { ad: 'YouTube', adres: 'https://www.youtube.com/user/YvesRocherTurkiye', gorsel: 'youtube' },
+  { ad: 'LinkedIn', adres: 'https://www.linkedin.com/company/yves-rocher/home/', gorsel: 'linkedin' },
+  { ad: 'TikTok', adres: 'https://www.tiktok.com/@yvesrocherturkiye', gorsel: 'tiktok' },
+]
 </script>
 
 <template>
@@ -106,17 +114,17 @@ onUnmounted(() => {
             </div>
 
             <div class="site-footer-rozet-sirasi">
-              <img
+              <img loading="lazy"
                 class="site-footer-is-yeri"
                 src="/images/footer/is-yeri-rozetleri.png"
                 alt="Güvenli iş yeri rozetleri"
               />
-              <img
+              <img loading="lazy"
                 class="site-footer-trustbuy"
                 src="/images/footer/trustbuy-95.png"
                 alt="Trustbuy güven rozeti"
               />
-              <img
+              <img loading="lazy"
                 class="site-footer-qr"
                 src="/images/footer/etbis-qr.png"
                 alt="ETBİS kayıt QR kodu"
@@ -128,25 +136,25 @@ onUnmounted(() => {
                 <h3>Ödeme Yöntemleri</h3>
                 <div class="site-footer-odeme-logolari">
                   <span class="site-footer-odeme-karti">
-                    <img src="/images/footer/iyzico.png" alt="iyzico" />
+                    <img loading="lazy" src="/images/footer/iyzico.png" alt="iyzico" />
                   </span>
                   <span class="site-footer-odeme-karti">
-                    <img src="/images/footer/mastercard.png" alt="Mastercard" />
+                    <img loading="lazy" src="/images/footer/mastercard.png" alt="Mastercard" />
                   </span>
                   <span class="site-footer-odeme-karti">
-                    <img src="/images/footer/maestro.png" alt="Maestro" />
+                    <img loading="lazy" src="/images/footer/maestro.png" alt="Maestro" />
                   </span>
                   <span class="site-footer-odeme-karti">
-                    <img src="/images/footer/visa.png" alt="Visa" />
+                    <img loading="lazy" src="/images/footer/visa.png" alt="Visa" />
                   </span>
                   <span class="site-footer-odeme-karti">
-                    <img src="/images/footer/visa-electron.png" alt="Visa Electron" />
+                    <img loading="lazy" src="/images/footer/visa-electron.png" alt="Visa Electron" />
                   </span>
                   <span class="site-footer-odeme-karti">
-                    <img src="/images/footer/american-express.png" alt="American Express" />
+                    <img loading="lazy" src="/images/footer/american-express.png" alt="American Express" />
                   </span>
                   <span class="site-footer-odeme-karti">
-                    <img src="/images/footer/troy.png" alt="TROY" />
+                    <img loading="lazy" src="/images/footer/troy.png" alt="TROY" />
                   </span>
                 </div>
               </div>
@@ -154,10 +162,10 @@ onUnmounted(() => {
                 <h3>Uygulamamıza Buradan Ulaşabilirsiniz</h3>
                 <div class="site-footer-uygulama-logolari">
                   <a href="https://apps.apple.com/tr/app/yves-rocher-beaut%C3%A9-makeup/id485296924">
-                    <img src="/images/footer/app-store.png" alt="App Store’da uygulamayı aç" />
+                    <img loading="lazy" src="/images/footer/app-store.png" alt="App Store’da uygulamayı aç" />
                   </a>
                   <a href="https://play.google.com/store/apps/details?id=com.yvesrocher">
-                    <img src="/images/footer/google-play.png" alt="Google Play’de uygulamayı aç" />
+                    <img loading="lazy" src="/images/footer/google-play.png" alt="Google Play’de uygulamayı aç" />
                   </a>
                 </div>
               </div>
@@ -172,10 +180,9 @@ onUnmounted(() => {
         <div class="site-footer-sosyal">
           <span>TAKİPTE KALIN</span>
           <div class="site-footer-sosyal-ikonlar">
-            <a href="https://www.facebook.com/YvesRocherTurkey"><img src="/images/footer/facebook.png" alt="Facebook" /></a>
-            <a href="https://www.instagram.com/yvesrocherturkiye/"><img src="/images/footer/instagram.png" alt="Instagram" /></a>
-            <a href="https://www.tiktok.com/@yvesrocher"><img src="/images/footer/tiktok.png" alt="TikTok" /></a>
-            <a href="https://www.youtube.com/@YvesRocherTurkiye"><img src="/images/footer/youtube.png" alt="YouTube" /></a>
+            <a v-for="{ ad, adres, gorsel } in sosyalMedya" :key="ad" :href="adres" target="_blank" rel="noopener noreferrer">
+              <img loading="lazy" :src="`/images/footer/${gorsel}.png`" :alt="ad + ' (yeni sekmede açılır)'" />
+            </a>
           </div>
         </div>
         <div ref="altFooterUlkeSecici" class="site-footer-ulke">

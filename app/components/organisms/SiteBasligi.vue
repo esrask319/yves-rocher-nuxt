@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onMounted, onUnmounted, ref } from 'vue'
+import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import AdetRozeti from '~/components/atoms/AdetRozeti.vue'
 import BildirimListesi from '~/components/molecules/BildirimListesi.vue'
 import MenuPaneli from '~/components/organisms/MenuPaneli.vue'
@@ -26,13 +26,14 @@ defineExpose({ satir, menu })
 
 const menuAcik = ref(false)
 const menuBildirimleriAcik = ref(false)
+const bildirimlerAcik = ref(false)
+const bildirimAlani = ref<HTMLElement | null>(null)
 let menuyuAcan: HTMLElement | null = null
 let menuOncekiBodyOverflow = ''
 
 function hesabiGoster() {
   menuKapat()
-  if (kimlikStore.oturumAcik) return navigateTo('/hesabim')
-  arayuz.pencereyiAc({ tur: 'giris' })
+  return navigateTo(kimlikStore.oturumAcik ? '/hesabim' : '/giris')
 }
 
 function sepetiGoster() {
@@ -76,7 +77,25 @@ function menuKapat() {
   nextTick(() => menuyuAcan?.focus({ preventScroll: true }))
 }
 
+function bildirimleriKapat(odakla = false) {
+  if (!bildirimlerAcik.value) return
+  bildirimlerAcik.value = false
+  if (odakla) bildirimAlani.value?.querySelector('button')?.focus()
+}
+
+function bildirimiSec(id: string) {
+  bildirimiOku(id)
+  bildirimleriKapat()
+}
+
+function disariTiklandi(olay: PointerEvent) {
+  if (!bildirimAlani.value?.contains(olay.target as Node)) bildirimleriKapat()
+}
+
+watch(() => route.fullPath, () => bildirimleriKapat())
+
 function menuKlavyeKisayolu(event: KeyboardEvent) {
+  if (event.key === 'Escape') bildirimleriKapat(true)
   if (menuAcik.value && event.key === 'Escape') {
     event.preventDefault()
     menuKapat()
@@ -88,15 +107,19 @@ function menuBildirimiSec(id: string) {
   menuKapat()
 }
 
-function menuKisayoluSec(yol: '/bildirimler' | '/magazalar' | '/siparislerim' | '/hesabim' | '/giris') {
+function menuKisayoluSec(yol: '/magazalar' | '/siparislerim' | '/hesabim' | '/giris') {
   menuKapat()
   return navigateTo(yol)
 }
 
-onMounted(() => window.addEventListener('keydown', menuKlavyeKisayolu))
+onMounted(() => {
+  window.addEventListener('keydown', menuKlavyeKisayolu)
+  document.addEventListener('pointerdown', disariTiklandi)
+})
 onUnmounted(() => {
   if (menuAcik.value) document.body.style.overflow = menuOncekiBodyOverflow
   window.removeEventListener('keydown', menuKlavyeKisayolu)
+  document.removeEventListener('pointerdown', disariTiklandi)
 })
 </script>
 
@@ -125,31 +148,37 @@ onUnmounted(() => {
       </button>
       <UrunArama />
       <nav class="hizli-baglantilar" aria-label="Hesap ve mağaza bağlantıları">
-        <button
-          type="button"
-          class="bildirim-dugmesi"
-          aria-label="Bildirimler"
-          @click="menuKisayoluSec('/bildirimler')"
-        >
-          <span class="simge-ile-rozet">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
-              <path d="M10 21h4" />
-            </svg>
-            <span v-if="okunmamisBildirimler.length" class="bildirim-rozeti wbell-304492-badge">
-              {{ okunmamisBildirimler.length }}
+        <div ref="bildirimAlani" class="bildirim-alani">
+          <button
+            type="button"
+            class="bildirim-dugmesi"
+            aria-label="Bildirimler"
+            :aria-expanded="bildirimlerAcik"
+            aria-controls="bildirim-paneli"
+            @click="bildirimlerAcik = !bildirimlerAcik"
+          >
+            <span class="simge-ile-rozet">
+              <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3.800c-4 0-6.300 2.700-6.300 6.200 0 4-.7 5.500-2.200 7.800-.5 1-.1 1.600 1 1.600h15c1.100 0 1.500-.6 1-1.600-1.500-2.300-2.200-3.800-2.200-7.800 0-3.500-2.300-6.200-6.300-6.200Z" /><path d="M11 21.500a3 3 0 0 0 6 0" /></svg>
+              <span v-if="okunmamisBildirimler.length" class="bildirim-rozeti wbell-304492-badge">
+                {{ okunmamisBildirimler.length }}
+              </span>
             </span>
-          </span>
-        </button>
+          </button>
+          <section v-if="bildirimlerAcik" id="bildirim-paneli" class="bildirim-paneli" aria-labelledby="bildirim-paneli-basligi">
+            <h2 id="bildirim-paneli-basligi">
+              <NuxtLink to="/bildirimler">Bildirimler</NuxtLink>
+              <span v-if="okunmamisBildirimler.length">{{ okunmamisBildirimler.length }} yeni</span>
+            </h2>
+            <BildirimListesi :bildirimler="okunmamisBildirimler" @sec="bildirimiSec" />
+          </section>
+        </div>
         <button
           type="button"
           class="aciklamali-simge"
           aria-label="Favoriler"
           @click="favorileriGoster"
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.8 4.8 0 0 1 12 6.5a4.8 4.8 0 0 1 8.8 2.3Z" />
-          </svg>
+          <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 26.500c-3.500-4.200-8-7.700-10.700-11.700C-1 8.300 2.500 1.800 8 1.800c3 0 5 2 6 4.500 1-2.500 3-4.500 6-4.500 5.500 0 9 6.500 4.700 13C22 18.800 17.500 22.300 14 26.500Z" /></svg>
           <span class="navbar-tooltip" aria-hidden="true">Favorilerim</span>
         </button>
         <button
@@ -158,23 +187,16 @@ onUnmounted(() => {
           aria-label="Mağazalar"
           @click="menuKisayoluSec('/magazalar')"
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 22s8-7.3 8-13a8 8 0 1 0-16 0c0 5.7 8 13 8 13Z" />
-            <circle cx="12" cy="9" r="2.5" />
-          </svg>
+          <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 27.300C11.500 23 3 18 3 10.500 3 5 8 1.500 14 1.500s11 3.500 11 9C25 18 16.500 23 14 27.300Z" /><ellipse cx="14" cy="10.600" rx="6.500" ry="5.700" /></svg>
           <span class="navbar-tooltip" aria-hidden="true">Mağazalar</span>
         </button>
         <button
           type="button"
           class="aciklamali-simge"
           aria-label="Hesabım"
-          :aria-haspopup="kimlikStore.oturumAcik ? undefined : 'dialog'"
           @click="hesabiGoster"
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="8" r="4" />
-            <path d="M4 21a8 8 0 0 1 16 0" />
-          </svg>
+          <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="8.400" r="7.200" /><path d="M1.500 27.600c-2-6.100 3.500-9.100 12.500-9.100s14.500 3 12.500 9.100" /></svg>
           <span v-if="kimlikStore.kullanici?.ad" class="hesap-adi">{{ kimlikStore.kullanici.ad.split(' ')[0] }}</span>
           <span class="navbar-tooltip" aria-hidden="true">Hesabım</span>
         </button>
@@ -185,9 +207,7 @@ onUnmounted(() => {
           @click="sepetiGoster"
         >
           <span class="simge-ile-rozet">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M5.5 8h13a1 1 0 0 1 1 .9l1.3 11a1 1 0 0 1-1 1.1H4.2a1 1 0 0 1-1-1.1l1.3-11a1 1 0 0 1 1-.9ZM8.5 11V6.5a3.5 3.5 0 0 1 7 0V11" />
-            </svg>
+            <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M8.800 12V6a5.200 5 0 0 1 10.400 0v6" /><path d="M4.800 8Q14 6.200 23.200 8l3.600 16.500q.4 2.700-2.500 2.700H3.700q-2.900 0-2.500-2.700Z" /></svg>
             <AdetRozeti :adet="sepetStore.sepetAdetToplami" class="sepet-adet" />
           </span>
           <span class="navbar-tooltip" aria-hidden="true">Sepetim</span>

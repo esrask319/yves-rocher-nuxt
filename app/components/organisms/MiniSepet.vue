@@ -8,10 +8,18 @@ import type { UrunDetayYaniti } from '~/types/katalog'
 import type { SepeteEklenenUrun, UrunKartiVerisi } from '~/types/urun'
 import { urunDetayYolu } from '~/utils/katalog-yollari'
 
-const props = defineProps<{ urun: SepeteEklenenUrun, sepetAdedi: number }>()
-const emit = defineEmits<{ kapat: [], 'sepete-ekle': [urun: UrunKartiVerisi] }>()
+const props = defineProps<{
+  urun: SepeteEklenenUrun
+  sepetAdedi: number
+  /** Ürün sepete eklenmeden önce rengini sordurur. */
+  renkSecimi?: boolean
+}>()
+const emit = defineEmits<{ kapat: [], 'sepete-ekle': [urun: UrunKartiVerisi], 'rengi-ekle': [urun: UrunKartiVerisi] }>()
 
-const { data } = useFetch<UrunDetayYaniti>(() => '/api/urunler/' + encodeURIComponent(String(props.urun.id)), { lazy: true, server: false })
+const secilenId = ref(String(props.urun.id))
+watch(() => props.urun, urun => { secilenId.value = String(urun.id) })
+const { data, status } = useFetch<UrunDetayYaniti>(() => '/api/urunler/' + encodeURIComponent(secilenId.value), { lazy: true, server: false })
+const secilenRenk = computed(() => data.value?.renkler.find(({ id }) => id === secilenId.value))
 const oneriler = computed(() => data.value?.benzerUrunler.slice(0, 4) ?? [])
 
 const route = useRoute()
@@ -42,12 +50,40 @@ watch([oneriler, liste], () => {
 <template>
   <PanelPenceresi class="mini-sepet" baslik="Ürün Sepete Eklendi" cekmece kapatma-etiketi="Sepet panelini kapat" @kapat="emit('kapat')">
     <template #baslik>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" /><path d="m7 12.5 3.5 3.5L17 8.5" /></svg>
-      Ürün Sepete Eklendi
-      <AdetRozeti :adet="sepetAdedi" class="mini-sepet-adedi" />
+      <template v-if="renkSecimi">Renk Seçin</template>
+      <template v-else>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" /><path d="m7 12.5 3.5 3.5L17 8.5" /></svg>
+        Ürün Sepete Eklendi
+        <AdetRozeti :adet="sepetAdedi" class="mini-sepet-adedi" />
+      </template>
     </template>
 
-    <div class="eklenen-urun">
+    <template v-if="renkSecimi">
+      <p v-if="!data" class="renk-durumu" role="status">{{ status === 'error' ? 'Renkler yüklenemedi.' : 'Renkler yükleniyor…' }}</p>
+      <section v-else class="renk-secimi" :aria-busy="status === 'pending'">
+        <div class="eklenen-urun">
+          <UrunGorseli :src="data.urun.gorsel" alt="" />
+          <div>
+            <strong>{{ data.urun.kartAdi ?? data.urun.ad }}</strong>
+            <p>{{ data.urun.miktar }}</p>
+            <p>{{ secilenRenk?.ad }}</p>
+            <p class="renk-fiyati"><b>{{ data.urun.fiyat?.toFixed(2) }} TL</b> <s v-if="data.urun.fiyatKarsilastirmasi">{{ data.urun.fiyatKarsilastirmasi.oncekiFiyat.toFixed(2) }} TL</s></p>
+          </div>
+        </div>
+        <p>Renk : <strong>{{ secilenRenk?.ad }}</strong></p>
+        <ul>
+          <li v-for="renk in data.renkler" :key="renk.id">
+            <button type="button" :style="{ background: renk.renk }" :title="renk.ad" :aria-label="renk.ad" :aria-pressed="renk.id === secilenId" @click="secilenId = renk.id" />
+          </li>
+        </ul>
+        <button type="button" class="renk-sepet" :disabled="status === 'pending' || !data.urun.stokta" @click="emit('rengi-ekle', data.urun)">
+          <span>{{ data.urun.stokta ? 'Sepete Ekle' : 'Tükendi' }}</span><span class="renk-fiyati"><b>{{ data.urun.fiyat?.toFixed(2) }} TL</b> <s v-if="data.urun.fiyatKarsilastirmasi">{{ data.urun.fiyatKarsilastirmasi.oncekiFiyat.toFixed(2) }} TL</s></span>
+        </button>
+        <NuxtLink class="renk-urun-baglantisi" :to="urunDetayYolu(secilenId)" @click="emit('kapat')">Ürün Sayfasına Git</NuxtLink>
+      </section>
+    </template>
+
+    <div v-else class="eklenen-urun">
       <UrunGorseli :src="urun.gorsel" :yedek-src="urun.yedekGorsel" alt="" />
       <div>
         <strong>{{ urun.ad }}</strong>
@@ -70,7 +106,7 @@ watch([oneriler, liste], () => {
       </button>
     </section>
 
-    <div class="mini-sepet-alt"><NuxtLink to="/sepet" @click="emit('kapat')">Sepete Git</NuxtLink></div>
+    <div v-if="!renkSecimi" class="mini-sepet-alt"><NuxtLink to="/sepet" @click="emit('kapat')">Sepete Git</NuxtLink></div>
   </PanelPenceresi>
 </template>
 
@@ -110,4 +146,17 @@ watch([oneriler, liste], () => {
 .mini-sepet-alt { position: sticky; bottom: 0; flex: none; margin-top: auto; padding: 16px 16px 10px; background: #fff; }
 .mini-sepet-alt a { display: grid; place-items: center; min-height: 55px; background: #014e2e; color: #fff; font-size: 16px; text-decoration: none; }
 .mini-sepet-alt a:hover { background: #013a22; }
+.renk-durumu { padding: 24px 32px; }
+.renk-secimi { padding-bottom: 16px; font-size: 13px; }
+.renk-secimi > :is(p, ul, .renk-sepet, .renk-urun-baglantisi) { margin-inline: 16px; }
+.renk-secimi .eklenen-urun p { margin-top: 5px; font-size: 12px; }
+.renk-fiyati b { font-size: 16px; }
+.renk-fiyati s { font-size: 12px; }
+.renk-secimi ul { display: flex; flex-wrap: wrap; gap: 10px; margin-block: 20px 28px; padding: 0; list-style: none; }
+.renk-secimi li button { display: block; width: 60px; height: 60px; border: 1px solid #ddd; border-radius: 50%; cursor: pointer; }
+.renk-secimi li button[aria-pressed='true'] { border: 3px solid #fff; outline: 2px solid #014e2e; outline-offset: -1px; }
+.renk-sepet { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: calc(100% - 32px); min-height: 55px; padding: 0 16px; border: 0; background: #014e2e; color: #fff; font: inherit; font-size: 16px; cursor: pointer; }
+.renk-sepet:hover { background: #013a22; }
+.renk-sepet:disabled { opacity: .6; cursor: default; }
+.renk-urun-baglantisi { display: grid; place-items: center; min-height: 53px; margin-top: 10px; border: 1px solid #014e2e; color: #014e2e; font-size: 16px; text-decoration: none; }
 </style>

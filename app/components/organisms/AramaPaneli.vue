@@ -2,14 +2,14 @@
 import { computed } from 'vue'
 import Simge from '~/components/atoms/Simge.vue'
 import UrunKarti from '~/components/molecules/UrunKarti.vue'
-import { useSepetStore } from '~/stores/sepet'
+import { useArayuzStore } from '~/stores/arayuz'
 import type { KatalogKarti, KatalogYaniti } from '~/types/katalog'
 import { urunDetayYolu } from '~/utils/katalog-yollari'
 
 defineOptions({ inheritAttrs: false })
 const props = defineProps<{ arama: string }>()
 const emit = defineEmits<{ kapat: [] }>()
-const sepet = useSepetStore()
+const arayuz = useArayuzStore()
 
 const bannerlar = [
   { ad: 'Yılbaşı hediye önerileri', yol: '/HediyeOnerileri', gorsel: 'yilbasi-hediye-onerileri' },
@@ -66,7 +66,7 @@ const kategoriler = computed(() => data.value?.aranan ? data.value.ilgiliKategor
       <div v-else class="arama-urunleri">
         <UrunKarti v-for="urun in data?.urunler" :key="urun.id" :urun="urun" baslik-etiketi="h3" kompakt kompakt-miktar-goster puan-goster
           :yeni-etiketi-goster="false" :detay-adresi="urunDetayYolu(urun.id)" @click.capture="($event.target as Element).closest('a') && emit('kapat')"
-          @sepete-ekle="sepet.sepeteEkle" />
+          @sepete-ekle="arayuz.karttanSepeteEkle" />
       </div>
     </div>
   </section>
