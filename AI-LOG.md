@@ -4,8 +4,8 @@
 
 - Araç: Codex. Kullanıcı videoda şu istemi verdi: "kalp ikonunun yanına kalp ikonu ekle ve favoriler sayfasına yönlendir".
 - Sonuç: üst menüye `/favorilerim` sayfasını açan ikinci bir kalp simgesi eklendi. Kullanıcı simgeyi tarayıcıda deneyip favori sayfasının açıldığını gösterdi.
-- Değerlendirme: yeni simge mevcut favori düğmesiyle aynı işi yapıyor. Canlı değişiklik örneği olduğu için videoyla aynı bırakıldı.
-- Araç: Claude. Kullanıcının istediği 11 saniyelik bölüm videodan kesildi, kısık kalan ses yükseltildi.
+- Değerlendirme: yeni simge mevcut favori düğmesiyle aynı işi yapıyor. Canlı değişiklik örneği olarak videoda gösterildi, çekimden sonra geri alındı.
+- Araç: Claude. Kullanıcının istediği 11 saniyelik bölüm videodan kesildi. Ses kaydedildiği gibi bırakıldı.
 - Kullanılmayan üç eski bileşen ve dört eski veri dosyası silindi.
 
 ## 2026-12-25 · Hedef sitenin yeni ana sayfası

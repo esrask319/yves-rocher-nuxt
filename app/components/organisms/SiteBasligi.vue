@@ -181,10 +181,6 @@ onUnmounted(() => {
           <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 26.500c-3.500-4.200-8-7.700-10.700-11.700C-1 8.300 2.500 1.800 8 1.800c3 0 5 2 6 4.500 1-2.500 3-4.500 6-4.500 5.500 0 9 6.500 4.700 13C22 18.800 17.500 22.300 14 26.500Z" /></svg>
           <span class="navbar-tooltip" aria-hidden="true">Favorilerim</span>
         </button>
-        <NuxtLink to="/favorilerim" class="aciklamali-simge hizli-favori-link" aria-label="Favorilerim">
-          <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 26.500c-3.500-4.200-8-7.700-10.700-11.700C-1 8.300 2.500 1.800 8 1.800c3 0 5 2 6 4.500 1-2.500 3-4.500 6-4.500 5.500 0 9 6.500 4.700 13C22 18.800 17.500 22.300 14 26.500Z" /></svg>
-          <span class="navbar-tooltip" aria-hidden="true">Favorilerim</span>
-        </NuxtLink>
         <button
           type="button"
           class="aciklamali-simge"
