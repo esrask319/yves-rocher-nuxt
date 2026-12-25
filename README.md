@@ -1,24 +1,35 @@
-# E-ticaret ders projesi
+# Yves Rocher Türkiye ön yüz klonu
 
-Yves Rocher Türkiye, ürün listeleme, arama, kampanya ve sepet gibi farklı alışveriş akışlarını bir arada incelemeye elverişli olduğu için referans alındı. Proje Web Programlama dersi için geliştiriliyor.
+Hedef site: **Yves Rocher Türkiye** (`https://www.yvesrocher.com.tr`)
+
+Bu site, ürün listeleme, arama, kampanya ve sepet gibi farklı alışveriş akışlarını bir arada incelemeye elverişli olduğu için referans alındı. Proje Web Programlama dersi için geliştiriliyor.
 
 ## Çalıştırma
 
-Node.js 24 ile doğrulandı. Proje kökünde bir kez `npm ci` çalıştır.
-
-İlk terminalde Express kataloğunu başlat.
+Node.js 24 ile doğrulandı. Projeyi indir ve paketleri bir kez kur.
 
 ```powershell
-npm run api
+git clone https://github.com/esrask319/yves-rocher-nuxt.git
+cd yves-rocher-nuxt
+npm ci
 ```
 
-İkinci terminalde Nuxt'u başlat.
+Bütün projeyi tek komutla aç.
 
 ```powershell
-npm run dev
+npm run basla
 ```
 
-Nuxt varsayılan olarak `http://localhost:3000` adresinde, Express `http://127.0.0.1:3001` adresinde açılır. `.env.example` varsayılan ayarları gösterir.
+Bu komut Firebase emülatörünü, Express'i ve Nuxt'u birlikte başlatır, test kullanıcısını ve örnek siparişi ekler. Emülatör için JDK 21 gerekir ve ilk çalıştırmada indirilir. `Ctrl+C` ile kapanır, hesaplar `.data/firebase` klasöründe kalır.
+
+| Test kullanıcısı | Bilgi |
+| --- | --- |
+| Telefon | `0500 000 00 01`, doğrulama kodu ekranda görünür |
+| E-posta ve şifre | `ornek@example.test`, `Deneme123` |
+
+Giriş gerekmiyorsa yalnızca kataloğu iki terminalde `npm run api` ve `npm run dev` ile açabilirsin. Emülatör ayrı bir terminalde `npm run firebase` ile de çalışır.
+
+Nuxt varsayılan olarak `http://localhost:3000` adresinde, Express `http://127.0.0.1:3001` adresinde açılır. `.env.example` varsayılan ayarları gösterir. Emülatörle çalışırken `.env` dosyası gerekmez.
 
 ## Klasörler
 
@@ -34,13 +45,14 @@ Nuxt varsayılan olarak `http://localhost:3000` adresinde, Express `http://127.0
 | `app/middleware/` | Oturum, misafir ve dolu sepet rota korumaları |
 | `tests/` | Vitest birim testleri |
 | `server-api/` | Express REST API ve sorgu doğrulama |
+| `scripts/` | Projeyi tek komutla açma ve örnek kullanıcı verisi |
 | `server/api/` | Tarayıcının Nuxt üzerinden Express kataloğuna eriştiği uçlar |
 
 ## Mevcut sayfalar ve render seçimi
 
 | Rota | Mod | Gerekçe |
 | --- | --- | --- |
-| `/` | SSG | Bannerlar ve ana sayfada gösterilen kampanyalar üretim sırasında Express'ten alınır. |
+| `/` | SSG | Bannerlar, ürünler ve ana sayfada gösterilen kampanyalar üretim sırasında Express'ten alınır. Yılbaşı içeriği dönem boyunca aynı kaldığı için SSR yerine SSG seçildi, böylece sayfa hazır HTML olarak hızlı açılır. İçerik değişince yeniden build alınır. |
 | `/AdventCalendar` | SSG | Mevcut sabit ürün detayı, sayfa açıldığında HTML olarak verilir. |
 | `/HediyeOnerileri` | SSR | İstek geldiğinde katalog Express'ten alınıp HTML üretilir. |
 | `/yilbasi-ozel-koleksiyonu` | SSR | Katalog ilk HTML içinde gelir. Filtre ve sayfa geçişi tarayıcıda çalışır. |
@@ -101,6 +113,7 @@ Ana menüdeki alt kategoriler `/kategori/:slug` ürün listesini kullanır. Expr
 | `/api/kampanyalar/:slug` | Kampanya açıklaması, görseli ve koşulları |
 | `/api/kampanyalar/:slug/urunler` | Kampanyaya ait filtrelenebilir ve sayfalı ürün listesi |
 | `/api/bannerlar` | Ana sayfadaki üç üst ve yedi alt banner |
+| `/api/ana-sayfa-urunleri` | Ana sayfadaki üç yılbaşı serisi ve önerilen ürünler |
 
 Menüdeki bölümlerin sayfa ayarları `app/data/bakim-bolumleri.ts` içinde birleşir. Bir bölümün ürünleri `*-urunleri.json`, sayfa sıraları `*-siralari.json`, filtreleri `*-filtreleri.json` dosyalarındadır.
 
@@ -122,48 +135,11 @@ Birleşik katalogda 504 benzersiz kayıt bulunur. `app/data/kategoriler.json` 18
 
 ## Giriş, kayıt ve profil
 
-`npm run api` ile katalog açıkken ayrı bir PowerShell terminalinde Authentication Emulator çalıştırılabilir.
+Giriş sayfası referans sitedeki gibi cep telefonu ve doğrulama koduyla açılır. Emülatör SMS göndermez, kod ekranda "Deneme ortamında" notuyla görünür. `0500 000 00 00` gibi uydurma bir numara kullan, ilk girişte ad ve soyad sorulur. Gerçek Firebase projesinde ayrıca **Phone** sağlayıcısı açılmalıdır.
 
-```powershell
-npx --yes firebase-tools@15.40.0 emulators:start --only auth --project demo-kozmetik
-```
+E-posta ve şifreyle giriş de vardır. Giriş sayfasında **E-posta ve şifre ile giriş yap → E-posta ile hesap oluştur** akışıyla `sunum-ornek@example.test` gibi bir deneme hesabı aç. Çıkış yaptıktan sonra tekrar giriş yap. Şifre sıfırlama bağlantısı, emulator terminalinde görünür.
 
-Nuxt'u başlatacağın terminalde emulator adresini tanımla.
-
-```powershell
-$env:NUXT_PUBLIC_FIREBASE_AUTH_EMULATOR_URL = 'http://127.0.0.1:9099'
-npm run dev
-```
-
-Tarayıcıda **Hesabım → Hesap oluştur** akışıyla `sunum-ornek@example.test` gibi bir deneme hesabı aç. Çıkış yaptıktan sonra tekrar giriş yap. Şifre sıfırlama bağlantısı, emulator terminalinde görünür.
-
-Profil, adres, sipariş, favori, sepet ve kişisel değerlendirme işlemleri için Firestore Emulator da çalışmalı. Proje `firebase-tools@15.40.0` ve JDK 21 ile test edildi.
-
-Sadece Auth emülatörü açıksa mevcut deneme hesabını, onu durdurmadan önce ayrı bir terminalde dışa aktarabilirsin. Bu örnek veriyi proje klasörünün dışında saklar.
-
-```powershell
-npx --yes firebase-tools@15.40.0 emulators:export "$env:LOCALAPPDATA\demo-kozmetik" --project demo-kozmetik
-```
-
-Auth terminalini durdurup iki emülatörü birlikte aç. Önceki komutla bir yedek aldıysan bu başlatma komutuna `--import="$env:LOCALAPPDATA\demo-kozmetik"` ekle.
-
-```powershell
-npx --yes firebase-tools@15.40.0 emulators:start --only "auth,firestore" --project demo-kozmetik --export-on-exit="$env:LOCALAPPDATA\demo-kozmetik"
-```
-
-`firestore.rules` güncellendiğinde emülatörü çalıştığı terminalde `Ctrl+C` ile durdur. Dışa aktarma tamamlanınca emülatörü yeni kurallarla ve önceki kayıtları içe aktararak başlat.
-
-```powershell
-npx --yes firebase-tools@15.40.0 emulators:start --only "auth,firestore" --project demo-kozmetik "--import=$env:LOCALAPPDATA\demo-kozmetik" "--export-on-exit=$env:LOCALAPPDATA\demo-kozmetik"
-```
-
-Nuxt terminalinde iki adresi birlikte ayarla ve sunucuyu yeniden başlat.
-
-```powershell
-$env:NUXT_PUBLIC_FIREBASE_AUTH_EMULATOR_URL = 'http://127.0.0.1:9099'
-$env:NUXT_PUBLIC_FIREBASE_FIRESTORE_EMULATOR_URL = 'http://127.0.0.1:8080'
-npm run dev
-```
+Giriş, profil, adres, sipariş, favori, sepet ve değerlendirmeler `npm run basla` veya `npm run firebase` ile açılan emülatörü kullanır. `npm run dev` emülatör adreslerini kendisi ayarlar. `firestore.rules` değişince komutu durdurup yeniden başlat.
 
 **Kişisel Bilgilerim** sayfasından adını kaydedebilir, şifre değiştirme bağlantısı isteyebilirsin. Profil `users/{uid}` belgesinde tutulur. `firestore.rules` kullanıcının yalnızca kendi profilini okumasına ve geçerli alanları düzenlemesine izin verir. `auth` middleware ziyaretçiyi giriş sayfasına, `guest` middleware giriş yapmış kullanıcıyı hesap sayfasına yönlendirir.
 
@@ -198,7 +174,8 @@ Hesap menüsünde Profilim, Siparişlerim, Adreslerim, Favorilerim ve Yorumları
 | --- | --- |
 | Eklenen ürünü ve benzer ürünleri gösteren mini sepet panelini aç | Ürün kartlarındaki sepete ekle düğmesi |
 | Sepet adedini değiştir, ürünü kaldır veya ödeme sayfasına geç | Üst menüdeki sepet simgesi (`/sepet`) |
-| Geçerli hesapla giriş yap | Hesap simgesi veya mobil menüdeki giriş bağlantısı |
+| Geçerli hesapla giriş yap | Hesap simgesi veya mobil menüdeki giriş bağlantısı (`/giris`) |
+| Sayfadan ayrılmadan giriş penceresini aç | Ürün sayfasında **Yorum yazın → giriş yap** |
 | Ürünü ve görsellerini hızlıca incele | Katalog kartındaki **Hızlı incele** düğmesi |
 | Fiyat, kategori veya sıralamayı uygula | Mobil katalogda **Filtrele ve sırala** |
 | Teslimat adresini ekle veya düzenle | **Hesabım → Adreslerim** |
@@ -214,7 +191,8 @@ Tüm koleksiyon 60 üründen oluşur. İlk sayfada 48 ürün, `?sayfa=2` adresin
 ## Bilinen eksikler
 
 - Fatura adresi teslimat adresiyle aynıdır. 3D Secure, kart saklama ve Iyzico seçenekleri kapalıdır.
-- Giriş e-posta ve şifreyle yapılır. Referans sitedeki telefon numarasıyla giriş yoktur.
+- Telefonla giriş Firebase emülatöründe denendi. Emülatör SMS göndermediği için doğrulama kodu ekranda gösterilir.
+- Cilt asistanı hazır kurallarla yanıt verir, yapay zekâ servisi ve fotoğraf analizi yoktur.
 - Kupon, sosyal hesap bağlama ve SMS tercihi yoktur. Puanlar gösterilir, sepette kullanılamaz.
 - Ürün içerik listeleri katalogda bulunmaz, ürünlerin çoğunda tek fotoğraf vardır.
 - Filtrelerdeki ürün sayıları projedeki kataloğa göre hesaplanır, referans siteden farklı olabilir.

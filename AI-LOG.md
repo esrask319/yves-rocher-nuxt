@@ -1,5 +1,137 @@
 # Yapay zekâ kullanım günlüğü
 
+## 2026-12-25 · Demo videosu ve Codex ile canlı değişiklik
+
+- Araç: Codex. Kullanıcı videoda şu istemi verdi: "kalp ikonunun yanına kalp ikonu ekle ve favoriler sayfasına yönlendir".
+- Sonuç: üst menüye `/favorilerim` sayfasını açan ikinci bir kalp simgesi eklendi. Kullanıcı simgeyi tarayıcıda deneyip favori sayfasının açıldığını gösterdi.
+- Değerlendirme: yeni simge mevcut favori düğmesiyle aynı işi yapıyor. Canlı değişiklik örneği olduğu için videoyla aynı bırakıldı.
+- Araç: Claude. Kullanıcının istediği 11 saniyelik bölüm videodan kesildi, kısık kalan ses yükseltildi.
+- Kullanılmayan üç eski bileşen ve dört eski veri dosyası silindi.
+
+## 2026-12-25 · Hedef sitenin yeni ana sayfası
+
+- Araç: Claude. Kullanıcı hedef sitenin güncellendiğini fark etti ve yeni ekran görüntülerini verdi.
+- Slider'a Lift Pro Collagene hediye banner'ı eklendi. Görsel kullanıcının ekran görüntüsünden kesildi, üstündeki ok ve asistan düğmesi temizlendi.
+- "Sepete Eklediklerin ve Beğenebileceklerin" bölümü yeni sıraya getirildi, iki güneş koruyucu ürün ve oda kokusu eklendi. Puanlar ekran görüntülerinden alındı.
+- Sepetteki "Ayrıcalıklarınız için giriş yapın" düğmesi, kullanıcının gösterdiği orijinal ekrandaki gibi tam genişliğe getirildi.
+- Advent Calendar hedef siteden kalkmış. Proje yapılırken yayında olduğu için kullanıcının kararıyla projede bırakıldı.
+
+## 2026-12-25 · Değerlendirme ölçütleri, performans ve ana sayfa bağlantıları
+
+- Araç: Claude. Kullanıcı belgenin 10. bölümünün kontrol edilmesini istedi. Proje boş klasörde `npm install` ile kuruldu, derlendi ve açıldı.
+- Hata: ana sayfadaki yılbaşı ve önerilen ürün kartları tıklanınca ürün sayfasını açmıyordu. Kartlar `/urun/:id` adresine bağlandı. Dokuz üründe geçici kodlar, adı ve miktarı aynı olan katalog ürününün koduyla değiştirildi.
+- Hata: ekranda küçük görünen logoların her biri 3–4 MB'tı, ana sayfa yaklaşık 85 MB indiriyordu. Görseller aynı adlarla küçültüldü, `public/images` 127 MB'tan 19 MB'a indi. Betikler sıkıştırılıyor, alttaki görseller kaydırınca yükleniyor.
+- Erişilebilirlik: dört sayfaya `main` alanı eklendi, arama kutusunun rolü ve iki soluk yazı rengi düzeltildi.
+- Doğrulama: beş sayfanın öncesi ve sonrası ekran görüntüsüyle karşılaştırıldı, fark en çok %0,01. Üretim sürümünde Lighthouse masaüstü performansı ana sayfa 97, kategori 99, ürün 97, SSS 100. Mobilde 59 ile 92 arasında. Ölçüm dış görsellerin yüklenemediği ajan ortamında yapıldı.
+
+## 2026-12-25 · Teslim dosyaları
+
+- Araç: Claude. Kullanıcı belgenin 9. bölümünün kontrol edilmesini istedi.
+- README tablosu `app/pages` ile karşılaştırıldı, 44 sayfanın hepsi var. Proje adı, hedef site adresi ve indirme adımı eksikti, eklendi. Eski kalan bir düğme adı düzeltildi.
+- Proje boş bir klasöre kopyalanıp `.env` olmadan kuruldu. `npm ci`, tip kontrolleri ve 16 test başarılı. Sekiz sayfa 200, olmayan adres 404 döndü.
+
+## 2026-12-25 · Giriş sayfası, ajan kuralları ve önemli istemler
+
+- Araç: Claude. Kullanıcı orijinal giriş sayfasının ekran görüntülerini verdi, aynı görünümü ve altta e-posta seçeneğini istedi. Ayrıca belgenin 8. bölümünün kontrol edilmesini istedi.
+- `/giris` artık orijinaldeki gibi iki telefon alanı gösteriyor: Giriş Yap ve Hesap Oluştur. İkisi de aynı kod adımını kullanıyor. E-posta ve şifre bağlantısı en altta.
+- Hata: ajan sayfayı yeniledi ama üst menüdeki hesap simgesi sayfa yerine eski küçük pencereyi açıyordu. Kullanıcı denerken buldu. Simge artık `/giris` sayfasına gidiyor. Giriş penceresi ürün sayfasındaki yorum bölümünde kullanılıyor.
+- Eksik: `AGENTS.md` içinde "Yapılmaması gerekenler" ayrı bir başlık değildi, adlandırma kuralı da açık yazılmamıştı. Eklendi.
+- Eksik: önemli istemler günlükte toplu görünmüyordu. Aşağıdaki tabloya kullanıcının kendi cümleleriyle yazıldı.
+
+| İstem | Çıkan sonuç | Değerlendirme ve düzeltme |
+| --- | --- | --- |
+| "ödeme ve sipariş kısmına başlayalım" | Adres, kargo, deneme ödemesi ve sipariş onayı | Önce mevcut akış incelendi. Sipariş kaydı ve Firestore kuralları korundu, ekranlar yenilendi. |
+| "PUSH DURSUN Bİ ŞİMDİ ÖNCE DOĞRU ÇALIŞTIRALIM" | Gönderim durduruldu, hatalar düzeltildi | Kullanıcı kendi bilgisayarında denemeden kodu göndermedi. |
+| "mağaza bulucu doğru çalışmadı" | Mağaza arama ve harita yenilendi | Kullanıcı hatayı tarayıcıda buldu, doğru ekranları gösterdi. |
+| "media queryleri kontrol et yani mobilde tablet telefonda" | 44 sayfa beş genişlikte denendi | Yatay taşma çıkmadı. |
+| "giriş sayfasını e posta şifre yerine orijinalde yer alan tel no ile değiştir" | Firebase telefon girişi eklendi | Ajan ilk sürümde yalnızca e-posta ile giriş yapmıştı, farkı kullanıcı yakaladı. |
+
+## 2026-12-25 · Zorunlu sayfa ve pencereler
+
+- Araç: Claude. Kullanıcı belgenin 7. bölümündeki sayfa ve pencerelerin tek tek denenmesini istedi.
+- Sayfalama, sıralama, galeri, renk değiştirme, kayıt, şifre sıfırlama, adres ekleme, düzenleme ve silme, yorum, favori, giriş penceresi, bildirim ve genel hata sayfası tarayıcıda denendi.
+- Eksik: puanı olup örnek yorumu olmayan ürünlerde Yorumlar bölümü boş kalıyordu. Açıklama yazısı ve iki ürün için "Örnek yorum" etiketli kayıtlar eklendi.
+- `npm run basla` kullanıcının bilgisayarında çalıştı. Komut, giriş yapmayan kişinin ve başka bir hesabın test kullanıcısının kayıtlarını okuyamadığını da deniyor.
+- Doğrulama: `typecheck`, `api:check`, 16 test, `build` ve `generate` başarılı.
+
+## 2026-12-25 · Veri katmanı, test kullanıcısı ve tek komutla başlatma
+
+- Araç: Claude. Kullanıcı belgenin 6. bölümünün kontrol edilmesini istedi.
+- Express'te filtre, sıralama, sayfalama, arama, 400 ve 404 yanıtları ve CORS denendi. Çözülemeyen adres 500 dönüyordu, 400 olarak düzeltildi.
+- Eksik: hazır test kullanıcısı ve örnek sipariş yoktu. `scripts/ornek-veri.mjs` telefonu ve e-postası olan bir kullanıcı, adres ve sipariş ekliyor. Kayıtlar kullanıcının oturumuyla yazıldığı için güvenlik kurallarından geçiyor.
+- Eksik: giriş için üç terminal ve elle ayar gerekiyordu. `npm run basla` emülatörü, Express'i ve Nuxt'u birlikte açıyor. `npm run dev` emülatör adreslerini kendisi ayarlıyor.
+- Doğrulama: test kullanıcısı gerçek Auth Emulator'da, Firestore yazma istekleri taklit sunucuda denendi. Ajanın ortamında Firestore Emulator indirilemedi. `typecheck`, `api:check`, 16 test, `build` ve `generate` başarılı.
+
+## 2026-12-25 · Render modu, SEO ve durum ekranları
+
+- Araç: Claude. Kullanıcı belgenin 5. bölümünün kontrol edilmesini istedi.
+- 35 herkese açık adresin HTML'inde başlık, açıklama ve Open Graph etiketleri arandı, hepsinde bulundu. 40 adres geliştirme ve üretim sürümünde iki genişlikte açıldı, konsolda hidrasyon uyarısı çıkmadı.
+- Express kapatılıp hata ekranları, istekler yavaşlatılıp yükleme yazıları, geçersiz arama ve filtrelerle boş durumlar denendi.
+- Düzeltme: ana sayfa ürünleri beklerken sayfa geçişi bekliyordu ve yükleme yazısı yoktu. Ürünler artık sonradan geliyor. Ana sayfa ve Kampanyalar için eksik olan `h1` eklendi. README'ye ana sayfada neden SSG seçildiği yazıldı.
+- Doğrulama: `typecheck`, `api:check`, 16 test, `build` ve `generate` başarılı.
+
+## 2026-12-25 · Asgari sayılar ve Atomic Design kuralları
+
+- Araç: Claude. Kullanıcı belgenin 4. bölümündeki sayıların ve katman kurallarının kontrol edilmesini istedi.
+- Bulunanlar: sayıların hepsi alt sınırın üstündeydi. Mağaza layoutu asistan verisini içeriyordu, `UrunFiltreleme.vue` molekülü composable çağırıyordu, `Yukleniyor.vue` atomu kullanılmıyordu, adres ve kart formları atomları kullanmıyordu.
+- Düzeltme: asistan seçimi `UrunDanismani.vue` organizmasına alındı. Ekran bilgisi moleküle prop ile veriliyor. Yükleme yazıları ortak atoma, form etiketleri ve hata mesajları form atomlarına geçti.
+- Doğrulama: saç ve hediye asistanları arasındaki geçiş, telefon filtreleri, adres kaydı, kart hataları ve sipariş tarayıcıda denendi. `typecheck`, `api:check`, 16 test, `build` ve `generate` başarılı.
+
+## 2026-12-25 · Zorunlu teknoloji kontrolü
+
+- Araç: Claude. Kullanıcı gereksinim belgesinin "Zorunlu Teknoloji Yığını" bölümünün tek tek kontrol edilmesini istedi.
+- Eksik: ana sayfadaki yılbaşı serileri ve önerilen ürünler Express yerine doğrudan `.ts` dosyalarından okunuyordu. Veri JSON'a taşındı, `/api/ana-sayfa-urunleri` ucu eklendi. Artık kullanılmayan dört veri dosyası silindi.
+- Üç bileşende `<script setup lang="ts">` yoktu, eklendi. Paylaşılan yedi tip `app/types` klasörüne taşındı.
+- Hata: ana sayfadaki ilk ürün şeridinde sepet düğmesinin sağ yarısı tıklanmıyordu. Üstünü kapatan stil kaldırıldı.
+- Doğrulama: ana sayfadaki seriler, öneri şeridi, sepete ekleme ve sayfalar arası geçiş tarayıcıda denendi. `typecheck`, `api:check`, 16 test, `build` ve `generate` başarılı.
+
+## 2026-12-25 · Telefonla giriş ve gereksinim kontrolü
+
+- Araç: Claude. Kullanıcı gereksinim belgesinin adım adım kontrol edilmesini ve giriş sayfasının orijinaldeki gibi telefon numarasıyla açılmasını istedi.
+- Giriş sayfası ve giriş penceresi telefon numarası, doğrulama kodu ve ilk girişte ad soyad adımlarıyla çalışıyor. Firebase Phone Authentication kullanılıyor, mevcut `KimlikFormu.vue` yeni adımlarla genişletildi.
+- Karar: belge e-posta ve şifreyle girişi zorunlu tuttuğu için bu yöntem silinmedi, giriş sayfasında ikinci seçenek oldu.
+- Emülatör SMS göndermediği için kod ekranda "Deneme ortamında" notuyla gösteriliyor. Giriş, kayıt, şifre ve sepet sayfalarına eksik olan Open Graph etiketleri eklendi.
+- Doğrulama: hatalı numara, yanlış kod, yeniden kod isteme, sepetten girişe geçip geri dönme, ikinci giriş, çıkış ve e-posta yolu Auth Emulator ile denendi. `typecheck`, 16 test, `build` ve `generate` başarılı.
+
+## 2026-12-24 · Bütün sayfaların telefon ve tablet kontrolü
+
+- Araç: Claude. Kullanıcı medya sorgularının kontrol edilmesini ve videoda her sayfanın gösterilebilmesini istedi.
+- 44 sayfa 320, 390, 768 ve 1440 piksel genişlikte açıldı. Hesap ve ödeme sayfaları deneme hesabıyla denendi. Yana taşma ve konsol hatası bulunmadı.
+- Hata: Yeni Ürünler verisinde Türkçe harfler `?` olarak kaydedilmiş, 12 ürünün adı da başka ürünün kodu ve fotoğrafıyla eşleşmişti. Adlar ve kodlar projedeki diğer katalog kayıtlarıyla karşılaştırılarak düzeltildi.
+- Tüm Ürünler, Kategoriler, Markalar ve Cilt Bakımı Rehberi sayfaları sitenin yazı tipine ve renklerine geçirildi. Telefonda hediye asistanı düğmesi daraltıldı.
+- Doğrulama: `typecheck`, `api:check`, 16 test ve `build` başarılı.
+
+## 2026-12-23 · Bildirim penceresi ve mağaza sayfasının dar görünümü
+
+- Araç: Claude. Kullanıcı, zile basınca orijinalde küçük bir pencere açıldığını, projede ise ayrı sayfaya gidildiğini ekran görüntüsüyle gösterdi.
+- Zil artık `BildirimListesi.vue` ile hazırlanan pencereyi açıyor. Dışarı tıklayınca, Escape'e basınca veya bir bildirim seçilince kapanıyor. `/bildirimler` sayfası pencere başlığından açılıyor.
+- Mağaza arama sayfasında dar ekranda fotoğraf yazının yanına alındı. Yazının üstünü kapatan hediye ve cilt asistanı düğmeleri bu sayfada gizlendi.
+- Doğrulama: 1440, 835 ve 390 piksel genişlikte denendi. `typecheck`, 16 test ve `build` başarılı.
+
+## 2026-12-23 · Asistan geçişleri, renk seçimi ve başlık simgeleri
+
+- Araç: Claude. Kullanıcı orijinal siteyle projeyi yan yana koyup asistan, karşılaştırma, sepet ve başlık farklarının ekran görüntülerini verdi.
+- Hediye asistanında seçilen yanıt kısa süre kırmızı kalıyor, sonra soru değişiyor. Erkek için saç bakımı soruları ve çoklu seçim eklendi. Karşılaştırma iki ürün seçilip düğmeye basılınca bekleme ekranından sonra tablo olarak açılıyor.
+- Birden fazla rengi olan ürün karttan sepete eklenirken önce "Renk Seçin" paneli açılıyor (`MiniSepet.vue`). Başlık simgeleri, bildirim halkası ve sepet özeti orijinale yaklaştırıldı.
+- Hata: erkek saç bakımında ilk öneri şampuan askısıydı. Öneriler saç ihtiyacı kategorilerinden alınınca düzeldi.
+- Doğrulama: ruj ve erkek saç bakımı yolları, karşılaştırma, renk seçip sepete ekleme 835 piksel genişlikte denendi, konsol hatası görülmedi. `typecheck`, 16 test ve `build` başarılı.
+
+## 2026-12-23 · Dar ekran görünümü
+
+- Araç: Claude. Kullanıcı orijinal siteyle projeyi yan yana koyup dar pencerede farklı görünen yerlerin ekran görüntülerini verdi.
+- 1100 piksel ve altında ana sayfa yeniden düzenlendi: yuvarlak kartlar banner'ın üstünde, başlıklar solda, yılbaşı ve markamız kartları yana kaydırılıyor, avantajlar tek satırda. Alt bilgi tablette üç sütun oldu, giriş sayfasında yeşil çerçeve kalktı.
+- Hata: küçülen başlık 835 piksel genişlikte ekrandan taşıyordu, simgeler ve boşluklar daraltılarak düzeltildi. Markamız başlıkları tarayıcının mavi bağlantı renginde görünüyordu.
+- Doğrulama: 32 sayfa 835 ve 390 piksel genişlikte sayfa başında ve kaydırılmış hâlde açıldı, yatay taşma ve konsol hatası görülmedi. `typecheck`, 16 test ve `build` başarılı.
+
+## 2026-12-23 · Hediye asistanı, cilt asistanı ve sosyal medya bağlantıları
+
+- Araç: Claude. Kullanıcı orijinal sitedeki hediye asistanının, karşılaştırma ekranının, cilt asistanının ve WhatsApp düğmesinin ekran görüntülerini ve bağlantılarını verdi.
+- Saç danışmanı ile hediye asistanı tek bileşende birleştirildi: `UrunDanismani.vue`. Sorular `sac-danismani.ts` ve `hediye-asistani.ts` dosyalarında. Öneriler Express kataloğundan gelir, iki ürün `UrunKarsilastirma.vue` ile karşılaştırılır.
+- `CiltAsistani.vue` sohbet penceresi eski rehberin yerini aldı. Yanıtlar gerçek yapay zekâdan değil, `cilt-asistani.ts` içindeki kurallardan gelir ve bu bilgi sohbette yazar. Kamera açılmaz, fotoğraf ve yanıtlar kaydedilmez.
+- Alt bilgideki beş sosyal medya bağlantısı ve WhatsApp düğmesi kullanıcının verdiği adreslere bağlandı. Kullanılmayan yaklaşık 600 satır stil silindi.
+- Hata: dokunmatik ekranda danışman kartına ikinci dokunuş soruları açmıyordu, parmak kalkınca kart kapanıyordu. Kart artık yalnızca fare ayrılınca kapanıyor.
+- Doğrulama: hediye asistanının 31 yanıt yolunun hepsi ürün önerdi. Cilt asistanının seçenekleri ve beş yazılı mesaj, saç danışmanı, 390 piksel dokunmatik ekran denendi, konsol hatası görülmedi. `typecheck`, 16 test ve `build` başarılı.
+
 ## 2026-12-23 · Bilgilendirme sayfalarının görünümü ve README düzeltmeleri
 
 - Araç: Claude ve ChatGPT. Kullanıcı İletişim sayfasının sitenin genel stiline uymadığını söyledi ve kaldırılmasını istedi. Sayfa gereksinim belgesinde zorunlu olduğu için silinmedi, kullanıcının onayıyla yeniden düzenlendi.
