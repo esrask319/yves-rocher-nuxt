@@ -1,7 +1,8 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
+import { useSepetStore } from '~/stores/sepet'
 import type { MagazaPenceresi } from '~/types/arayuz'
-import type { HizliUrun } from '~/types/urun'
+import type { HizliUrun, UrunKartiVerisi } from '~/types/urun'
 
 export const useArayuzStore = defineStore('arayuz', () => {
   const bildirim = ref('')
@@ -33,5 +34,11 @@ export const useArayuzStore = defineStore('arayuz', () => {
     pencereyiAc({ tur: 'urun', urun, detayYolu })
   }
 
-  return { bildirim, pencere, bildir, temizle, pencereyiAc, pencereyiKapat, urunuIncele }
+  /** Karttan sepete eklerken birden fazla rengi olan üründe önce renk sorulur. */
+  function karttanSepeteEkle(urun: UrunKartiVerisi) {
+    if (urun.renkEtiketi) pencereyiAc({ tur: 'sepet', urun, renkSecimi: true })
+    else void useSepetStore().sepeteEkle(urun)
+  }
+
+  return { bildirim, pencere, bildir, temizle, pencereyiAc, pencereyiKapat, urunuIncele, karttanSepeteEkle }
 })

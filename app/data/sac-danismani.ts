@@ -1,28 +1,9 @@
+import type { Danisman, DanismanSorusu, DanismanYaniti } from '~/types/danisman'
 import type { KatalogKarti } from '~/types/katalog'
-
-interface DanismanSecenegi {
-  ad: string
-  /** Bu kategorilerde bulunan ürünler öne çıkar. */
-  kategoriler?: string[]
-  /** Yanıta göre sorulacak soru. */
-  sonraki?: string
-}
-
-export interface DanismanSorusu {
-  id: string
-  metin: string
-  gorsel: string
-  /** Yanıtın öneriye etkisi. */
-  agirlik: number
-  secenekler: DanismanSecenegi[]
-  sonraki?: string
-}
 
 const gorselYolu = 'https://cdn.poltio.com/960x1280/content/gcp/'
 const tip = 'sac-sac-tipine-gore-'
 const ihtiyac = 'sac-ihtiyaca-gore-'
-
-export const danismanGorseli = 'https://sdk.poltio.com/sdk/assets/widget/1785762536.0513.png'
 
 /** Referans sitede danışmanın gösterildiği sayfalar. */
 export const sacDanismaniSayfalari: ReadonlySet<string> = new Set([
@@ -30,9 +11,7 @@ export const sacDanismaniSayfalari: ReadonlySet<string> = new Set([
   '/kategori/sac-sac-tipine-gore', '/kategori/sac-erkek-sac-bakimi',
 ])
 
-export const ilkSoru = 'tip'
-
-export const danismanSorulari: Readonly<Record<string, DanismanSorusu>> = Object.fromEntries(([
+const danismanSorulari: Readonly<Record<string, DanismanSorusu>> = Object.fromEntries(([
   {
     id: 'tip', metin: 'Saç tipiniz hangisi?', gorsel: '1770805108.2597.jpeg', agirlik: 3, sonraki: 'tanim',
     secenekler: [
@@ -110,23 +89,31 @@ export const danismanSorulari: Readonly<Record<string, DanismanSorusu>> = Object
   },
 ] satisfies DanismanSorusu[]).map(soru => [soru.id, { ...soru, gorsel: gorselYolu + soru.gorsel }]))
 
-export interface DanismanYaniti {
-  soru: DanismanSorusu
-  secenek: DanismanSecenegi
-}
-
 /** Yanıtlara en çok uyan, stokta bulunan ürünleri sıralar. */
-export function danismanOnerileri(urunler: KatalogKarti[], yanitlar: DanismanYaniti[], enFazla = 10): KatalogKarti[] {
+function danismanOnerileri(urunler: KatalogKarti[], yanitlar: DanismanYaniti[], enFazla = 10): KatalogKarti[] {
   return urunler
     .filter(urun => urun.stokta)
     .map((urun) => {
       const uyelikler = new Set(urun.katalogKategorileri?.map(kategori => kategori.slug))
       const puan = yanitlar.reduce((toplam, { soru, secenek }) =>
-        toplam + (secenek.kategoriler?.some(slug => uyelikler.has(slug)) ? soru.agirlik : 0), 0)
+        toplam + (secenek.kategoriler?.some(slug => uyelikler.has(slug)) ? soru.agirlik ?? 0 : 0), 0)
       return { urun, puan }
     })
     .filter(({ puan }) => puan > 1)
     .sort((a, b) => b.puan - a.puan)
     .slice(0, enFazla)
     .map(({ urun }) => urun)
+}
+
+export const sacDanismani: Danisman = {
+  ad: 'Saç Danışmanı',
+  kartGorseli: 'https://sdk.poltio.com/sdk/assets/widget/1785762536.0513.png',
+  kartAciklamasi: 'Saç rutininizi keşfedin',
+  cagri: 'HEMEN BAŞLA >',
+  tema: 'yesil',
+  ilkSoru: 'tip',
+  sorular: danismanSorulari,
+  adimYuzdesi: 13.5,
+  adresler: () => ['/api/kategoriler/sac/urunler?limit=100'],
+  oner: danismanOnerileri,
 }
