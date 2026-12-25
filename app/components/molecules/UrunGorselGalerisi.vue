@@ -13,7 +13,7 @@ watch(() => props.gorseller, () => { secili.value = 0 })
 <template>
   <section aria-label="Ürün görselleri">
     <div class="gorsel-alani">
-      <UrunGorseli :src="gorsel?.src" :alt="gorsel?.alt ?? 'Ürün'" width="480" height="480" />
+      <UrunGorseli :src="gorsel?.src" :alt="gorsel?.alt ?? 'Ürün'" width="480" height="480" loading="eager" fetchpriority="high" />
     </div>
     <div v-if="gorseller.length > 1" class="kucuk-gorseller">
       <button v-for="(oge, indeks) in gorseller" :key="oge.src" type="button" :aria-label="oge.alt"

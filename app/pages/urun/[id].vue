@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import Yukleniyor from '~/components/atoms/Yukleniyor.vue'
 import FavoriDugmesi from '~/components/atoms/FavoriDugmesi.vue'
 import YildizPuani from '~/components/atoms/YildizPuani.vue'
 import AcilirBolum from '~/components/molecules/AcilirBolum.vue'
@@ -106,7 +107,7 @@ async function yorumKaydet(bilgiler: FormBilgileri) {
 
 <template>
   <main class="urun-detay-sayfasi">
-    <p v-if="status === 'pending' || status === 'idle'" class="urun-detay-durumu" role="status">Ürün yükleniyor…</p>
+    <Yukleniyor v-if="status === 'pending' || status === 'idle'" class="urun-detay-durumu" mesaj="Ürün yükleniyor…" />
     <section v-else-if="error?.statusCode === 404" class="urun-detay-durumu" role="alert">
       <h1>Ürün bulunamadı</h1>
       <NuxtLink to="/arama">Katalogda başka bir ürün ara</NuxtLink>
@@ -204,10 +205,10 @@ async function yorumKaydet(bilgiler: FormBilgileri) {
         <button type="button" class="yorum-yaz" :aria-expanded="yorumAcik" @click="yorumAcik = !yorumAcik">Yorum yazın</button>
         <div v-if="yorumAcik" class="yorum-alani">
           <p v-if="!kimlik.oturumAcik">
-            Yorum yazmak için <NuxtLink :to="{ path: '/giris', query: { devam: route.path } }">giriş yap</NuxtLink>.
+            Yorum yazmak için <button type="button" class="giris-ac" aria-haspopup="dialog" @click="arayuz.pencereyiAc({ tur: 'giris' })">giriş yap</button>.
           </p>
           <p v-else-if="!kullanilabilir" role="status">Yorum kaydetmek için Firestore bağlantısı gerekli.</p>
-          <p v-else-if="yukleniyor" role="status">Yorumun yükleniyor…</p>
+          <Yukleniyor v-else-if="yukleniyor" mesaj="Yorumun yükleniyor…" />
           <p v-else-if="listeHatasi" role="alert">{{ listeHatasi }}</p>
           <template v-else>
             <DegerlendirmeFormu :mevcut="mevcutYorum" :kaydediliyor="gonderiliyor" @kaydet="yorumKaydet" />
@@ -220,12 +221,13 @@ async function yorumKaydet(bilgiler: FormBilgileri) {
           <li v-for="yorum in ornekler[kod]" :key="yorum.metin"><YildizPuani :puan="yorum.puan" /> <small>Örnek yorum</small><br>{{ yorum.metin }}</li>
         </ul>
         <p v-else-if="!urun.yorumAdedi" class="yorum-yok">Henüz hiç yorum gönderilmedi.<small>Ne düşündüğünü bize bildir</small></p>
+        <p v-else class="yorum-yok">Bu ürün için gösterilecek örnek yorum yok.<small>İlk yorumu sen yazabilirsin</small></p>
       </section>
 
       <div id="benzer-urunler">
         <template v-for="sira in [{ baslik: 'Benzer Ürünler', urunler: data?.benzerUrunler ?? [] }, { baslik: 'Beraber Alınan Ürünler', urunler: beraberAlinanlar }]" :key="sira.baslik">
           <KoleksiyonOneCikanlar v-if="sira.urunler.length" class="urun-detay-onerileri" :baslik="sira.baslik" :kartlar="sira.urunler"
-            miktar-goster yesil-tema :favori-idleri="favoriler.favoriIdleri" @sepete-ekle="sepetStore.sepeteEkle"
+            miktar-goster yesil-tema :favori-idleri="favoriler.favoriIdleri" @sepete-ekle="arayuz.karttanSepeteEkle"
             @favori-degistir="favoriler.favoriyiDegistir" @hizli-incele="arayuz.urunuIncele" />
         </template>
       </div>
@@ -259,7 +261,7 @@ async function yorumKaydet(bilgiler: FormBilgileri) {
 .urun-detay-yolu a { text-decoration: none; }
 .urun-detay-yolu a::after { margin-left: 5px; content: '>'; }
 .urun-detay-favorisi { position: absolute; top: 24px; right: 0; width: 32px; height: 32px; border: 1px solid #014e2e; }
-.urun-detay-seri { margin: 0 0 6px; color: #05965a; font-size: 12px; font-weight: 700; text-transform: uppercase; }
+.urun-detay-seri { margin: 0 0 6px; color: #047e4b; font-size: 12px; font-weight: 700; text-transform: uppercase; }
 h1 { margin: 0 0 18px; font-size: 26px; line-height: 1.22; overflow-wrap: anywhere; }
 h1 span { margin-left: 8px; font-weight: 400; }
 .urun-detay-puani { display: flex; align-items: center; gap: 8px; margin: 0 0 26px; --yildiz-bos: #014e2e; }
@@ -320,4 +322,5 @@ h1 span { margin-left: 8px; font-weight: 400; }
   .urun-detay-alt-satiri { grid-template-columns: 1fr; }
   .urun-detay-alt-satiri > strong { display: none; }
 }
+.giris-ac { padding: 0; border: 0; background: none; color: #014e2e; font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
 </style>
