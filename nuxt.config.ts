@@ -18,6 +18,9 @@ export default defineNuxtConfig({
     typeCheck: false
   },
 
+  // Betik ve stil dosyaları sıkıştırılmış olarak da üretilir, sayfa daha az veri indirir.
+  nitro: { compressPublicAssets: true },
+
   runtimeConfig: {
     katalogApiUrl: 'http://127.0.0.1:3001',
     public: {
@@ -80,6 +83,18 @@ export default defineNuxtConfig({
     '/siparislerim': { ssr: false },
     '/siparislerim/**': { ssr: false },
     '/siparis-onayi/**': { ssr: false }
+  },
+
+  // Geliştirirken gerçek Firebase ayarı yoksa yerel emülatöre bağlanır.
+  $development: {
+    runtimeConfig: {
+      public: {
+        firebase: process.env.NUXT_PUBLIC_FIREBASE_API_KEY ? {} : {
+          authEmulatorUrl: 'http://127.0.0.1:9099',
+          firestoreEmulatorUrl: 'http://127.0.0.1:8080'
+        }
+      }
+    }
   },
 
   app: {
