@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch, type ComponentPublicInstance } from 'vue'
+import Yukleniyor from '~/components/atoms/Yukleniyor.vue'
 import DegerlendirmeFormu from '~/components/molecules/DegerlendirmeFormu.vue'
 import KesifVeAvantajlar from '~/components/organisms/KesifVeAvantajlar.vue'
 import UrunKarti from '~/components/molecules/UrunKarti.vue'
@@ -591,7 +592,7 @@ async function yorumEkle(bilgiler: YorumBilgileri) {
 </script>
 
 <template>
-  <section class="advent-sayfasi" aria-labelledby="advent-baslik" lang="tr">
+  <main class="advent-sayfasi" aria-labelledby="advent-baslik" lang="tr">
     <div class="advent-icerik">
       <div ref="urunAlani" class="advent-urun">
         <section
@@ -848,7 +849,7 @@ async function yorumEkle(bilgiler: YorumBilgileri) {
         >
           <template v-if="yorumFormuAcik && kimlik.oturumAcik">
             <p v-if="!kullanilabilir">Değerlendirme kaydetmek için Firestore bağlantısı gerekli.</p>
-            <p v-else-if="yukleniyor" role="status">Değerlendirmen yükleniyor…</p>
+            <Yukleniyor v-else-if="yukleniyor" mesaj="Değerlendirmen yükleniyor…" />
             <p v-else-if="listeHatasi" role="alert">{{ listeHatasi }}</p>
             <template v-else>
               <p>Değerlendirmeni hesabından görüntüleyebilir ve düzenleyebilirsin.</p>
@@ -1101,7 +1102,7 @@ async function yorumEkle(bilgiler: YorumBilgileri) {
         aria-hidden="true"
       ></div>
     </Teleport>
-  </section>
+  </main>
 </template>
 
 <style scoped>

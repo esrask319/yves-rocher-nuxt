@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, shallowRef, watch } from 'vue'
+import Yukleniyor from '~/components/atoms/Yukleniyor.vue'
 import UrunKarti from '~/components/molecules/UrunKarti.vue'
 import KesifVeAvantajlar from '~/components/organisms/KesifVeAvantajlar.vue'
 import KoleksiyonBanner from '~/components/organisms/KoleksiyonBanner.vue'
@@ -147,7 +148,7 @@ function ilkSayfayaDon() {
         @hizli-incele="arayuz.urunuIncele" />
 
       <section id="yilbasi-urunler" class="yilbasi-urunler" aria-label="Koleksiyon &#252;r&#252;nleri">
-        <p v-if="status === 'pending' || status === 'idle'" class="yilbasi-sonuc" role="status">Ürünler yükleniyor…</p>
+        <Yukleniyor v-if="status === 'pending' || status === 'idle'" class="yilbasi-sonuc" mesaj="Ürünler yükleniyor…" />
         <div v-else-if="status === 'error'" class="yilbasi-sonuc" role="alert">
           <p>Katalog şu anda yüklenemiyor.</p>
           <button class="yilbasi-sayfa-dugmesi" type="button" @click="refresh()">Tekrar dene</button>
@@ -425,27 +426,4 @@ function ilkSayfayaDon() {
   .yilbasi-koleksiyon-aciklamasi h2,
   .yilbasi-koleksiyon-aciklamasi p { white-space: nowrap; }
 }
-
-:global(.hediye-asistani-sabit.hediye-asistani-sayfa-ici) {
-  position: fixed;
-  z-index: 8;
-  top: 50%;
-  left: 0;
-  margin: 0;
-  transform: translateY(-50%);
-}
-
-:global(.alisveris-yardimcisi.alisveris-yardimcisi-sayfa-ici) {
-  position: fixed;
-  z-index: 10;
-  right: 20px;
-  bottom: 20px;
-  left: auto;
-  width: fit-content;
-  margin: 0;
-  flex-direction: column;
-  align-items: flex-end;
-}
-
-:global(.alisveris-yardimcisi-sayfa-ici .rehber-whatsapp-dugmeleri) { flex-direction: column; }
 </style>

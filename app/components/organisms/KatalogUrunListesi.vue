@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import type { AsyncDataRequestStatus } from '#app'
+import Yukleniyor from '~/components/atoms/Yukleniyor.vue'
 import KatalogFiltreAlani from '~/components/organisms/KatalogFiltreAlani.vue'
 import UrunKarti from '~/components/molecules/UrunKarti.vue'
-import type { BolumBanneri } from '~/data/bolum-bannerlari'
+import type { BolumBanneri } from '~/types/katalog'
 import type { FiltreGrubu, KatalogFiltreleri, KatalogSayfaYaniti } from '~/types/katalog'
 import type { UrunKartiVerisi } from '~/types/urun'
 import { kategoriSec, katalogSorguParametreleri, seciliKategoriler, urunDetayYolu } from '~/utils/katalog-yollari'
@@ -120,7 +121,7 @@ function sayfaYolu(numara: number) {
       <slot name="filtre-baglantilari" />
     </div>
 
-    <p v-if="!liste && (durum === 'pending' || durum === 'idle')" role="status">Ürünler yükleniyor…</p>
+    <Yukleniyor v-if="!liste && (durum === 'pending' || durum === 'idle')" mesaj="Ürünler yükleniyor…" />
     <p v-else-if="hataKodu === 404" role="status">
       <NuxtLink v-if="dizin" :to="dizin.yol">{{ dizin.ad }} sayfasına dön</NuxtLink>
     </p>
@@ -166,11 +167,15 @@ function sayfaYolu(numara: number) {
 
 <style scoped>
 .katalog-urun-sayfasi { max-width: 1370px; }
+.katalog-yolu { font-size: 13px; }
+.katalog-yolu a { color: inherit; text-decoration: none; }
+.katalog-yolu a:hover { text-decoration: underline; }
+.katalog-urun-sayfasi h1 { margin: 26px 0 18px; color: #014e2e; font-size: 26px; }
 :global(body:has(.katalog-urun-sayfasi--bakim)) { background-color: #fff; }
 .katalog-urun-sayfasi--bakim { box-sizing: border-box; width: min(84%, 1328px); max-width: none; padding-inline: 0; color: #172a21; font-family: Montserrat, Arial, sans-serif; }
 .katalog-urun-sayfasi--bakim h1 { margin: 28px 0 16px; color: #014e2e; font: 700 26px/1.2 Montserrat, sans-serif; }
 .katalog-urun-sayfasi--bakim .katalog-sonuc { margin: 0; padding: 20px 0 0; color: #000; font: 400 13px/1.2 Montserrat, sans-serif; }
-.katalog-urun-sayfasi--bakim .katalog-yolu { margin-bottom: 14px; gap: 5px; color: #808080; font: 400 12px/1.25 Montserrat, sans-serif; }
+.katalog-urun-sayfasi--bakim .katalog-yolu { margin-bottom: 14px; gap: 5px; color: #707070; font: 400 12px/1.25 Montserrat, sans-serif; }
 .katalog-urun-sayfasi--bakim .katalog-yolu a { color: inherit; text-decoration: none; }
 .katalog-urun-sayfasi--bakim .katalog-yolu a:not(:first-child) { text-transform: uppercase; }
 .katalog-urun-sayfasi--bakim .katalog-yolu a::after { margin-inline-start: 5px; content: '>'; }

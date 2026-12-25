@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { AsyncDataRequestStatus } from '#app'
 import type { KatalogGrubuOzeti } from '~/types/katalog'
+import Yukleniyor from '~/components/atoms/Yukleniyor.vue'
 
 defineProps<{
   baslik: string
@@ -18,7 +19,7 @@ const emit = defineEmits<{ yenile: [] }>()
       <NuxtLink to="/urunler">Tüm ürünler</NuxtLink>
     </nav>
     <h1>{{ baslik }}</h1>
-    <p v-if="durum === 'pending' || durum === 'idle'" role="status">Katalog yükleniyor…</p>
+    <Yukleniyor v-if="durum === 'pending' || durum === 'idle'" mesaj="Katalog yükleniyor…" />
     <div v-else-if="durum === 'error'" role="alert">
       <p>Katalog şu anda yüklenemiyor.</p>
       <button type="button" @click="emit('yenile')">Tekrar dene</button>
@@ -36,9 +37,12 @@ const emit = defineEmits<{ yenile: [] }>()
 
 <style scoped>
 .katalog-dizini { max-width: 1180px; }
-.katalog-yolu { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.katalog-yolu { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; }
+a { color: inherit; text-decoration: none; }
+a:hover { text-decoration: underline; }
+h1 { margin: 26px 0 18px; color: #014e2e; font-size: 26px; }
 .katalog-dizin-listesi { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 14px; padding: 0; list-style: none; }
-li { padding: 16px; border: 1px solid #d1ddd3; }
-h2 { margin: 0; font-size: 19px; }
+li { padding: 16px; border: 1px solid #d1ddd3; background: #fff; font-size: 14px; line-height: 1.5; }
+h2 { margin: 0; color: #014e2e; font-size: 18px; }
 p:last-child { margin-bottom: 0; }
 </style>

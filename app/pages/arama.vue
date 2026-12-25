@@ -4,12 +4,10 @@ import KatalogUrunListesi from '~/components/organisms/KatalogUrunListesi.vue'
 import KesifVeAvantajlar from '~/components/organisms/KesifVeAvantajlar.vue'
 import { useArayuzStore } from '~/stores/arayuz'
 import { useFavorilerStore } from '~/stores/favoriler'
-import { useSepetStore } from '~/stores/sepet'
 import type { KatalogFiltreleri, KatalogKarti, KatalogYaniti } from '~/types/katalog'
 import { katalogFiltreleriniAl, katalogSorguParametreleri } from '~/utils/katalog-yollari'
 
 const route = useRoute()
-const sepet = useSepetStore()
 const favoriler = useFavorilerStore()
 const arayuz = useArayuzStore()
 // Adreste `q`, ortak katalog bileşenlerinde `ara` kullanılır.
@@ -53,7 +51,7 @@ function filtrele(yeni: KatalogFiltreleri) {
   <KatalogUrunListesi v-else baslik="Sonuçlar" yol-adi="Arama sonucu" yol="/arama" :filtreler="filtreler" bakim-katalogu :ilk-adet="48"
     :filtre-gruplari="[]" :veri="data" :durum="status" :hata-kodu="error?.statusCode" :favori-idleri="favoriler.favoriIdleri"
     @filtrele="filtrele" @temizle="navigateTo({ path: '/arama', query: { q: arama } })" @yenile="refresh()"
-    @sepete-ekle="sepet.sepeteEkle" @favori-degistir="favoriler.favoriyiDegistir" @hizli-incele="arayuz.urunuIncele">
+    @sepete-ekle="arayuz.karttanSepeteEkle" @favori-degistir="favoriler.favoriyiDegistir" @hizli-incele="arayuz.urunuIncele">
     <template #grup-bilgisi>
       <p v-if="data" class="arama-ozeti">«{{ arama }}» aramanızda {{ data.liste.toplam }} sonuç bulundu</p>
     </template>

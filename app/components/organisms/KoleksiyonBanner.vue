@@ -2,6 +2,7 @@
 import { useId } from 'vue'
 import type { KatalogUrunu } from '~/types/katalog'
 import UrunFiltreleme from '~/components/molecules/UrunFiltreleme.vue'
+import { useEkranEslesmesi } from '~/composables/useEkranEslesmesi'
 
 defineProps<{ urunler: KatalogUrunu[] }>()
 
@@ -12,6 +13,8 @@ const emit = defineEmits<{
 
 const baslikId = useId()
 const banner = useRuntimeConfig().app.baseURL + 'images/yilbasi-koleksiyonu-banner.webp'
+
+const mobil = useEkranEslesmesi('(max-width: 760px)')
 </script>
 
 <template>
@@ -41,6 +44,7 @@ const banner = useRuntimeConfig().app.baseURL + 'images/yilbasi-koleksiyonu-bann
       </div>
 
       <UrunFiltreleme
+        :mobil="mobil"
         class="koleksiyon-banner-filtreleri"
         :urunler="urunler"
         banner

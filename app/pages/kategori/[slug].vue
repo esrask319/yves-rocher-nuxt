@@ -9,14 +9,12 @@ import KoleksiyonOneCikanlar from '~/components/organisms/KoleksiyonOneCikanlar.
 import KatalogUrunListesi from '~/components/organisms/KatalogUrunListesi.vue'
 import { useKatalogSayfasi } from '~/composables/useKatalogSayfasi'
 import type { KatalogKarti, KatalogYaniti } from '~/types/katalog'
-import { useSepetStore } from '~/stores/sepet'
 import { useArayuzStore } from '~/stores/arayuz'
 import { useFavorilerStore } from '~/stores/favoriler'
 import { altKategoriBaglantilari, ustKategoriBaglantisi } from '~/utils/katalog-yollari'
 
 definePageMeta({ key: route => route.path })
 
-const sepet = useSepetStore()
 const favoriler = useFavorilerStore()
 const arayuz = useArayuzStore()
 const route = useRoute()
@@ -54,11 +52,11 @@ const oneCikanlar = computed(() => {
   <KatalogUrunListesi :baslik="baslik" :ilk-adet="bakim ? 48 : undefined" :yol="listeYolu" :filtreler="filtreler"
     :favori-idleri="favoriler.favoriIdleri" @favori-degistir="favoriler.favoriyiDegistir" @hizli-incele="arayuz.urunuIncele"
     :veri="data" :durum="status" :hata-kodu="error?.statusCode" :dizin="dizin" :ek-dizinler="ekDizinler" :bakim-katalogu="Boolean(bakim)" :filtre-gruplari="bakim?.filtreGruplari" :banner="bakim?.anaSayfa ? bakim.bolum.banner : undefined" bulunamadi-basligi="Kategori bulunamadı"
-    @filtrele="filtrele" @temizle="filtreleriTemizle" @yenile="refresh()" @sepete-ekle="sepet.sepeteEkle">
+    @filtrele="filtrele" @temizle="filtreleriTemizle" @yenile="refresh()" @sepete-ekle="arayuz.karttanSepeteEkle">
     <template v-if="bakim" #one-cikanlar>
       <KoleksiyonOneCikanlar v-if="oneCikanlar.length" class="kategori-one-cikanlar"
         :kartlar="oneCikanlar" miktar-goster yesil-tema :favori-idleri="favoriler.favoriIdleri"
-        @sepete-ekle="sepet.sepeteEkle" @favori-degistir="favoriler.favoriyiDegistir"
+        @sepete-ekle="arayuz.karttanSepeteEkle" @favori-degistir="favoriler.favoriyiDegistir"
         @hizli-incele="arayuz.urunuIncele" />
     </template>
     <template v-if="ilgiliKategoriler.length" #ilgili-kategoriler>

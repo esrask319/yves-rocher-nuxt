@@ -1,7 +1,9 @@
+import type { TanitimBolumu } from '../types/bilgi'
 import { ciltFiltreSirasi, ciltKesifBaglantilari, ciltTanitimMetinleri, menuDisiCiltSayfalari, seriBaglantilari } from './cilt-bakimi-sayfalari'
 import { ciltBakimiGruplari, ciltBakimiYolu } from './cilt-bakimi-menu'
 import { sacGruplari, sacYolu } from './bakim-menu'
-import { bolumBannerlari, type BolumBanneri } from './bolum-bannerlari'
+import { bolumBannerlari } from './bolum-bannerlari'
+import type { BolumBanneri } from '../types/katalog'
 import {
   makyajFiltreSecenekleri, makyajFiltreSirasi, makyajGruplari, makyajKesifBaglantilari, makyajTanitimMetinleri, makyajYolu,
   menuDisiMakyajSayfalari,
@@ -182,15 +184,6 @@ const bolumler: BakimBolumu[] = [
     menuDisiSayfalar: {},
   },
 ]
-
-export interface TanitimBolumu {
-  /** Kısa sayfalarda metin başlıksız devam eder. */
-  baslik?: string
-  paragraflar: string[]
-  maddeler?: string[]
-  /** Maddeler numaralı gösterilir. */
-  sirali?: boolean
-}
 
 /** Kısa giriş yazısına varsa başlıklı uzun bölümleri ekler. */
 function tanitimHazirla(bolum: BakimBolumu, slug: string, baslik: string) {

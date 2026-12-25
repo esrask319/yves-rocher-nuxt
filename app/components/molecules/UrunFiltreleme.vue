@@ -2,7 +2,6 @@
 import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import PanelPenceresi from '~/components/molecules/PanelPenceresi.vue'
 import SecimKutusu from '~/components/atoms/SecimKutusu.vue'
-import { useEkranEslesmesi } from '~/composables/useEkranEslesmesi'
 import UrunFiltreDugmeleri from '~/components/molecules/UrunFiltreDugmeleri.vue'
 
 interface FiltrelenebilirUrun {
@@ -20,6 +19,8 @@ interface UrunFiltresi {
 
 const props = withDefaults(defineProps<{
   urunler: T[]
+  /** Dar ekranda filtreler tek pencerede toplanır. */
+  mobil: boolean
   kategoriBasliklari?: string[]
   banner?: boolean
   sonucSayisiniGizle?: boolean
@@ -34,7 +35,6 @@ const emit = defineEmits<{
 }>()
 
 const panelId = useId()
-const mobil = useEkranEslesmesi('(max-width: 760px)')
 const filtreAlani = ref<HTMLElement | null>(null)
 const acikFiltre = ref('')
 const panelBaslangici = ref(0)
@@ -179,7 +179,7 @@ function filtreleriTemizle() {
   uygula()
 }
 
-watch(mobil, paneliKapat)
+watch(() => props.mobil, paneliKapat)
 
 onMounted(() => document.addEventListener('pointerdown', disariTiklandi))
 onBeforeUnmount(() => document.removeEventListener('pointerdown', disariTiklandi))

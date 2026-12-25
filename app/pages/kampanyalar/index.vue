@@ -47,6 +47,7 @@ function responsiveSrcset(src: string) {
 <template>
   <div>
     <main class="kampanya-sayfasi">
+      <h1 class="sr-only">Kampanyalar</h1>
       <nav class="kampanya-ekmek" aria-label="Sayfa yolu">
         <NuxtLink to="/">Anasayfa</NuxtLink>
         <span aria-hidden="true">&gt;</span>

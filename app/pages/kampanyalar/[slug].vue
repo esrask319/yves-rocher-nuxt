@@ -1,14 +1,12 @@
 <script setup lang="ts">
 import KatalogUrunListesi from '~/components/organisms/KatalogUrunListesi.vue'
 import { useKatalogSayfasi } from '~/composables/useKatalogSayfasi'
-import { useSepetStore } from '~/stores/sepet'
 import { useArayuzStore } from '~/stores/arayuz'
 import { useFavorilerStore } from '~/stores/favoriler'
 import type { KampanyaOzeti } from '~/types/katalog'
 
 definePageMeta({ key: route => route.path })
 
-const sepet = useSepetStore()
 const favoriler = useFavorilerStore()
 const arayuz = useArayuzStore()
 const { istek, baslik, filtreler, filtrele, filtreleriTemizle, listeYolu } = useKatalogSayfasi<KampanyaOzeti>('Kampanya', 'kampanya')
@@ -22,7 +20,7 @@ const dizin = { ad: 'Kampanyalar', yol: '/kampanyalar' }
   <KatalogUrunListesi :baslik="baslik" :yol="listeYolu" :filtreler="filtreler"
     :favori-idleri="favoriler.favoriIdleri" @favori-degistir="favoriler.favoriyiDegistir" @hizli-incele="arayuz.urunuIncele"
     :veri="data" :durum="status" :hata-kodu="error?.statusCode" :dizin="dizin" bulunamadi-basligi="Kampanya bulunamadı"
-    @filtrele="filtrele" @temizle="filtreleriTemizle" @yenile="refresh()" @sepete-ekle="sepet.sepeteEkle">
+    @filtrele="filtrele" @temizle="filtreleriTemizle" @yenile="refresh()" @sepete-ekle="arayuz.karttanSepeteEkle">
     <template #grup-bilgisi>
       <section v-if="data?.grup" class="kampanya-detayi" aria-label="Kampanya bilgileri">
         <img :src="data.grup.gorsel.src" :alt="data.grup.gorsel.alt">

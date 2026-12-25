@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import Yukleniyor from '~/components/atoms/Yukleniyor.vue'
 import UrunFiltreleme from '~/components/molecules/UrunFiltreleme.vue'
 import UrunKarti from '~/components/molecules/UrunKarti.vue'
 import KesifVeAvantajlar from '~/components/organisms/KesifVeAvantajlar.vue'
@@ -8,6 +9,7 @@ import { useFavorilerStore } from '~/stores/favoriler'
 import { useSepetStore } from '~/stores/sepet'
 import type { KatalogKarti, KatalogYaniti } from '~/types/katalog'
 import { urunDetayYolu } from '~/utils/katalog-yollari'
+import { useEkranEslesmesi } from '~/composables/useEkranEslesmesi'
 
 useSeoMeta({
   title: 'Yeni Ürünler',
@@ -38,10 +40,12 @@ const kesifBaglantilari = [
   { ad: 'AYIN ÜRÜNÜ', yol: '/kampanyalar' },
   { ad: 'GÜNEŞ BAKIMI', yol: '/kategori/gunes-monoi' },
 ]
+
+const mobil = useEkranEslesmesi('(max-width: 760px)')
 </script>
 
 <template>
-  <section class="yeni-urunler-sayfasi" aria-labelledby="yeni-urunler-baslik" lang="tr">
+  <main class="yeni-urunler-sayfasi" aria-labelledby="yeni-urunler-baslik" lang="tr">
     <div class="yeni-urunler-ic">
       <nav class="yr-breadcrumb" aria-label="Sayfa yolu">
         <ol class="yr-breadcrumb__list">
@@ -61,13 +65,14 @@ const kesifBaglantilari = [
         </div>
       </header>
 
-      <p v-if="status === 'idle' || status === 'pending'" role="status">Ürünler yükleniyor…</p>
+      <Yukleniyor v-if="status === 'idle' || status === 'pending'" mesaj="Ürünler yükleniyor…" />
       <div v-else-if="status === 'error'" role="alert">
         <p>Yeni ürünler şu anda yüklenemiyor.</p>
         <button type="button" @click="refresh()">Tekrar dene</button>
       </div>
       <template v-else>
         <UrunFiltreleme
+          :mobil="mobil"
           v-if="kartUrunleri.length"
           :urunler="kartUrunleri"
           @filtre-degisti="urunFiltrele"
@@ -100,7 +105,7 @@ const kesifBaglantilari = [
         <p>En yeni ürünlerde avantajlı fiyatları kaçırmayın!</p>
       </section>
     </KesifVeAvantajlar>
-  </section>
+  </main>
 </template>
 
 <style scoped>

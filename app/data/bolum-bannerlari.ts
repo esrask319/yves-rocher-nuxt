@@ -1,9 +1,4 @@
-export interface BolumBanneri {
-  gorsel: string
-  /** Fotoğraflı kartların üstünde başlık bulunmaz. */
-  baslik?: string
-  etiketler: { ad: string, kategori: string, gorsel?: string }[]
-}
+import type { BolumBanneri } from '../types/katalog'
 
 const medya = 'https://medias.yvesrocher.com.tr/medias/'
 const buyuk = '&twic=v1/resize=2592/background=white'

@@ -81,7 +81,7 @@ function filtrePaneliniDegistir(panel: string) {
 </script>
 
 <template>
-  <section
+  <main
     class="hediye-sayfasi"
     aria-labelledby="hediye-baslik"
     lang="tr"
@@ -182,7 +182,7 @@ function filtrePaneliniDegistir(panel: string) {
         <p>{{ koleksiyonAciklamasi }}</p>
       </section>
     </KesifVeAvantajlar>
-  </section>
+  </main>
 </template>
 
 <style scoped>
