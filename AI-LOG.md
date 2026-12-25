@@ -1,5 +1,11 @@
 # Yapay zekâ kullanım günlüğü
 
+## 2026-12-25 · 404 sayfası ve yeniden çekilen demo videosu
+
+- Araç: Claude. Kullanıcı 404 sayfasında yazının ortalanmasını ve arka planın beyaz olmasını istedi. `app/error.vue` buna göre düzenlendi, bilgisayar ve telefon genişliğinde denendi.
+- Kullanıcı demo videosunu öğretim üyesinin yeni açıklamalarına göre baştan çekti. Store'ları, molekülleri ve sayfa şablonlarını kullanıldıkları yerlerle birlikte gösterdi.
+- Araç: Codex. Yeni videoda da ikinci kalp simgesi ekletildi. Kullanıcı çekimden sonra Codex'ten değişikliği geri almasını istedi, projede tek kalp simgesi kaldı.
+
 ## 2026-12-25 · Demo videosu ve Codex ile canlı değişiklik
 
 - Araç: Codex. Kullanıcı videoda şu istemi verdi: "kalp ikonunun yanına kalp ikonu ekle ve favoriler sayfasına yönlendir".
